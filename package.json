@@ -1,0 +1,30 @@
+{
+  "name": "twiggy-genie",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @twiggy/api dev",
+    "db:local": "pnpm --filter @twiggy/api db:local",
+    "db:generate": "pnpm --filter @twiggy/api db:generate",
+    "db:migrate": "pnpm --filter @twiggy/api db:migrate",
+    "db:seed": "pnpm --filter @twiggy/api db:seed",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

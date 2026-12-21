@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+CLAUDE.md
+data/
+apps/api/drizzle/
+prompt.txt
+Twiggy_Genie_Build_Guide.md
+twiggy_genie_v1/
+.pgdata/

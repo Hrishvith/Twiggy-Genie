@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+.pgdata/
+*.log
+
+# Original hand-out files: the repo uses CLAUDE.md and data/ instead.
+/prompt.txt
+/Twiggy_Genie_Build_Guide.md
+/twiggy_genie_v1/
