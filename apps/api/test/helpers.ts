@@ -11,11 +11,22 @@ interface CallOptions {
   body?: unknown;
 }
 
-export async function startApi(env: Record<string, string> = {}) {
+/** A clock the test can move: `clock.set(...)`, `clock.advanceMinutes(6)`. */
+export function testClock(start = new Date("2026-12-22T13:00:00+05:30")) {
+  let current = start;
+  return {
+    now: () => current,
+    set: (time: Date) => void (current = time),
+    advanceMinutes: (minutes: number) =>
+      void (current = new Date(current.getTime() + minutes * 60_000)),
+  };
+}
+
+export async function startApi(env: Record<string, string> = {}, clock = testClock()) {
   const url = process.env.TEST_DATABASE_URL!;
   const { db, close } = connect(url);
   const limits = { EVAL_TOKENS_PER_MINUTE: "10000", AUTH_ATTEMPTS_PER_MINUTE: "10000" };
-  const app = createApp(db, loadConfig({ DATABASE_URL: url, ...limits, ...env }));
+  const app = createApp(db, loadConfig({ DATABASE_URL: url, ...limits, ...env }), clock.now);
   const server = app.listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -48,5 +59,5 @@ export async function startApi(env: Record<string, string> = {}) {
     await close();
   }
 
-  return { db, call, evalToken, stop };
+  return { db, call, evalToken, stop, clock };
 }
