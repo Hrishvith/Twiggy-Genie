@@ -11,9 +11,12 @@
     "@modelcontextprotocol/sdk": "1.32.3",
     "@twiggy/api": "workspace:*",
     "@twiggy/core": "workspace:*",
+    "@twiggy/web": "workspace:*",
+    "ai": "^7.1.17",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@ai-sdk/mcp": "^2.0.121",
     "undici": "^7.30.5"
   }
 }
