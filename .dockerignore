@@ -1,0 +1,8 @@
+**/node_modules
+.git
+.env
+.pgdata
+**/*.log
+twiggy_genie_v1
+prompt.txt
+Twiggy_Genie_Build_Guide.md
