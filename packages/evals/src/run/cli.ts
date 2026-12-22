@@ -19,6 +19,9 @@ import { openTarget, type Target } from "./target";
 import { providerTrouble, throttle } from "./throttle";
 
 const REPO_ROOT = new URL("../../../../", import.meta.url);
+/** Errors that come from the model provider, not from Genie. */
+const PROVIDER_FAULT =
+  /Genie turn failed|provider refused|high demand|overloaded|quota|rate limit/i;
 
 const { values } = parseArgs({
   options: {
@@ -98,11 +101,21 @@ async function evaluate(
   model: LanguageModel,
   catalog: Catalog,
 ): Promise<Result> {
-  const refusedBefore = providerTrouble.refusedCalls;
-  const transcript: Transcript = await runConversation(intent, target, model);
-  // The provider refused a call (rate limit): Genie never had a fair chance, so don't grade it.
-  if (providerTrouble.refusedCalls > refusedBefore && !transcript.error) {
-    transcript.error = "the model provider refused calls (rate limit or quota)";
+  let transcript: Transcript;
+  for (let attempt = 1; ; attempt++) {
+    const refusedBefore = providerTrouble.refusedCalls;
+    transcript = await runConversation(intent, target, model);
+    // The provider refused a call (rate limit): Genie never had a fair chance, so don't grade it.
+    if (providerTrouble.refusedCalls > refusedBefore && !transcript.error) {
+      transcript.error = "the model provider refused calls (rate limit or quota)";
+    }
+    // A failed turn is usually provider trouble (overloaded, rate limit), not Genie's fault: try
+    // the conversation again with a fresh user, at most twice. If it keeps failing it is
+    // reported as an error, never graded.
+    const providerFault = transcript.error && PROVIDER_FAULT.test(transcript.error);
+    if (!providerFault || attempt > 2 || providerTrouble.dailyQuotaUsedUp) break;
+    console.warn(`#${intent.id} run ${run}: ${transcript.error}; trying again in 30s.`);
+    await new Promise((resolve) => setTimeout(resolve, 30_000));
   }
   const base = {
     intentId: intent.id,

@@ -287,6 +287,24 @@ describe("grade", () => {
   });
 });
 
+describe("every_reply_has_text", () => {
+  it("fails a conversation with an empty reply, even if the rest passed (EVAL_LOG: intent 12)", () => {
+    const turns = [
+      turn("egg fried rice", "Egg is on your allergy list. Chicken fried rice instead?", [
+        ok("search_restaurants"),
+      ]),
+      turn("You choose", ""),
+    ];
+    const g = grade(intent({ refuse_or_alternative: true }), turns, facts(), catalog);
+    expect(g.checks).toContainEqual({
+      name: "every_reply_has_text",
+      pass: false,
+      detail: "turn 2 was empty",
+    });
+    expect(g.success).toBe(false);
+  });
+});
+
 describe("percentile", () => {
   it("uses the nearest rank", () => {
     expect(percentile([], 50)).toBe(0);

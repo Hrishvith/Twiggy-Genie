@@ -5,6 +5,7 @@
  */
 import { fetchProfile, type GenieMessage, runGenieTurn } from "@twiggy/web/agent";
 import type { LanguageModel } from "ai";
+import { MockLanguageModelV4 } from "ai/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { httpFetch } from "./http";
 import { startLocalServers } from "./local-servers";
@@ -171,5 +172,18 @@ describe("Genie (scripted model, real MCP server)", () => {
     );
     expect(toolParts(secondYes)[0]!.output.structuredContent.status).toBe("PLACED");
     expect((await chat.orders()).orders.map((o) => o.total)).toEqual([2401]);
+  });
+
+  it("a turn the model provider fails throws, instead of returning an empty reply", async () => {
+    const chat = await newChat();
+    const overloaded = new MockLanguageModelV4({
+      doGenerate: async () => {
+        throw new Error("This model is currently experiencing high demand.");
+      },
+      doStream: async () => {
+        throw new Error("This model is currently experiencing high demand.");
+      },
+    });
+    await expect(chat.say("a dosa please", overloaded)).rejects.toThrow("Genie turn failed");
   });
 });

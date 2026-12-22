@@ -15,6 +15,10 @@ describe("rateLimitRefusal", () => {
     expect(
       rateLimitRefusal(refusal('"quotaId": "GenerateRequestsPerDayPerProject"')),
     ).toMatchObject({ daily: true });
+    expect(rateLimitRefusal(Object.assign(new Error("busy"), { statusCode: 503 }))).toEqual({
+      waitMs: 15_000,
+      daily: false,
+    });
     expect(rateLimitRefusal(Object.assign(new Error("boom"), { statusCode: 500 }))).toBeNull();
   });
 });

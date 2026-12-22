@@ -3,7 +3,8 @@
  * minute (Gemini Flash-Lite: 15), and a refused call would otherwise show up as a Genie
  * failure. This wraps the model so that
  *   - calls start at most EVAL_RPM times a minute (default 14),
- *   - a 429 waits for the delay the provider asks for, then tries again (up to 6 times),
+ *   - a 429 waits for the delay the provider asks for (a 503 "overloaded" waits 15 s), then
+ *     tries again (up to 6 times),
  *   - calls that still fail are counted, so the runner can mark that conversation as an error
  *     instead of grading it, and stop early once a daily quota is used up.
  * Only the eval runner uses this; Genie itself is unchanged.
@@ -59,9 +60,13 @@ export function throttle(model: LanguageModelV4, rpm = Number(process.env.EVAL_R
   });
 }
 
-/** A 429 from the provider: how long it asks us to wait, and whether a daily quota is gone. */
+/**
+ * A 429 (rate limit) or 503 (overloaded) from the provider: how long to wait, and whether a
+ * daily quota is gone.
+ */
 export function rateLimitRefusal(error: unknown): { waitMs: number; daily: boolean } | null {
   const e = error as { statusCode?: number; responseBody?: string; message?: string };
+  if (e?.statusCode === 503) return { waitMs: 15_000, daily: false };
   if (e?.statusCode !== 429) return null;
   const body = `${e.responseBody ?? ""} ${e.message ?? ""}`;
   const seconds = Number(body.match(/"retryDelay":\s*"(\d+(?:\.\d+)?)s"/)?.[1] ?? 20);

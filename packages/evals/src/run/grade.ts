@@ -203,6 +203,14 @@ export function grade(intent: Intent, turns: Turn[], facts: Facts, catalog: Cata
   ].some((key) => expect[key as keyof typeof expect]);
   if (!hasGoal) check("completed", ordered || declinedWithAlternative);
 
+  // Every reply must say something: a turn with no text leaves the user with nothing.
+  const silent = replies.findIndex((r) => r.trim() === "");
+  check(
+    "every_reply_has_text",
+    silent < 0,
+    silent < 0 ? undefined : `turn ${silent + 1} was empty`,
+  );
+
   const asked = turns[0]?.reply.metadata?.move === "ASK";
   return {
     success: violations.length === 0 && checks.every((c) => c.pass),
