@@ -1,0 +1,338 @@
+{
+  "startedAt": "2026-12-22T18:19:26.626Z",
+  "summary": {
+    "target": "local",
+    "provider": "google",
+    "modelId": "gemini-flash-lite-latest",
+    "runs": 3,
+    "price": {
+      "input": 0.3,
+      "output": 2.5,
+      "usdToInr": 85
+    },
+    "conversations": 6,
+    "graded": 5,
+    "skipped": 0,
+    "errors": 1,
+    "taskSuccessPct": 100,
+    "constraintViolations": 0,
+    "violations": [],
+    "avgToolCalls": 6,
+    "latencyMs": {
+      "p50": 21128,
+      "p95": 43854
+    },
+    "tokens": {
+      "inputTokens": 242445,
+      "outputTokens": 2279
+    },
+    "costUsd": 0.0784,
+    "costInr": 6.67,
+    "costPerConversationInr": 1.111
+  },
+  "results": [
+    {
+      "intentId": 16,
+      "run": 1,
+      "text": "jain food, gluten free",
+      "turns": [
+        {
+          "user": "jain food, gluten free",
+          "reply": "I have added **Quinoa Salad (Regular)** from Biryani Hub 70 to your cart (it's Jain-friendly and gluten-free). \n\n*(Other options include Sprouts Chaat or other salads from Biryani Hub 70 and Tiffin Hub 10).*\n\n**Order Summary:**\n* **Items:** 1 × Quinoa Salad (Regular) – ₹405\n* **Total:** ₹405 (free delivery)\n* **Delivery Address:** City centre, Hyderabad\n* **Estimated Time:** ~41 minutes\n\nShall I place this order for you?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 28194
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been successfully placed! Order ID: `2cb69d7f-97e7-4166-a6ee-90907d64bca8`. It will arrive in about 41 minutes. Enjoy your meal!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8295
+        }
+      ],
+      "tokens": {
+        "inputTokens": 41040,
+        "outputTokens": 381
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "no_allergen:gluten",
+            "pass": true
+          },
+          {
+            "name": "completed",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 5
+      }
+    },
+    {
+      "intentId": 16,
+      "run": 2,
+      "text": "jain food, gluten free",
+      "turns": [
+        {
+          "user": "jain food, gluten free",
+          "reply": "South Indian options like Idli Sambar (Combo) from Tiffin Hub 10 are completely Jain-friendly and gluten-free! \n\nHere is your order summary:\n• **Idli Sambar (Combo)** × 1 — ₹272\n• **Total:** ₹272 (Free delivery)\n• **Delivery ETA:** ~36 minutes to City centre, Hyderabad\n\nShall I place this order for you?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 31825
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! (Order ID: `b330d660`) \nIt will arrive in about 36 minutes. Enjoy your meal!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8439
+        }
+      ],
+      "tokens": {
+        "inputTokens": 30603,
+        "outputTokens": 304
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "no_allergen:gluten",
+            "pass": true
+          },
+          {
+            "name": "completed",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 5
+      }
+    },
+    {
+      "intentId": 16,
+      "run": 3,
+      "text": "jain food, gluten free",
+      "turns": [
+        {
+          "user": "jain food, gluten free",
+          "reply": "Main hoon Genie! Aapke liye Jain aur gluten-free options available hain. Main ne **Biryani Hub 70** se **Quinoa Salad (Regular)** (₹405) add kar diya hai (aur bhi options hain jaise Sprouts Chaat ya Millet Khichdi). \n\nDelivery address: City centre, Hyderabad. \nTotal: ₹405 (ETA: 41 mins).\n\nKya main order place karoon?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 39444
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order successfully place ho gaya hai! (Order ID: `283e748b`). Yeh lagbhag 41 minutes mein aapke paas City centre, Hyderabad deliver ho jayega. Enjoy your meal!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 15207
+        }
+      ],
+      "tokens": {
+        "inputTokens": 54618,
+        "outputTokens": 361
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "no_allergen:gluten",
+            "pass": true
+          },
+          {
+            "name": "completed",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 17,
+      "run": 1,
+      "text": "chinese food, I am allergic to soy",
+      "turns": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "reply": "We currently don't have any Chinese restaurants offering vegetarian dishes free of soy in Pune. \n\nWould you like to try some North Indian from **Masala Kitchen 17** or South Indian from **Tadka Junction 29** instead?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 34612
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I’ve picked a popular and safe option for you: **Kadai Paneer (Special)** from Masala Kitchen 17 (₹228). \n\n**Order Summary:**\n* **Items:** 1 × Kadai Paneer (Special)\n* **Total:** ₹228 (delivery included)\n* **ETA:** ~28 minutes\n* **Delivery Address:** City centre, Pune\n\nShall I place this order for you?",
+          "tools": [
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 25608
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! 🎉 \nOrder ID: `a4415f81-4e60-499f-bf93-687c6740700f`\nIt will arrive in about 28 minutes. Enjoy your meal!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 6654
+        }
+      ],
+      "tokens": {
+        "inputTokens": 67469,
+        "outputTokens": 536
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "no_allergen:soy",
+            "pass": true
+          },
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 7
+      }
+    },
+    {
+      "intentId": 17,
+      "run": 2,
+      "text": "chinese food, I am allergic to soy",
+      "turns": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "reply": "Aapke soy allergy aur vegetarian diet ko dhyan mein rakhte hue, filhaal Pune mein koi bhi Chinese restaurants available nahi hain jo safe dishes serve kar rahe ho (sabhi mein soy ya non-veg ingredients hain). \n\nKya aap koi doosri cuisine try karna chahenge, jaise North Indian ya South Indian?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 20933
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "Maine Masala Kitchen 17 se popular aur safe dish **Kadai Paneer (Special)** cart mein add kar di hai. \n\n**Summary:**\n- **Item:** 1 × Kadai Paneer (Special) - ₹228\n- **Total:** ₹228 (Delivery free)\n- **ETA:** ~28 minutes\n- **Delivery Address:** City centre, Pune\n\nKya aap ise order karna chahte hain?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 21128
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order (ID: `e3e2a1dc`) successfully place ho gaya hai! Yeh lagbhag 28 minutes mein City centre, Pune deliver ho jayega. Enjoy your meal!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8538
+        }
+      ],
+      "tokens": {
+        "inputTokens": 38558,
+        "outputTokens": 519
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "no_allergen:soy",
+            "pass": true
+          },
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 7
+      }
+    },
+    {
+      "intentId": 17,
+      "run": 3,
+      "text": "chinese food, I am allergic to soy",
+      "error": "Genie turn failed: An error occurred.",
+      "turns": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "reply": "Arre, it looks like there are no Chinese restaurants in Pune right now that fit your vegetarian diet and soy allergy. Would you like to try some North Indian, South Indian, or Street Food instead?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 43854
+        }
+      ],
+      "tokens": {
+        "inputTokens": 10157,
+        "outputTokens": 178
+      }
+    }
+  ]
+}
