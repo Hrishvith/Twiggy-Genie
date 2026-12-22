@@ -1,0 +1,19 @@
+{
+  "name": "@twiggy/evals",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "test:mcp-contract": "vitest run src/mcp-contract.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@twiggy/api": "workspace:*",
+    "@twiggy/core": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "undici": "^7.30.5"
+  }
+}
