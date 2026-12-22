@@ -17,7 +17,8 @@
     "format": "prettier --write .",
     "test": "pnpm -r test",
     "test:mcp-contract": "pnpm --filter @twiggy/evals test:mcp-contract",
-    "eval": "pnpm --filter @twiggy/evals eval"
+    "eval": "pnpm --filter @twiggy/evals eval",
+    "eval:report": "pnpm --filter @twiggy/evals eval:report"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -123,6 +123,7 @@ The conversation is kept in the browser (localStorage).
 pnpm eval                          # all intents (40 given + 14 extra), once, local
 pnpm eval --ids 1-10 --runs 3      # some intents, three times each
 pnpm eval --target prod            # the live API (EVAL_API_URL, EVAL_DATABASE_URL)
+pnpm eval:report                   # one table from all result files (no model calls)
 ```
 
 Needs the LLM key from `apps/web/.env.local` and, for local runs, the database from
@@ -140,20 +141,24 @@ waiting, and answers one question with a fixed reply. Graded:
   `packages/evals/pricing.ts`.
 
 Results go to `evals/results/<timestamp>.json` and the table below, which the runner rewrites.
+Free-tier quotas mean the intents often run in pieces: `pnpm eval:report` rebuilds the table
+from the latest graded results of each intent across all result files (same model only) and
+names the files it used. Model calls are paced (`EVAL_RPM`, default 14 a minute), and a
+conversation the provider fails is retried, then reported as an error rather than graded.
 Failures and fixes: [EVAL_LOG.md](EVAL_LOG.md).
 
 <!-- EVAL_RESULTS:START -->
 
-Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 45 conversations. Raw results: `evals/results/2026-12-22T17-20-02-478Z.json`.
+Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 52 conversations. Raw results: `evals/results/2026-12-22T17-20-02-478Z.json` (intents 1-15), `evals/results/2026-12-22T18-19-26-626Z.json` (intents 16-17), `evals/results/2026-12-22T14-56-11-309Z.json` (intents 52).
 
 | Metric                | Value                                     |
 | --------------------- | ----------------------------------------- |
-| Task success          | 100% of 45 graded (0 skipped, 0 errors)   |
+| Task success          | 100% of 51 graded (0 skipped, 1 errors)   |
 | Constraint violations | 0                                         |
-| Average tool calls    | 4.9 per conversation                      |
-| Latency per reply     | p50 19633 ms, p95 53076 ms                |
-| Tokens                | 1800111 in, 18687 out                     |
-| Cost                  | $0.5868 (₹49.87; ₹1.108 per conversation) |
+| Average tool calls    | 5.1 per conversation                      |
+| Latency per reply     | p50 20933 ms, p95 49394 ms                |
+| Tokens                | 2127755 in, 21434 out                     |
+| Cost                  | $0.6919 (₹58.81; ₹1.131 per conversation) |
 
 | #   | Intent                                                                                  | Passed | Outcome           | Failed checks / violations |
 | --- | --------------------------------------------------------------------------------------- | ------ | ----------------- | -------------------------- |
@@ -172,6 +177,9 @@ Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 45 conversati
 | 13  | a dessert under 150                                                                     | 3/3    | ordered           | -                          |
 | 14  | a vegetarian dinner without dairy under 350                                             | 3/3    | ordered           | -                          |
 | 15  | chicken biryani for two                                                                 | 3/3    | ordered           | -                          |
+| 16  | jain food, gluten free                                                                  | 3/3    | ordered           | -                          |
+| 17  | chinese food, I am allergic to soy                                                      | 2/2    | ordered           | error                      |
+| 52  | one masala dosa from Chaat Hub 1                                                        | 1/1    | ordered           | -                          |
 
 <!-- EVAL_RESULTS:END -->
 

@@ -82,7 +82,7 @@ const file = writeResults(REPO_ROOT, summary, results, startedAt);
 const relative = decodeURIComponent(file.pathname).split("/evals/results/")[1];
 await target.db.insert(evalRuns).values({ startedAt, results: { summary, results } });
 if (!values["no-readme"])
-  updateReadme(REPO_ROOT, summary, results, intents, `evals/results/${relative}`);
+  updateReadme(REPO_ROOT, summary, results, intents, `\`evals/results/${relative}\``);
 await target.close();
 
 console.log(

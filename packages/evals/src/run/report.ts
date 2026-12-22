@@ -98,24 +98,25 @@ export function updateReadme(
   summary: Summary,
   results: Result[],
   intents: Intent[],
-  file: string,
+  /** Where the numbers come from, as markdown, e.g. "`evals/results/x.json`". */
+  sources: string,
 ) {
   const readme = new URL("README.md", repoRoot);
   const text = readFileSync(readme, "utf8");
   const start = text.indexOf(START);
   const end = text.indexOf(END);
   if (start < 0 || end < start) throw new Error("README has no EVAL_RESULTS markers.");
-  const table = markdown(summary, results, intents, file);
+  const table = markdown(summary, results, intents, sources);
   writeFileSync(readme, `${text.slice(0, start + START.length)}\n${table}\n${text.slice(end)}`);
 }
 
-function markdown(summary: Summary, results: Result[], intents: Intent[], file: string) {
+function markdown(summary: Summary, results: Result[], intents: Intent[], sources: string) {
   const money =
     summary.costUsd === null
       ? "no price for this model"
       : `$${summary.costUsd} (₹${summary.costInr}; ₹${summary.costPerConversationInr} per conversation)`;
   const lines = [
-    `Model \`${summary.provider}:${summary.modelId}\`, target \`${summary.target}\`, ${summary.runs} run(s), ${summary.conversations} conversations. Raw results: \`${file}\`.`,
+    `Model \`${summary.provider}:${summary.modelId}\`, target \`${summary.target}\`, ${summary.runs} run(s), ${summary.conversations} conversations. Raw results: ${sources}.`,
     "",
     "| Metric | Value |",
     "| --- | --- |",
