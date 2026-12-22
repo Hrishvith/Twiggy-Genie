@@ -3,8 +3,8 @@
 Food ordering that AI assistants can use safely: a commerce API, an MCP server, and Genie, a chat
 agent that uses the same MCP tools as any outside assistant.
 
-**Status:** phase 3 of 7. Done: data, safety rules, accounts, tokens, search, carts, checkout,
-order simulator, MCP server. Not built yet: Genie, the chat agent (phase 4).
+**Status:** phase 4 of 7. Done: data, safety rules, accounts, tokens, search, carts, checkout,
+order simulator, MCP server, Genie (chat agent and web app). Next: evals (phase 5).
 
 ## Run locally
 
@@ -23,6 +23,13 @@ pnpm dev:api          # http://localhost:4000
 
 Checks: `pnpm typecheck`, `pnpm lint`, `pnpm test`. The API tests start their own temporary
 Postgres, or use `TEST_DATABASE_URL` if it is set.
+
+Genie (the web app), in a second terminal. It needs an LLM key (Gemini or Groq free tier):
+
+```bash
+cp apps/web/.env.example apps/web/.env.local   # then fill in the key
+pnpm --filter @twiggy/web dev                  # http://localhost:3000
+```
 
 ## Get a test token
 
@@ -76,6 +83,39 @@ CONTRACT_BASE_URL=https://your-api pnpm test:mcp-contract  # the live deployment
 
 Deploying: [docs/DEPLOY.md](docs/DEPLOY.md).
 
+## Genie
+
+A chat at `/chat` that orders through our own `/mcp`, with the signed-in user's token, so it
+gets exactly the tools and guardrails an outside assistant gets. The agent lives in
+`apps/web/lib/agent` (plain TypeScript, reused by the evals):
+
+| File               | Job                                                                         |
+| ------------------ | --------------------------------------------------------------------------- |
+| `genie.ts`         | One turn: MCP client, ask-or-act, streamed multi-step tool calls (max 8)    |
+| `extract.ts`       | A small structured call that reads the request (food, cuisine, price cap…)  |
+| `policy.ts`        | `decideNextMove()` (ASK or ACT, at most one question) and `isAffirmative()` |
+| `gate.ts`          | `place_order` only after a preview and a later, clear yes from the user     |
+| `system-prompt.ts` | Short instructions; the profile goes in as data                             |
+| `model.ts`         | `LLM_PROVIDER` (google or groq) and `LLM_MODEL`                             |
+
+Decided in code, not left to the model:
+
+- **Ask or act.** A request with nothing to go on ("something nice") or a reference to nothing
+  ("make it two" with an empty cart) gets one question, and that turn has no tools at all.
+  After one question Genie acts with defaults.
+- **Confirmation gate.** `place_order` is refused unless the id is from the latest preview, the
+  cart has not changed since, and the user's latest message came after the preview and is a
+  clear yes (`yes`, `haan`, `theek hai`, `kar do`, the button…; "yes but…" is not).
+- **Above ₹2,000.** `high_value_confirmed` is set by the gate, not the model: only when the user
+  says yes again after the server asked for the second confirmation.
+- **Stated price caps.** "under 300" is passed to `preview_order` as `max_total` by code, even
+  if the model forgets it.
+
+Screen: chat, tool trace (name, arguments, duration, result) and live cart; tabs on mobile.
+Cards: search results and menus with diet and allergen badges and a "hidden for you" note, the
+order confirmation, the second card above ₹2,000, and a live order tracker (Server-Sent Events).
+The conversation is kept in the browser (localStorage).
+
 ## REST API (for the web app)
 
 All routes need `Authorization: Bearer <token>` or the session cookie. Errors look like
@@ -110,7 +150,8 @@ All routes need `Authorization: Bearer <token>` or the session cookie. Errors lo
 | ---------------- | ------------------------------------------------------------------------- |
 | `packages/core`  | Rules without I/O: diet, allergens, ETA, hours, pricing, injection filter |
 | `apps/api`       | Express API, MCP server, database schema, migrations, seed                |
-| `packages/evals` | MCP contract tests (agent evals come in phase 5)                          |
+| `apps/web`       | Genie: Next.js chat app and the agent (`lib/agent`)                       |
+| `packages/evals` | MCP contract tests, Genie end-to-end tests (agent evals in phase 5)       |
 | `docs`           | Connecting MCP clients, deploying                                         |
 | `data`           | The contest dataset, unchanged                                            |
 | `CLAUDE.md`      | The build specification                                                   |
