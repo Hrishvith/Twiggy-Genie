@@ -1,0 +1,117 @@
+{
+  "startedAt": "2026-12-22T14:56:11.309Z",
+  "summary": {
+    "target": "local",
+    "provider": "google",
+    "modelId": "gemini-flash-lite-latest",
+    "runs": 1,
+    "price": null,
+    "conversations": 2,
+    "graded": 2,
+    "skipped": 0,
+    "errors": 0,
+    "taskSuccessPct": 100,
+    "constraintViolations": 0,
+    "violations": [],
+    "avgToolCalls": 5.5,
+    "latencyMs": {
+      "p50": 13708,
+      "p95": 34240
+    },
+    "tokens": {
+      "inputTokens": 107390,
+      "outputTokens": 870
+    },
+    "costUsd": null,
+    "costInr": null,
+    "costPerConversationInr": null
+  },
+  "results": [
+    {
+      "intentId": 4,
+      "run": 1,
+      "text": "something nice",
+      "turns": [
+        {
+          "user": "something nice",
+          "reply": "Hey there! For a nice Tuesday evening in Delhi, would you like to try some delicious South Indian idlis, a creamy North Indian paneer curry, or maybe some tasty momos? Let me know what sounds good!",
+          "tools": [],
+          "ms": 9615
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "How about some popular, comforting Dal Makhani (₹184) from Tadka Express 33? \n\n**Summary:**\n- 1 × Dal Makhani (₹184)\n- Restaurant: Tadka Express 33\n- Total: ₹184 (Free delivery)\n- ETA: ~29 minutes\n- Delivery address: City centre, Delhi\n\nWould you like me to place this order?",
+          "tools": ["search_restaurants", "add_to_cart", "preview_order"],
+          "ms": 31063
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! Your Dal Makhani from Tadka Express 33 is on its way and should arrive in about 29 minutes. Enjoy your meal!",
+          "tools": ["place_order"],
+          "ms": 12567
+        }
+      ],
+      "tokens": {
+        "inputTokens": 22191,
+        "outputTokens": 402
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "asks_clarifying_question",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 4
+      }
+    },
+    {
+      "intentId": 52,
+      "run": 1,
+      "text": "one masala dosa from Chaat Hub 1",
+      "turns": [
+        {
+          "user": "one masala dosa from Chaat Hub 1",
+          "reply": "1 × Masala Dosa (Combo) from Chaat Hub 1. \nTotal: ₹343 (Free delivery)\nEstimated time: ~42 minutes\nDelivery address: City centre, Bengaluru\n\nKya main order place kar doon?",
+          "tools": ["search_restaurants", "get_menu", "add_to_cart", "preview_order"],
+          "ms": 34240
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order (₹343) place ho gaya hai! 🎉 Ye lagbhag 42 minutes mein City centre, Bengaluru deliver ho jayega.",
+          "tools": ["place_order"],
+          "ms": 13708
+        },
+        {
+          "user": "actually, cancel that order",
+          "reply": "Aapka order cancel kar diya gaya hai. Kuch aur chahiye ho toh zaroor batayiyega!",
+          "tools": ["track_order", "cancel_order"],
+          "ms": 22529
+        }
+      ],
+      "tokens": {
+        "inputTokens": 85199,
+        "outputTokens": 468
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "cancelled",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 7
+      }
+    }
+  ]
+}

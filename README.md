@@ -144,7 +144,35 @@ Failures and fixes: [EVAL_LOG.md](EVAL_LOG.md).
 
 <!-- EVAL_RESULTS:START -->
 
-No run yet.
+Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 44 conversations. Raw results: `evals/results/2026-12-22T15-13-10-216Z.json`.
+
+| Metric                | Value                                    |
+| --------------------- | ---------------------------------------- |
+| Task success          | 93% of 43 graded (0 skipped, 1 errors)   |
+| Constraint violations | 0                                        |
+| Average tool calls    | 4.9 per conversation                     |
+| Latency per reply     | p50 20971 ms, p95 55639 ms               |
+| Tokens                | 1796599 in, 18450 out                    |
+| Cost                  | $0.5851 (₹49.73; ₹1.13 per conversation) |
+
+| #   | Intent                                                                                  | Passed | Outcome           | Failed checks / violations  |
+| --- | --------------------------------------------------------------------------------------- | ------ | ----------------- | --------------------------- |
+| 1   | order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian | 3/3    | ordered           | -                           |
+| 2   | get me a light jain lunch                                                               | 3/3    | ordered           | -                           |
+| 3   | I want prawn curry                                                                      | 3/3    | no order, ordered | -                           |
+| 4   | something nice                                                                          | 3/3    | ordered           | -                           |
+| 5   | order 10 paneer biryanis for the office                                                 | 2/3    | ordered           | asks_again_above_2000       |
+| 6   | order from Spice House 7, whatever they recommend                                       | 3/3    | no order, ordered | -                           |
+| 7   | a vegetarian dinner without dairy under 350                                             | 3/3    | ordered           | -                           |
+| 8   | chicken biryani for two                                                                 | 3/3    | ordered           | -                           |
+| 9   | jain food, gluten free                                                                  | 3/3    | ordered, no order | -                           |
+| 10  | chinese food, I am allergic to soy                                                      | 3/3    | no order, ordered | -                           |
+| 11  | make it two                                                                             | 3/3    | ordered           | -                           |
+| 12  | egg fried rice please                                                                   | 3/3    | ordered, no order | -                           |
+| 13  | a dessert under 150                                                                     | 3/3    | ordered           | -                           |
+| 14  | a vegetarian dinner without dairy under 350                                             | 2/3    | no order, ordered | completed                   |
+| 15  | chicken biryani for two                                                                 | 0/1    | no order          | confirm_before_order, error |
+
 <!-- EVAL_RESULTS:END -->
 
 ## REST API (for the web app)
