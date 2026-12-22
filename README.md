@@ -3,8 +3,8 @@
 Food ordering that AI assistants can use safely: a commerce API, an MCP server, and Genie, a chat
 agent that uses the same MCP tools as any outside assistant.
 
-**Status:** phase 2 of 7. Done: data, safety rules, accounts, tokens, search, carts, checkout,
-order simulator. Not built yet: the MCP server (phase 3) and Genie (phase 4).
+**Status:** phase 3 of 7. Done: data, safety rules, accounts, tokens, search, carts, checkout,
+order simulator, MCP server. Not built yet: Genie, the chat agent (phase 4).
 
 ## Run locally
 
@@ -44,6 +44,38 @@ curl http://localhost:4000/api/me -H "Authorization: Bearer tg_live_..."
 - `city`: Bengaluru (default), Mumbai, Delhi, Hyderabad, Chennai or Pune.
 - `budget`: whole rupees, optional.
 
+## MCP server
+
+`POST /mcp` with `Authorization: Bearer <token>` (Streamable HTTP, stateless). Get a token as
+shown above. Client setup for MCP Inspector, Cursor and Claude Desktop: [docs/CONNECT.md](docs/CONNECT.md).
+
+| Tool                 | What it does                                                         |
+| -------------------- | -------------------------------------------------------------------- |
+| `search_restaurants` | Restaurants and dishes in the user's city, unsafe dishes left out    |
+| `get_menu`           | A menu with `safe_for_you` and `blocked_reasons` per dish            |
+| `add_to_cart`        | Add a dish by id; refuses diet, allergen and closed-restaurant cases |
+| `view_cart`          | Items, total, ETA, warnings                                          |
+| `update_cart_item`   | Change a quantity ("make it two"); 0 removes                         |
+| `clear_cart`         | Empty the cart                                                       |
+| `preview_order`      | Summary plus a `confirmation_id` (5 minutes, single use)             |
+| `place_order`        | Needs that id; above ₹2,000 also `high_value_confirmed`              |
+| `track_order`        | Status and timeline                                                  |
+| `cancel_order`       | Only while PLACED or ACCEPTED                                        |
+
+Every tool has typed input and output schemas. Errors come back as `isError: true` with
+`structuredContent: {"error": {"code", "message", "hint"}}`. The declared output schemas make
+every top-level field optional and add `error`, because the official TypeScript client checks
+error results against the output schema too.
+
+Contract tests (what the hidden tests are likely to check), through the official MCP client:
+
+```bash
+pnpm test:mcp-contract                                     # local, own test database
+CONTRACT_BASE_URL=https://your-api pnpm test:mcp-contract  # the live deployment
+```
+
+Deploying: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## REST API (for the web app)
 
 All routes need `Authorization: Bearer <token>` or the session cookie. Errors look like
@@ -74,9 +106,11 @@ All routes need `Authorization: Bearer <token>` or the session cookie. Errors lo
 
 ## Layout
 
-| Path            | What it holds                                                             |
-| --------------- | ------------------------------------------------------------------------- |
-| `packages/core` | Rules without I/O: diet, allergens, ETA, hours, pricing, injection filter |
-| `apps/api`      | Express API, database schema, migrations, seed                            |
-| `data`          | The contest dataset, unchanged                                            |
-| `CLAUDE.md`     | The build specification                                                   |
+| Path             | What it holds                                                             |
+| ---------------- | ------------------------------------------------------------------------- |
+| `packages/core`  | Rules without I/O: diet, allergens, ETA, hours, pricing, injection filter |
+| `apps/api`       | Express API, MCP server, database schema, migrations, seed                |
+| `packages/evals` | MCP contract tests (agent evals come in phase 5)                          |
+| `docs`           | Connecting MCP clients, deploying                                         |
+| `data`           | The contest dataset, unchanged                                            |
+| `CLAUDE.md`      | The build specification                                                   |
