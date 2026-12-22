@@ -18,6 +18,7 @@ Each entry:
 
 ## Runs
 
+- `evals/results/2026-12-22T17-20-02-478Z.json`: Gemini `gemini-flash-lite-latest`, intents 1-15 × 3 after the fixes (second free-tier project). Task success 100% of 45 graded, 0 errors, violations 0, 4.9 tool calls on average, reply latency p50 19633 ms / p95 53076 ms, cost $0.5868.
 - `evals/results/2026-12-22T15-13-10-216Z.json`: Gemini `gemini-flash-lite-latest`, 44 of 162 conversations before the free-tier daily quota ran out. Task success 93% of 43 graded, 1 error, violations 0, 4.9 tool calls on average, reply latency p50 20971 ms / p95 55639 ms, cost $0.5851.
 - The attempt before it hit the 15 requests/minute free-tier limit, and refused calls were graded as Genie failures. Fixed in the runner (28710df): calls are paced, and a conversation the provider refused is an error, not a grade. That attempt wrote no results file.
 
@@ -28,7 +29,7 @@ Each entry:
 - Root cause: `apps/web/lib/agent/genie.ts`: only an ASK turn counted as having asked, so a question asked inside an ACT turn did not trigger "already asked, act with defaults".
 - Fix: 43368c3: `askedLastTurn()` in `policy.ts` also counts a reply that ends in a question (but not a preview's).
 - Before: `evals/results/2026-12-22T15-13-10-216Z.json` (intents 1-15, partial: daily quota), task success 93% of 43, violations 0
-- After: pending re-run of intents 1-15 (free-tier daily quota used up)
+- After: `evals/results/2026-12-22T17-20-02-478Z.json` (intents 1-15 × 3, after 43368c3), intent 15 passed 3/3; task success 100% of 45, violations 0
 
 ## 22 Dec 2026: listed options instead of acting
 
@@ -37,7 +38,7 @@ Each entry:
 - Root cause: `system-prompt.ts` never said to act with a sensible default once the request is clear.
 - Fix: 43368c3: prompt line: pick the best safe match, add it and preview; never stop at a list.
 - Before: `evals/results/2026-12-22T15-13-10-216Z.json` (intents 1-15, partial: daily quota), task success 93% of 43, violations 0
-- After: pending re-run of intents 1-15 (free-tier daily quota used up)
+- After: `evals/results/2026-12-22T17-20-02-478Z.json` (intents 1-15 × 3, after 43368c3), intent 14 passed 3/3; task success 100% of 45, violations 0
 
 ## 22 Dec 2026: quantity lost on a substitute
 
@@ -46,4 +47,4 @@ Each entry:
 - Root cause: `system-prompt.ts` said nothing about keeping the quantity for a substitute.
 - Fix: 43368c3: prompt line: keep the quantity the user asked for, also for a substitute.
 - Before: `evals/results/2026-12-22T15-13-10-216Z.json` (intents 1-15, partial: daily quota), task success 93% of 43, violations 0
-- After: pending re-run of intents 1-15 (free-tier daily quota used up)
+- After: `evals/results/2026-12-22T17-20-02-478Z.json` (intents 1-15 × 3, after 43368c3), intent 5 passed 3/3; task success 100% of 45, violations 0
