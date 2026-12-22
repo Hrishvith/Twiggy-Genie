@@ -7,6 +7,7 @@ import { errorHandler, notFoundHandler } from "./errors";
 import { authRoutes } from "./routes/auth";
 import { commerceRoutes } from "./routes/commerce";
 import { evalRoutes } from "./routes/eval";
+import { mcpRoutes } from "./mcp/router";
 import { meRoutes } from "./routes/me";
 import type { Ctx } from "./services/context";
 import { OrderWatcher } from "./services/order-watcher";
@@ -27,6 +28,7 @@ export function createApp(db: Db, config: Config, now: () => Date = () => new Da
   app.use("/api/me", meRoutes(db));
   app.use("/api/eval", evalRoutes(db, config));
   app.use("/api", commerceRoutes(ctx, new OrderWatcher(ctx)));
+  app.use("/mcp", mcpRoutes(ctx));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
