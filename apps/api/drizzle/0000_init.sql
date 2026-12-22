@@ -97,6 +97,7 @@ CREATE TABLE "orders" (
 	"preview_id" text NOT NULL,
 	"placed_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"cancelled_at" timestamp with time zone,
+	"cancel_reason" text,
 	CONSTRAINT "orders_preview_id_unique" UNIQUE("preview_id")
 );
 --> statement-breakpoint

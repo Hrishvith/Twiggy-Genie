@@ -11,6 +11,8 @@ export class AppError extends Error {
     readonly code: string,
     message: string,
     readonly hint?: string,
+    /** Extra facts for a program, e.g. which dish broke which rule. */
+    readonly details?: Record<string, unknown>,
   ) {
     super(message);
   }
@@ -22,8 +24,8 @@ export const notFoundHandler: RequestHandler = (req) => {
 
 // Express recognises error handlers by their four parameters, so `_next` must stay.
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
-  const { status, code, message, hint } = toAppError(error);
-  res.status(status).json({ error: { code, message, hint } });
+  const { status, code, message, hint, details } = toAppError(error);
+  res.status(status).json({ error: { code, message, hint, details } });
 };
 
 function toAppError(error: unknown): AppError {

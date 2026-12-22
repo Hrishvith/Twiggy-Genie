@@ -189,6 +189,7 @@ export const orders = pgTable(
       .references(() => orderPreviews.id),
     placedAt: at("placed_at").notNull().defaultNow(),
     cancelledAt: at("cancelled_at"),
+    cancelReason: text("cancel_reason"),
   },
   (t) => [index("orders_user_placed_idx").on(t.userId, t.placedAt)],
 );
