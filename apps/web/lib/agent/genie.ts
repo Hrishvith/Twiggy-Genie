@@ -36,7 +36,7 @@ import {
 import { checkPlaceOrder, gateRefusal, type PlaceOrderArgs } from "./gate";
 import { type Decision, decideNextMove, isAffirmative } from "./policy";
 import { genieInstructions } from "./system-prompt";
-import type { GenieMessage, Profile } from "./types";
+import type { GenieMessage, Profile, TokenUsage } from "./types";
 
 /** Model steps per reply (each step may call tools). */
 export const MAX_STEPS = 8;
@@ -82,7 +82,13 @@ async function runTurn(turn: GenieTurn, writer: Writer) {
     const history = turn.messages.slice(-HISTORY_LIMIT);
     const events = conversationEvents(history);
     const askedLastTurn = lastAssistant(history)?.metadata?.move === "ASK";
-    const { decision, extraction } = await decide(turn, history, events, askedLastTurn, mcpTools);
+    const { decision, extraction, extractionUsage } = await decide(
+      turn,
+      history,
+      events,
+      askedLastTurn,
+      mcpTools,
+    );
 
     const tools =
       decision.move === "ASK"
@@ -117,6 +123,14 @@ async function runTurn(turn: GenieTurn, writer: Writer) {
           if (part.type === "start") {
             return { move: decision.move, reason: decision.reason, extraction };
           }
+          if (part.type === "finish") {
+            return {
+              usage: {
+                inputTokens: (part.totalUsage.inputTokens ?? 0) + extractionUsage.inputTokens,
+                outputTokens: (part.totalUsage.outputTokens ?? 0) + extractionUsage.outputTokens,
+              },
+            };
+          }
         },
       }),
     );
@@ -133,19 +147,31 @@ async function decide(
   events: ConversationEvent[],
   askedLastTurn: boolean,
   tools: McpTools,
-): Promise<{ decision: Decision; extraction: Extraction | null }> {
+): Promise<{ decision: Decision; extraction: Extraction | null; extractionUsage: TokenUsage }> {
+  const noUsage = { inputTokens: 0, outputTokens: 0 };
   const last = history.at(-1);
   if (last?.role === "user" && isAffirmative(messageText(last))) {
-    return { decision: { move: "ACT", reason: "The user said yes." }, extraction: null };
+    return {
+      decision: { move: "ACT", reason: "The user said yes." },
+      extraction: null,
+      extractionUsage: noUsage,
+    };
   }
   let extraction: Extraction;
+  let extractionUsage: TokenUsage;
   try {
-    ({ extraction } = await extractIntent(turn.model, history));
+    const result = await extractIntent(turn.model, history);
+    extraction = result.extraction;
+    extractionUsage = {
+      inputTokens: result.usage.inputTokens ?? 0,
+      outputTokens: result.usage.outputTokens ?? 0,
+    };
   } catch (error) {
     console.error("Intent extraction failed:", error);
     return {
       decision: { move: "ACT", reason: "Could not read the request; the model answers." },
       extraction: null,
+      extractionUsage: noUsage,
     };
   }
   const hasEarlierToolUse = events.some((e) => e.kind === "tool");
@@ -155,6 +181,7 @@ async function decide(
   return {
     decision: decideNextMove(extraction, { askedLastTurn, hasEarlierToolUse, cartItemCount }),
     extraction,
+    extractionUsage,
   };
 }
 

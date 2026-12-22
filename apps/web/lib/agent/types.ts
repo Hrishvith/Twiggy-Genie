@@ -14,7 +14,11 @@ export type GenieMetadata = {
   move?: Move;
   reason?: string;
   extraction?: Extraction | null;
+  /** Tokens for this reply, extraction call included (for the evals' cost report). */
+  usage?: TokenUsage;
 };
+
+export type TokenUsage = { inputTokens: number; outputTokens: number };
 
 export type GenieDataParts = {
   "tool-timing": { toolCallId: string; ms: number };
