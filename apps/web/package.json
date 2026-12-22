@@ -1,0 +1,43 @@
+{
+  "name": "@twiggy/web",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^4.0.148",
+    "@ai-sdk/groq": "^4.0.101",
+    "@ai-sdk/mcp": "^2.0.121",
+    "@ai-sdk/react": "^4.0.213",
+    "@twiggy/core": "workspace:*",
+    "ai": "^7.1.17",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.95.0",
+    "next": "16.5.3",
+    "radix-ui": "^1.9.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "tw-animate-css": "^1.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@twiggy/api": "workspace:*",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "shadcn": "4.24.1",
+    "tailwindcss": "4.3.3",
+    "undici": "^7.30.5",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "exports": {
+    "./agent": "./lib/agent/index.ts"
+  }
+}

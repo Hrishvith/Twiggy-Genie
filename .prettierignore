@@ -6,3 +6,5 @@ prompt.txt
 Twiggy_Genie_Build_Guide.md
 twiggy_genie_v1/
 .pgdata/
+**/.next/
+apps/web/next-env.d.ts
