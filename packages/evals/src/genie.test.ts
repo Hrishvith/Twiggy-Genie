@@ -3,89 +3,13 @@
  * server, real database. Checks the parts that are code, not prompt: ask/act, the place_order
  * gate, the stated price cap, the second confirmation above ₹2,000.
  */
-import { fetchProfile, type GenieMessage, type Extraction, runGenieTurn } from "@twiggy/web/agent";
-import { simulateReadableStream } from "ai";
-import { MockLanguageModelV4 } from "ai/test";
+import { fetchProfile, type GenieMessage, runGenieTurn } from "@twiggy/web/agent";
+import type { LanguageModel } from "ai";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { httpFetch } from "./http";
 import { startLocalServers } from "./local-servers";
 import { createEvalToken } from "./mcp-client";
-
-type Step = { tool: string; input: Record<string, unknown> } | { text: string };
-
-const usage = {
-  inputTokens: { total: 1, noCache: 1, cacheRead: undefined, cacheWrite: undefined },
-  outputTokens: { total: 1, text: 1, reasoning: undefined },
-};
-
-/**
- * A fake model. Extraction calls (generateText) return `extraction`. Chat calls (streamText)
- * run `script`: each call reads the prompt so far and returns one step.
- */
-function scriptedModel(extraction: Partial<Extraction> | null, script: (prompt: string) => Step) {
-  const calls = { extract: 0, chat: 0, toolsOffered: [] as number[] };
-  const model = new MockLanguageModelV4({
-    doGenerate: async () => {
-      calls.extract++;
-      const full = { ...NO_EXTRACTION, ...extraction };
-      return {
-        content: [{ type: "text", text: JSON.stringify(full) }],
-        finishReason: { unified: "stop", raw: undefined },
-        usage,
-        warnings: [],
-      };
-    },
-    doStream: async (options) => {
-      calls.chat++;
-      calls.toolsOffered.push(options.tools?.length ?? 0);
-      const step = script(JSON.stringify(options.prompt));
-      const chunks =
-        "tool" in step
-          ? [
-              {
-                type: "tool-call" as const,
-                toolCallId: `call-${calls.chat}`,
-                toolName: step.tool,
-                input: JSON.stringify(step.input),
-              },
-              finish("tool-calls"),
-            ]
-          : [
-              { type: "text-start" as const, id: "t" },
-              { type: "text-delta" as const, id: "t", delta: step.text },
-              { type: "text-end" as const, id: "t" },
-              finish("stop"),
-            ];
-      return { stream: simulateReadableStream({ chunks: chunks as (typeof chunks)[number][] }) };
-    },
-  });
-  return { model, calls };
-}
-
-const finish = (reason: "stop" | "tool-calls") => ({
-  type: "finish" as const,
-  finishReason: { unified: reason, raw: undefined },
-  usage,
-});
-
-const NO_EXTRACTION: Extraction = {
-  is_order_request: true,
-  food_anchor: null,
-  cuisine: null,
-  restaurant_name: null,
-  max_total: null,
-  max_eta: null,
-  spice: null,
-  quantity: null,
-  refers_to_previous: false,
-};
-
-/** Steps in order; after them, say something. */
-function steps(...list: ((prompt: string) => Step)[]) {
-  let i = 0;
-  return (prompt: string) => (list[i++] ?? (() => ({ text: "Done." })))(prompt);
-}
-const latestConfirmationId = (prompt: string) => prompt.match(/cnf_[A-Za-z0-9_-]+/g)?.at(-1) ?? "";
+import { latestConfirmationId, scriptedModel, type Step, steps } from "./scripted-model";
 
 const userMessage = (text: string): GenieMessage => ({
   id: crypto.randomUUID(),
@@ -117,7 +41,7 @@ async function newChat(profile = { diet: "veg" as const, city: "Bengaluru" }) {
   const me = (await fetchProfile(local.base, token, httpFetch))!;
   const history: GenieMessage[] = [];
   return {
-    async say(text: string, model: MockLanguageModelV4) {
+    async say(text: string, model: LanguageModel) {
       history.push(userMessage(text));
       const reply = await runGenieTurn({
         messages: history,
