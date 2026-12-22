@@ -19,7 +19,9 @@ import { orderEvents, orders } from "../db/schema";
 import { AppError } from "../errors";
 import type { Conn, Ctx } from "./context";
 
-export const trackOrderInput = z.object({ order_id: z.string().max(100).optional() });
+export const trackOrderInput = z.object({
+  order_id: z.string().max(100).optional().describe("Leave out for the latest order"),
+});
 export const cancelOrderInput = z.object({
   order_id: z.string().max(100),
   reason: z.string().max(300).optional(),

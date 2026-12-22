@@ -10,9 +10,12 @@
     "db:migrate": "tsx --env-file-if-exists=../../.env scripts/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=../../.env scripts/seed.ts",
     "typecheck": "tsc -p .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "release": "tsx scripts/release.ts",
+    "start:prod": "tsx scripts/release.ts && tsx src/server.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@twiggy/core": "workspace:*",
     "bcryptjs": "^3.0.3",
     "cookie": "^2.0.2",
@@ -28,5 +31,11 @@
     "@types/pg": "^8.23.1",
     "drizzle-kit": "^0.31.11",
     "embedded-postgres": "18.7.0-beta.19"
+  },
+  "exports": {
+    "./app": "./src/app.ts",
+    "./config": "./src/config.ts",
+    "./db": "./src/db/client.ts",
+    "./test-database": "./test/global-setup.ts"
   }
 }

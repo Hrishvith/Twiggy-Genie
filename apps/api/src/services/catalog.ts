@@ -21,15 +21,25 @@ import { loadEater, profileFilters } from "./eater";
 import { type DishRow, presentDish, presentRestaurant, type RestaurantRow } from "./present";
 
 export const searchInput = z.object({
-  query: z.string().max(200).optional(),
-  cuisine: z.string().max(50).optional(),
-  veg_only: z.boolean().optional(),
-  max_price: z.number().int().positive().optional(),
-  min_rating: z.number().min(0).max(5).optional(),
-  max_eta_minutes: z.number().int().positive().optional(),
-  spice_min: z.number().int().min(0).max(5).optional(),
+  query: z
+    .string()
+    .max(200)
+    .optional()
+    .describe('Dish, cuisine or restaurant name, e.g. "paneer biryani" or "Dosa Junction 7"'),
+  cuisine: z
+    .string()
+    .max(50)
+    .optional()
+    .describe(
+      "Exact cuisine: South Indian, North Indian, Chinese, Biryani, Street Food, Healthy, Seafood or Desserts",
+    ),
+  veg_only: z.boolean().optional().describe("Only veg dishes (the user's diet applies anyway)"),
+  max_price: z.number().int().positive().optional().describe("Highest price per dish, rupees"),
+  min_rating: z.number().min(0).max(5).optional().describe("Lowest restaurant rating"),
+  max_eta_minutes: z.number().int().positive().optional().describe("Latest delivery, minutes"),
+  spice_min: z.number().int().min(0).max(5).optional().describe("0 = not spicy, 5 = very spicy"),
   spice_max: z.number().int().min(0).max(5).optional(),
-  open_now: z.boolean().default(true),
+  open_now: z.boolean().default(true).describe("Only restaurants taking orders now"),
   limit: z.number().int().min(1).max(20).default(10),
 });
 export type SearchInput = z.infer<typeof searchInput>;

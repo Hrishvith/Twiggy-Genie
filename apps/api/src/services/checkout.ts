@@ -19,12 +19,22 @@ import { findOrderStatus } from "./orders";
 
 export const previewOrderInput = z.object({
   /** A cap the user stated in this conversation ("under 300"), in rupees, delivery included. */
-  max_total: z.number().int().positive().optional(),
+  max_total: z
+    .number()
+    .int()
+    .positive()
+    .optional()
+    .describe(
+      "The user's stated limit in rupees, delivery included. Fails if the total is higher.",
+    ),
 });
 
 export const placeOrderInput = z.object({
-  confirmation_id: z.string().min(1).max(100),
-  high_value_confirmed: z.boolean().default(false),
+  confirmation_id: z.string().min(1).max(100).describe("From preview_order"),
+  high_value_confirmed: z
+    .boolean()
+    .default(false)
+    .describe("True only after the user confirmed a second time an order above ₹2,000"),
 });
 
 /** What the user agreed to. Stored with the preview, copied into the order. */

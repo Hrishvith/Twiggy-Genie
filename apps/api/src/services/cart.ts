@@ -24,14 +24,17 @@ import { type DishRow, presentRestaurant, type RestaurantRow } from "./present";
 export const MAX_QUANTITY = 20;
 
 export const addToCartInput = z.object({
-  dish_id: z.string().min(1).max(20),
+  dish_id: z.string().min(1).max(20).describe("Dish id from get_menu or search, e.g. D0001"),
   quantity: z.number().int().min(1).max(MAX_QUANTITY).default(1),
-  replace_cart: z.boolean().default(false),
+  replace_cart: z
+    .boolean()
+    .default(false)
+    .describe("Empty a cart from another restaurant first. Ask the user before using it."),
 });
 
 export const updateCartItemInput = z.object({
-  dish_id: z.string().min(1).max(20),
-  quantity: z.number().int().min(0).max(MAX_QUANTITY),
+  dish_id: z.string().min(1).max(20).describe("A dish id already in the cart"),
+  quantity: z.number().int().min(0).max(MAX_QUANTITY).describe("New quantity; 0 removes it"),
 });
 
 type CartRow = typeof carts.$inferSelect;
