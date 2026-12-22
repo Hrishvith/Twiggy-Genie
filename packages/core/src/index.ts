@@ -6,3 +6,5 @@ export * from "./hours";
 export * from "./pricing";
 export * from "./sanitize";
 export * from "./dataset";
+export * from "./textmatch";
+export * from "./lifecycle";

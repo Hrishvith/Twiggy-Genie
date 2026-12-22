@@ -39,3 +39,36 @@ export function nextOpening(openHours: string, now: Date): Date {
   const startOfMinute = Math.floor(now.getTime() / MS_PER_MINUTE) * MS_PER_MINUTE;
   return new Date(startOfMinute + (wait || MINUTES_PER_DAY) * MS_PER_MINUTE);
 }
+
+export interface Availability {
+  /** The restaurant's own switch in the database. False means closed all day. */
+  is_open: boolean;
+  /** True when is_open and the current Indian time is inside open_hours. */
+  open_now: boolean;
+  /** Whether add_to_cart, preview and place will work right now. */
+  accepting_orders: boolean;
+  /** When ordering becomes possible again; null if it is possible now or unknown (closed today). */
+  opens_at: string | null;
+}
+
+/**
+ * Combines the database switch with opening hours. With `enforceHours` off (our default, see
+ * README), only `is_open` blocks orders; the hours are still reported so nobody is misled.
+ */
+export function availability(
+  restaurant: { isOpen: boolean; openHours: string },
+  now: Date,
+  enforceHours: boolean,
+): Availability {
+  const insideHours = isOpenAt(restaurant.openHours, now);
+  const openNow = restaurant.isOpen && insideHours;
+  const accepting = restaurant.isOpen && (insideHours || !enforceHours);
+  const opensAt =
+    !accepting && restaurant.isOpen ? nextOpening(restaurant.openHours, now).toISOString() : null;
+  return {
+    is_open: restaurant.isOpen,
+    open_now: openNow,
+    accepting_orders: accepting,
+    opens_at: opensAt,
+  };
+}
