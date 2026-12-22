@@ -34,7 +34,7 @@ import {
   toolEvent,
 } from "./facts";
 import { checkPlaceOrder, gateRefusal, type PlaceOrderArgs } from "./gate";
-import { type Decision, decideNextMove, isAffirmative } from "./policy";
+import { askedLastTurn, type Decision, decideNextMove, isAffirmative } from "./policy";
 import { genieInstructions } from "./system-prompt";
 import type { GenieMessage, Profile, TokenUsage } from "./types";
 
@@ -81,12 +81,12 @@ async function runTurn(turn: GenieTurn, writer: Writer) {
     const mcpTools = (await mcp.tools()) as McpTools;
     const history = turn.messages.slice(-HISTORY_LIMIT);
     const events = conversationEvents(history);
-    const askedLastTurn = lastAssistant(history)?.metadata?.move === "ASK";
+    const asked = askedLastTurn(lastAssistant(history));
     const { decision, extraction, extractionUsage } = await decide(
       turn,
       history,
       events,
-      askedLastTurn,
+      asked,
       mcpTools,
     );
 
@@ -102,12 +102,7 @@ async function runTurn(turn: GenieTurn, writer: Writer) {
 
     const result = streamText({
       model: turn.model,
-      instructions: genieInstructions(
-        turn.profile,
-        decision,
-        turn.now ?? new Date(),
-        askedLastTurn,
-      ),
+      instructions: genieInstructions(turn.profile, decision, turn.now ?? new Date(), asked),
       messages: await convertToModelMessages(history, {
         tools: mcpTools,
         ignoreIncompleteToolCalls: true,
@@ -145,7 +140,7 @@ async function decide(
   turn: GenieTurn,
   history: GenieMessage[],
   events: ConversationEvent[],
-  askedLastTurn: boolean,
+  asked: boolean,
   tools: McpTools,
 ): Promise<{ decision: Decision; extraction: Extraction | null; extractionUsage: TokenUsage }> {
   const noUsage = { inputTokens: 0, outputTokens: 0 };
@@ -179,7 +174,11 @@ async function decide(
   const cartItemCount =
     extraction.refers_to_previous && !hasEarlierToolUse ? await countCartItems(tools) : 0;
   return {
-    decision: decideNextMove(extraction, { askedLastTurn, hasEarlierToolUse, cartItemCount }),
+    decision: decideNextMove(extraction, {
+      askedLastTurn: asked,
+      hasEarlierToolUse,
+      cartItemCount,
+    }),
     extraction,
     extractionUsage,
   };

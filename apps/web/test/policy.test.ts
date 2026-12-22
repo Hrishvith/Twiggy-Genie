@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Extraction } from "../lib/agent/extract";
-import { decideNextMove, isAffirmative, type MoveContext } from "../lib/agent/policy";
+import {
+  askedLastTurn,
+  decideNextMove,
+  isAffirmative,
+  type MoveContext,
+} from "../lib/agent/policy";
+import type { GenieMessage } from "../lib/agent/types";
 
 const nothing: Extraction = {
   is_order_request: true,
@@ -161,4 +167,46 @@ describe("isAffirmative", () => {
 
   it.each(yes)("%j is a yes", (text) => expect(isAffirmative(text)).toBe(true));
   it.each(notYes)("%j is not a yes", (text) => expect(isAffirmative(text)).toBe(false));
+});
+
+describe("askedLastTurn", () => {
+  const reply = (text: string, extra: Partial<GenieMessage> = {}): GenieMessage => ({
+    id: "a",
+    role: "assistant",
+    parts: [{ type: "text", text }],
+    ...extra,
+  });
+  const preview = {
+    type: "dynamic-tool" as const,
+    toolName: "preview_order",
+    toolCallId: "p",
+    state: "output-available" as const,
+    input: {},
+    output: {},
+  };
+
+  it("counts an ASK turn", () => {
+    expect(askedLastTurn(reply("Dosa or biryani", { metadata: { move: "ASK" } }))).toBe(true);
+  });
+
+  it("counts a question asked in an ACT turn (EVAL_LOG: intent 15)", () => {
+    expect(
+      askedLastTurn(reply("No chicken biryani in Delhi. Shall I look for butter chicken?")),
+    ).toBe(true);
+    expect(askedLastTurn(reply("Would you like **Kadai Paneer**?**"))).toBe(true);
+  });
+
+  it("does not count statements, a preview's 'shall I place it?', or no reply", () => {
+    expect(askedLastTurn(reply("Your order is placed. Is it hot? It will be!"))).toBe(false);
+    expect(
+      askedLastTurn({
+        ...reply("Shall I place it?"),
+        parts: [preview, { type: "text", text: "Shall I place it?" }],
+      }),
+    ).toBe(false);
+    expect(askedLastTurn(undefined)).toBe(false);
+    expect(askedLastTurn({ id: "u", role: "user", parts: [{ type: "text", text: "why?" }] })).toBe(
+      false,
+    );
+  });
 });

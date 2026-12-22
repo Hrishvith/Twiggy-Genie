@@ -7,5 +7,11 @@ export { checkPlaceOrder, type GateDecision } from "./gate";
 export { genieStream, type GenieTurn, MAX_STEPS, statedPriceCap } from "./genie";
 export { runGenieTurn } from "./headless";
 export { chatModel, modelSettings } from "./model";
-export { type Decision, decideNextMove, isAffirmative, type MoveContext } from "./policy";
+export {
+  askedLastTurn,
+  type Decision,
+  decideNextMove,
+  isAffirmative,
+  type MoveContext,
+} from "./policy";
 export type { GenieMessage, GenieMetadata, Move, Profile, TokenUsage } from "./types";

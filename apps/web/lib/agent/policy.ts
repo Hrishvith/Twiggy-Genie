@@ -5,11 +5,16 @@
  * nice"), or refers to something that does not exist ("make it two" with an empty cart and no
  * history). At most one question: if the last reply was already a question, act with defaults.
  *
+ * askedLastTurn(): did Genie's last reply ask the user something? Counts a question asked in
+ * any turn, not only an ASK turn (eval fix, see EVAL_LOG.md), but not "Shall I place it?" under
+ * a preview: that is answered with yes or a change, not with defaults.
+ *
  * isAffirmative(): is this message a clear "yes"? A strict whitelist: any word we do not know
  * ("but", "no", "wait", "add") makes it not a yes. When unsure, it is not a yes.
  */
 import type { Extraction } from "./extract";
-import type { Move } from "./types";
+import { messageText } from "./facts";
+import type { GenieMessage, Move } from "./types";
 
 export type MoveContext = {
   /** The previous assistant reply was a clarifying question. */
@@ -80,4 +85,17 @@ export function isAffirmative(text: string): boolean {
   if (words.length === 0 || words.length > 8) return false;
   const known = words.every((word) => YES_WORDS.has(word) || FILLER_WORDS.has(word));
   return known && words.some((word) => YES_WORDS.has(word));
+}
+
+export function askedLastTurn(lastReply: GenieMessage | undefined): boolean {
+  if (!lastReply || lastReply.role !== "assistant") return false;
+  if (lastReply.metadata?.move === "ASK") return true;
+  const showedPreview = lastReply.parts.some(
+    (part) =>
+      part.type === "dynamic-tool" &&
+      part.toolName === "preview_order" &&
+      part.state === "output-available",
+  );
+  // Ends with a question mark, allowing for trailing markdown such as "**".
+  return !showedPreview && /\?[\s*_]*$/.test(messageText(lastReply));
 }
