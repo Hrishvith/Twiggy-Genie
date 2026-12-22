@@ -7,6 +7,9 @@ import * as schema from "./schema";
 
 export type Db = NodePgDatabase<typeof schema>;
 
+// For other packages (the evals) that query with our tables: one drizzle instance, so types match.
+export { eq } from "drizzle-orm";
+
 export function connect(databaseUrl: string) {
   const pool = new pg.Pool({ connectionString: databaseUrl });
   // Neon drops idle connections. Without this listener that would crash the process.

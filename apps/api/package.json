@@ -37,6 +37,7 @@
     "./config": "./src/config.ts",
     "./db": "./src/db/client.ts",
     "./test-database": "./test/global-setup.ts",
-    "./mcp-schemas": "./src/mcp/schemas.ts"
+    "./mcp-schemas": "./src/mcp/schemas.ts",
+    "./schema": "./src/db/schema.ts"
   }
 }
