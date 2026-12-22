@@ -1,0 +1,241 @@
+/**
+ * One Genie turn, from the chat history to a streamed reply. Used by the web route (/genie) and
+ * by the evals (headless.ts), so both run exactly the same agent.
+ *
+ *   1. Connect an MCP client to our own /mcp with the user's token: the same tools any outside
+ *      assistant gets.
+ *   2. Decide ASK or ACT in code (extract.ts + policy.ts). ASK gets no tools at all, so a
+ *      clarifying turn can never change the cart.
+ *   3. Stream the model's reply with multi-step tool calls. Every tool is wrapped:
+ *        - place_order passes through the gate (gate.ts) first;
+ *        - preview_order gets the price cap the user stated, so "under 300" is enforced by the
+ *          server even if the model forgets to pass it;
+ *        - each call's duration is sent to the trace panel.
+ */
+import { createMCPClient } from "@ai-sdk/mcp";
+import {
+  convertToModelMessages,
+  createUIMessageStream,
+  isStepCount,
+  type LanguageModel,
+  streamText,
+  type Tool,
+  type ToolExecutionOptions,
+  toUIMessageStream,
+  type UIMessageStreamWriter,
+} from "ai";
+import { type Extraction, extractIntent } from "./extract";
+import {
+  type ConversationEvent,
+  conversationEvents,
+  isTool,
+  messageText,
+  type ToolEvent,
+  toolEvent,
+} from "./facts";
+import { checkPlaceOrder, gateRefusal, type PlaceOrderArgs } from "./gate";
+import { type Decision, decideNextMove, isAffirmative } from "./policy";
+import { genieInstructions } from "./system-prompt";
+import type { GenieMessage, Profile } from "./types";
+
+/** Model steps per reply (each step may call tools). */
+export const MAX_STEPS = 8;
+/** Older messages are dropped to keep the prompt small. */
+const HISTORY_LIMIT = 40;
+
+export type GenieTurn = {
+  messages: GenieMessage[];
+  apiUrl: string;
+  token: string;
+  profile: Profile;
+  model: LanguageModel;
+  /** Only the evals pass this (to reach a local test server); the web app uses the default. */
+  fetch?: typeof globalThis.fetch;
+  now?: Date;
+};
+
+type McpTools = Record<string, Tool>;
+type Writer = UIMessageStreamWriter<GenieMessage>;
+
+export function genieStream(turn: GenieTurn) {
+  return createUIMessageStream<GenieMessage>({
+    originalMessages: turn.messages,
+    execute: ({ writer }) => runTurn(turn, writer),
+    onError: (error) => {
+      console.error("Genie turn failed:", error);
+      return "Sorry, something went wrong on my side. Please try again.";
+    },
+  });
+}
+
+async function runTurn(turn: GenieTurn, writer: Writer) {
+  const mcp = await createMCPClient({
+    transport: {
+      type: "http",
+      url: `${turn.apiUrl}/mcp`,
+      headers: { Authorization: `Bearer ${turn.token}` },
+      fetch: turn.fetch,
+    },
+  });
+  try {
+    const mcpTools = (await mcp.tools()) as McpTools;
+    const history = turn.messages.slice(-HISTORY_LIMIT);
+    const events = conversationEvents(history);
+    const askedLastTurn = lastAssistant(history)?.metadata?.move === "ASK";
+    const { decision, extraction } = await decide(turn, history, events, askedLastTurn, mcpTools);
+
+    const tools =
+      decision.move === "ASK"
+        ? {}
+        : guardTools(mcpTools, {
+            events,
+            turnEvents: [],
+            writer,
+            priceCap: statedPriceCap(history, extraction),
+          });
+
+    const result = streamText({
+      model: turn.model,
+      instructions: genieInstructions(
+        turn.profile,
+        decision,
+        turn.now ?? new Date(),
+        askedLastTurn,
+      ),
+      messages: await convertToModelMessages(history, {
+        tools: mcpTools,
+        ignoreIncompleteToolCalls: true,
+      }),
+      tools,
+      stopWhen: isStepCount(MAX_STEPS),
+    });
+
+    writer.merge(
+      toUIMessageStream({
+        stream: result.stream,
+        messageMetadata: ({ part }) => {
+          if (part.type === "start") {
+            return { move: decision.move, reason: decision.reason, extraction };
+          }
+        },
+      }),
+    );
+    // Keep the MCP connection open until the reply has finished streaming.
+    await Promise.resolve(result.finishReason).catch(() => undefined);
+  } finally {
+    await mcp.close();
+  }
+}
+
+async function decide(
+  turn: GenieTurn,
+  history: GenieMessage[],
+  events: ConversationEvent[],
+  askedLastTurn: boolean,
+  tools: McpTools,
+): Promise<{ decision: Decision; extraction: Extraction | null }> {
+  const last = history.at(-1);
+  if (last?.role === "user" && isAffirmative(messageText(last))) {
+    return { decision: { move: "ACT", reason: "The user said yes." }, extraction: null };
+  }
+  let extraction: Extraction;
+  try {
+    ({ extraction } = await extractIntent(turn.model, history));
+  } catch (error) {
+    console.error("Intent extraction failed:", error);
+    return {
+      decision: { move: "ACT", reason: "Could not read the request; the model answers." },
+      extraction: null,
+    };
+  }
+  const hasEarlierToolUse = events.some((e) => e.kind === "tool");
+  // Only look at the server cart when it matters: "make it two" with no history in this chat.
+  const cartItemCount =
+    extraction.refers_to_previous && !hasEarlierToolUse ? await countCartItems(tools) : 0;
+  return {
+    decision: decideNextMove(extraction, { askedLastTurn, hasEarlierToolUse, cartItemCount }),
+    extraction,
+  };
+}
+
+async function countCartItems(tools: McpTools): Promise<number> {
+  const output = await tools.view_cart?.execute?.({}, precheckOptions());
+  const cart = (output as { structuredContent?: { cart?: { items?: unknown[] } } })
+    ?.structuredContent?.cart;
+  return cart?.items?.length ?? 0;
+}
+
+function precheckOptions(): ToolExecutionOptions<never> {
+  return { toolCallId: "genie-precheck", messages: [] } as unknown as ToolExecutionOptions<never>;
+}
+
+type GuardContext = {
+  /** What happened in earlier turns. */
+  events: ConversationEvent[];
+  /** Tool runs in this reply, in order. */
+  turnEvents: ToolEvent[];
+  writer: Writer;
+  priceCap: number | null;
+};
+
+function guardTools(tools: McpTools, context: GuardContext): McpTools {
+  const guarded: McpTools = {};
+  for (const [name, tool] of Object.entries(tools)) {
+    guarded[name] = {
+      ...tool,
+      execute: async (input: unknown, options: ToolExecutionOptions<never>) => {
+        const started = Date.now();
+        const output = await runGuarded(name, tool, input, options, context);
+        context.turnEvents.push(toolEvent(name, input, output));
+        context.writer.write({
+          type: "data-tool-timing",
+          id: `timing-${options.toolCallId}`,
+          data: { toolCallId: options.toolCallId, ms: Date.now() - started },
+        });
+        return output;
+      },
+    } as Tool;
+  }
+  return guarded;
+}
+
+async function runGuarded(
+  name: string,
+  tool: Tool,
+  input: unknown,
+  options: ToolExecutionOptions<never>,
+  context: GuardContext,
+): Promise<unknown> {
+  const execute = tool.execute!;
+  if (name === "place_order") {
+    const allEvents = [...context.events, ...context.turnEvents];
+    const decision = checkPlaceOrder(allEvents, input as PlaceOrderArgs);
+    return decision.allow ? execute(decision.args, options) : gateRefusal(decision);
+  }
+  if (name === "preview_order" && context.priceCap !== null) {
+    const asked = (input as { max_total?: number }).max_total;
+    const max_total = Math.min(asked ?? context.priceCap, context.priceCap);
+    return execute({ ...(input as object), max_total }, options);
+  }
+  return execute(input, options);
+}
+
+/**
+ * The price cap the user stated for the current order: from this turn, else the most recent
+ * earlier one. An order placed since then ends it ("under 300" was about that order).
+ */
+export function statedPriceCap(history: GenieMessage[], current: Extraction | null) {
+  if (current?.max_total) return current.max_total;
+  for (let i = history.length - 1; i >= 0; i--) {
+    const message = history[i]!;
+    if (message.role !== "assistant") continue;
+    if (conversationEvents([message]).some((e) => isTool(e, "place_order", true))) return null;
+    const cap = message.metadata?.extraction?.max_total;
+    if (cap) return cap;
+  }
+  return null;
+}
+
+function lastAssistant(history: GenieMessage[]) {
+  return history.findLast((m) => m.role === "assistant");
+}

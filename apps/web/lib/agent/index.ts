@@ -1,0 +1,10 @@
+/** Genie's agent code, importable by the evals as "@twiggy/web/agent". */
+export { fetchProfile } from "./api";
+export { type Extraction, extractionSchema, extractIntent } from "./extract";
+export * from "./facts";
+export { checkPlaceOrder, type GateDecision } from "./gate";
+export { genieStream, type GenieTurn, MAX_STEPS, statedPriceCap } from "./genie";
+export { runGenieTurn } from "./headless";
+export { chatModel, modelSettings } from "./model";
+export { type Decision, decideNextMove, isAffirmative, type MoveContext } from "./policy";
+export type { GenieMessage, GenieMetadata, Move, Profile } from "./types";
