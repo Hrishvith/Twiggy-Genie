@@ -188,6 +188,9 @@ importers:
       '@ai-sdk/mcp':
         specifier: ^2.0.121
         version: 2.0.121(zod@4.6.7)
+      '@ai-sdk/provider':
+        specifier: 4.0.43
+        version: 4.0.43
       undici:
         specifier: ^7.30.5
         version: 7.30.5

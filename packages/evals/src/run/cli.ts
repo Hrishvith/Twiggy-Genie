@@ -16,6 +16,7 @@ import { type Catalog, grade } from "./grade";
 import { type Intent, loadIntents, parseIds } from "./intents";
 import { type Result, summarise, updateReadme, writeResults } from "./report";
 import { openTarget, type Target } from "./target";
+import { providerTrouble, throttle } from "./throttle";
 
 const REPO_ROOT = new URL("../../../../", import.meta.url);
 
@@ -41,7 +42,7 @@ if (!process.env[keyName]) {
 
 const wanted = values.ids ? parseIds(values.ids) : null;
 const intents = loadIntents(new URL("data/", REPO_ROOT)).filter((i) => !wanted || wanted.has(i.id));
-const model = chatModel();
+const model = throttle(chatModel());
 const target = await openTarget(targetName);
 const catalog = await loadCatalog(target.db);
 const startedAt = new Date();
@@ -57,7 +58,7 @@ const results: Result[] = [];
 let nextJob = 0;
 await Promise.all(
   Array.from({ length: concurrency }, async () => {
-    while (nextJob < jobs.length) {
+    while (nextJob < jobs.length && !providerTrouble.dailyQuotaUsedUp) {
       const { intent, run } = jobs[nextJob++]!;
       const result = await evaluate(intent, run, target, model, catalog);
       results.push(result);
@@ -85,6 +86,9 @@ console.log(
   "\n" + JSON.stringify({ ...summary, violations: summary.violations.slice(0, 20) }, null, 2),
 );
 console.log(`\nWrote evals/results/${relative}`);
+if (providerTrouble.dailyQuotaUsedUp) {
+  console.error("Stopped early: the model's daily quota is used up. Results so far are saved.");
+}
 if (summary.constraintViolations > 0) process.exitCode = 1;
 
 async function evaluate(
@@ -94,7 +98,12 @@ async function evaluate(
   model: LanguageModel,
   catalog: Catalog,
 ): Promise<Result> {
+  const refusedBefore = providerTrouble.refusedCalls;
   const transcript: Transcript = await runConversation(intent, target, model);
+  // The provider refused a call (rate limit): Genie never had a fair chance, so don't grade it.
+  if (providerTrouble.refusedCalls > refusedBefore && !transcript.error) {
+    transcript.error = "the model provider refused calls (rate limit or quota)";
+  }
   const base = {
     intentId: intent.id,
     run,
