@@ -34,7 +34,13 @@ import {
   toolEvent,
 } from "./facts";
 import { checkPlaceOrder, gateRefusal, type PlaceOrderArgs } from "./gate";
-import { askedLastTurn, type Decision, decideNextMove, isAffirmative } from "./policy";
+import {
+  askedLastTurn,
+  type Decision,
+  decideNextMove,
+  isAffirmative,
+  showedOptionsLastTurn,
+} from "./policy";
 import { genieInstructions } from "./system-prompt";
 import type { GenieMessage, Profile, TokenUsage } from "./types";
 
@@ -82,11 +88,13 @@ async function runTurn(turn: GenieTurn, writer: Writer) {
     const history = turn.messages.slice(-HISTORY_LIMIT);
     const events = conversationEvents(history);
     const asked = askedLastTurn(lastAssistant(history));
+    const showedOptions = showedOptionsLastTurn(lastAssistant(history));
     const { decision, extraction, extractionUsage } = await decide(
       turn,
       history,
       events,
       asked,
+      showedOptions,
       mcpTools,
     );
 
@@ -141,6 +149,7 @@ async function decide(
   history: GenieMessage[],
   events: ConversationEvent[],
   asked: boolean,
+  showedOptions: boolean,
   tools: McpTools,
 ): Promise<{ decision: Decision; extraction: Extraction | null; extractionUsage: TokenUsage }> {
   const noUsage = { inputTokens: 0, outputTokens: 0 };
@@ -176,6 +185,7 @@ async function decide(
   return {
     decision: decideNextMove(extraction, {
       askedLastTurn: asked,
+      showedOptionsLastTurn: showedOptions,
       hasEarlierToolUse,
       cartItemCount,
     }),

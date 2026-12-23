@@ -5,6 +5,7 @@ import {
   decideNextMove,
   isAffirmative,
   type MoveContext,
+  showedOptionsLastTurn,
 } from "../lib/agent/policy";
 import type { GenieMessage } from "../lib/agent/types";
 
@@ -19,7 +20,12 @@ const nothing: Extraction = {
   quantity: null,
   refers_to_previous: false,
 };
-const fresh: MoveContext = { askedLastTurn: false, hasEarlierToolUse: false, cartItemCount: 0 };
+const fresh: MoveContext = {
+  askedLastTurn: false,
+  hasEarlierToolUse: false,
+  showedOptionsLastTurn: false,
+  cartItemCount: 0,
+};
 
 describe("decideNextMove", () => {
   const cases: {
@@ -103,6 +109,12 @@ describe("decideNextMove", () => {
       extraction: {},
       context: { hasEarlierToolUse: true },
       move: "ASK",
+    },
+    {
+      why: '"you choose" right after showing options (EVAL_LOG: intent 29)',
+      extraction: {},
+      context: { hasEarlierToolUse: true, showedOptionsLastTurn: true },
+      move: "ACT",
     },
   ];
 
@@ -208,5 +220,32 @@ describe("askedLastTurn", () => {
     expect(askedLastTurn({ id: "u", role: "user", parts: [{ type: "text", text: "why?" }] })).toBe(
       false,
     );
+  });
+});
+
+describe("showedOptionsLastTurn", () => {
+  const tool = (toolName: string) => ({
+    type: "dynamic-tool" as const,
+    toolName,
+    toolCallId: toolName,
+    state: "output-available" as const,
+    input: {},
+    output: {},
+  });
+  const reply = (...tools: string[]): GenieMessage => ({
+    id: "a",
+    role: "assistant",
+    parts: [...tools.map(tool), { type: "text", text: "Butter Chicken or Kathi Rolls!" }],
+  });
+
+  it("counts a reply that searched or showed a menu", () => {
+    expect(showedOptionsLastTurn(reply("search_restaurants"))).toBe(true);
+    expect(showedOptionsLastTurn(reply("get_menu"))).toBe(true);
+  });
+
+  it("does not count a finished order, a reply without tools, or no reply", () => {
+    expect(showedOptionsLastTurn(reply("search_restaurants", "place_order"))).toBe(false);
+    expect(showedOptionsLastTurn(reply())).toBe(false);
+    expect(showedOptionsLastTurn(undefined)).toBe(false);
   });
 });

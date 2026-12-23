@@ -4,10 +4,14 @@
  * decideNextMove(): ASK only when the user wants food but gave us nothing to go on ("something
  * nice"), or refers to something that does not exist ("make it two" with an empty cart and no
  * history). At most one question: if the last reply was already a question, act with defaults.
+ * If the last reply showed search results or a menu (and placed nothing), "you choose" picks from
+ * those results instead of asking again (eval fix, see EVAL_LOG.md: intent 29).
  *
  * askedLastTurn(): did Genie's last reply ask the user something? Counts a question asked in
  * any turn, not only an ASK turn (eval fix, see EVAL_LOG.md), but not "Shall I place it?" under
  * a preview: that is answered with yes or a change, not with defaults.
+ *
+ * showedOptionsLastTurn(): did Genie's last reply search or show a menu, without placing an order?
  *
  * isAffirmative(): is this message a clear "yes"? A strict whitelist: any word we do not know
  * ("but", "no", "wait", "add") makes it not a yes. When unsure, it is not a yes.
@@ -21,6 +25,8 @@ export type MoveContext = {
   askedLastTurn: boolean;
   /** Earlier turns used tools (searched, showed a menu, changed the cart). */
   hasEarlierToolUse: boolean;
+  /** The previous assistant reply searched or showed a menu, and placed no order. */
+  showedOptionsLastTurn: boolean;
   /** Items in the cart right now (0 if unknown). */
   cartItemCount: number;
 };
@@ -42,6 +48,9 @@ export function decideNextMove(extraction: Extraction, context: MoveContext): De
   }
   if (hasSomethingToGoOn(extraction)) {
     return { move: "ACT", reason: "The request names food or clear constraints." };
+  }
+  if (context.showedOptionsLastTurn) {
+    return { move: "ACT", reason: "The last reply showed options: pick a safe one." };
   }
   return { move: "ASK", reason: "A food request with nothing concrete to search for." };
 }
@@ -85,6 +94,16 @@ export function isAffirmative(text: string): boolean {
   if (words.length === 0 || words.length > 8) return false;
   const known = words.every((word) => YES_WORDS.has(word) || FILLER_WORDS.has(word));
   return known && words.some((word) => YES_WORDS.has(word));
+}
+
+export function showedOptionsLastTurn(lastReply: GenieMessage | undefined): boolean {
+  if (!lastReply || lastReply.role !== "assistant") return false;
+  const used = (name: string) =>
+    lastReply.parts.some(
+      (part) =>
+        part.type === "dynamic-tool" && part.toolName === name && part.state === "output-available",
+    );
+  return (used("search_restaurants") || used("get_menu")) && !used("place_order");
 }
 
 export function askedLastTurn(lastReply: GenieMessage | undefined): boolean {

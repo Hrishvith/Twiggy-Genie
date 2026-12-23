@@ -13,5 +13,6 @@ export {
   decideNextMove,
   isAffirmative,
   type MoveContext,
+  showedOptionsLastTurn,
 } from "./policy";
 export type { GenieMessage, GenieMetadata, Move, Profile, TokenUsage } from "./types";
