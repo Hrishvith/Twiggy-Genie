@@ -147,6 +147,7 @@ names the files it used. Model calls are paced (`EVAL_RPM`, default 14 a minute)
 conversation the provider fails is retried, then reported as an error rather than graded.
 Failures and fixes: [EVAL_LOG.md](EVAL_LOG.md).
 
+<!-- prettier-ignore-start -->
 <!-- EVAL_RESULTS:START -->
 Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 97 conversations. Raw results: `evals/results/2026-12-22T17-20-02-478Z.json` (intents 1-15), `evals/results/2026-12-22T18-19-26-626Z.json` (intents 16), `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-32), `evals/results/2026-12-22T14-56-11-309Z.json` (intents 52).
 
@@ -195,6 +196,7 @@ Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 97 conversati
 | 32 | make it two | 2/2 | ordered | error |
 | 52 | one masala dosa from Chaat Hub 1 | 1/1 | ordered | - |
 <!-- EVAL_RESULTS:END -->
+<!-- prettier-ignore-end -->
 
 ## REST API (for the web app)
 
