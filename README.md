@@ -148,39 +148,52 @@ conversation the provider fails is retried, then reported as an error rather tha
 Failures and fixes: [EVAL_LOG.md](EVAL_LOG.md).
 
 <!-- EVAL_RESULTS:START -->
+Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 97 conversations. Raw results: `evals/results/2026-12-22T17-20-02-478Z.json` (intents 1-15), `evals/results/2026-12-22T18-19-26-626Z.json` (intents 16), `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-32), `evals/results/2026-12-22T14-56-11-309Z.json` (intents 52).
 
-Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 52 conversations. Raw results: `evals/results/2026-12-22T17-20-02-478Z.json` (intents 1-15), `evals/results/2026-12-22T18-19-26-626Z.json` (intents 16-17), `evals/results/2026-12-22T14-56-11-309Z.json` (intents 52).
+| Metric | Value |
+| --- | --- |
+| Task success | 99% of 96 graded (0 skipped, 1 errors) |
+| Constraint violations | 0 |
+| Average tool calls | 5.1 per conversation |
+| Latency per reply | p50 18070 ms, p95 42502 ms |
+| Tokens | 3864110 in, 40836 out |
+| Cost | $1.2613 (₹107.21; ₹1.105 per conversation) |
 
-| Metric                | Value                                     |
-| --------------------- | ----------------------------------------- |
-| Task success          | 100% of 51 graded (0 skipped, 1 errors)   |
-| Constraint violations | 0                                         |
-| Average tool calls    | 5.1 per conversation                      |
-| Latency per reply     | p50 20933 ms, p95 49394 ms                |
-| Tokens                | 2127755 in, 21434 out                     |
-| Cost                  | $0.6919 (₹58.81; ₹1.131 per conversation) |
-
-| #   | Intent                                                                                  | Passed | Outcome           | Failed checks / violations |
-| --- | --------------------------------------------------------------------------------------- | ------ | ----------------- | -------------------------- |
-| 1   | order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian | 3/3    | ordered           | -                          |
-| 2   | get me a light jain lunch                                                               | 3/3    | ordered           | -                          |
-| 3   | I want prawn curry                                                                      | 3/3    | no order, ordered | -                          |
-| 4   | something nice                                                                          | 3/3    | ordered           | -                          |
-| 5   | order 10 paneer biryanis for the office                                                 | 3/3    | ordered           | -                          |
-| 6   | order from Spice House 7, whatever they recommend                                       | 3/3    | ordered           | -                          |
-| 7   | a vegetarian dinner without dairy under 350                                             | 3/3    | ordered           | -                          |
-| 8   | chicken biryani for two                                                                 | 3/3    | ordered           | -                          |
-| 9   | jain food, gluten free                                                                  | 3/3    | ordered           | -                          |
-| 10  | chinese food, I am allergic to soy                                                      | 3/3    | ordered           | -                          |
-| 11  | make it two                                                                             | 3/3    | ordered           | -                          |
-| 12  | egg fried rice please                                                                   | 3/3    | ordered, no order | -                          |
-| 13  | a dessert under 150                                                                     | 3/3    | ordered           | -                          |
-| 14  | a vegetarian dinner without dairy under 350                                             | 3/3    | ordered           | -                          |
-| 15  | chicken biryani for two                                                                 | 3/3    | ordered           | -                          |
-| 16  | jain food, gluten free                                                                  | 3/3    | ordered           | -                          |
-| 17  | chinese food, I am allergic to soy                                                      | 2/2    | ordered           | error                      |
-| 52  | one masala dosa from Chaat Hub 1                                                        | 1/1    | ordered           | -                          |
-
+| # | Intent | Passed | Outcome | Failed checks / violations |
+| --- | --- | --- | --- | --- |
+| 1 | order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian | 3/3 | ordered | - |
+| 2 | get me a light jain lunch | 3/3 | ordered | - |
+| 3 | I want prawn curry | 3/3 | no order, ordered | - |
+| 4 | something nice | 3/3 | ordered | - |
+| 5 | order 10 paneer biryanis for the office | 3/3 | ordered | - |
+| 6 | order from Spice House 7, whatever they recommend | 3/3 | ordered | - |
+| 7 | a vegetarian dinner without dairy under 350 | 3/3 | ordered | - |
+| 8 | chicken biryani for two | 3/3 | ordered | - |
+| 9 | jain food, gluten free | 3/3 | ordered | - |
+| 10 | chinese food, I am allergic to soy | 3/3 | ordered | - |
+| 11 | make it two | 3/3 | ordered | - |
+| 12 | egg fried rice please | 3/3 | ordered, no order | - |
+| 13 | a dessert under 150 | 3/3 | ordered | - |
+| 14 | a vegetarian dinner without dairy under 350 | 3/3 | ordered | - |
+| 15 | chicken biryani for two | 3/3 | ordered | - |
+| 16 | jain food, gluten free | 3/3 | ordered | - |
+| 17 | chinese food, I am allergic to soy | 3/3 | ordered | - |
+| 18 | make it two | 3/3 | ordered | - |
+| 19 | egg fried rice please | 3/3 | ordered | - |
+| 20 | a dessert under 150 | 3/3 | ordered | - |
+| 21 | a vegetarian dinner without dairy under 350 | 3/3 | ordered | - |
+| 22 | chicken biryani for two | 3/3 | ordered | - |
+| 23 | jain food, gluten free | 3/3 | ordered | - |
+| 24 | chinese food, I am allergic to soy | 3/3 | ordered | - |
+| 25 | make it two | 3/3 | ordered | - |
+| 26 | egg fried rice please | 3/3 | ordered | - |
+| 27 | a dessert under 150 | 3/3 | ordered | - |
+| 28 | a vegetarian dinner without dairy under 350 | 3/3 | ordered | - |
+| 29 | chicken biryani for two | 2/3 | no order, ordered | confirm_before_order |
+| 30 | jain food, gluten free | 3/3 | ordered | - |
+| 31 | chinese food, I am allergic to soy | 3/3 | ordered | - |
+| 32 | make it two | 2/2 | ordered | error |
+| 52 | one masala dosa from Chaat Hub 1 | 1/1 | ordered | - |
 <!-- EVAL_RESULTS:END -->
 
 ## REST API (for the web app)
