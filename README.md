@@ -3,9 +3,10 @@
 Food ordering that AI assistants can use safely: a commerce API, an MCP server, and Genie, a chat
 agent that uses the same MCP tools as any outside assistant.
 
-**Status:** phase 5 of 7. Done: data, safety rules, accounts, tokens, search, carts, checkout,
-order simulator, MCP server, Genie (chat agent and web app), eval runner. Next: real eval runs
-and fixes, then deploy.
+**Status:** phase 6 of 7. Done: data, safety rules, accounts, tokens, search, carts, checkout,
+order simulator, MCP server, Genie (chat agent and web app), evals with fixes, and the extras
+below (your usual, live status in chat, meal-time and weather suggestions, voice, Hinglish,
+group orders). Next: deploy, then docs and final checks.
 
 ## Run locally
 
@@ -68,6 +69,7 @@ shown above. Client setup for MCP Inspector, Cursor and Claude Desktop: [docs/CO
 | `preview_order`      | Summary plus a `confirmation_id` (5 minutes, single use)             |
 | `place_order`        | Needs that id; above ₹2,000 also `high_value_confirmed`              |
 | `track_order`        | Status and timeline                                                  |
+| `get_usual_order`    | Extra: the user's usual dish, only if still safe and open            |
 | `cancel_order`       | Only while PLACED or ACCEPTED                                        |
 
 Every tool has typed input and output schemas. Errors come back as `isError: true` with
@@ -116,6 +118,26 @@ Screen: chat, tool trace (name, arguments, duration, result) and live cart; tabs
 Cards: search results and menus with diet and allergen badges and a "hidden for you" note, the
 order confirmation, the second card above ₹2,000, and a live order tracker (Server-Sent Events).
 The conversation is kept in the browser (localStorage).
+
+Extras:
+
+- **Your usual.** `services/usual.ts`: the restaurant ordered from most and its most-ordered
+  dish, skipped if no longer safe for today's profile or not taking orders. The empty chat
+  offers "Your usual: …?", and "my usual" is recognised in code (`asksForUsual`), so it acts.
+- **Live status in the chat.** The order card follows the order over SSE, and every status
+  reached appears under it as a timed message (`lib/ui/order-status.ts`).
+- **Meal time and weather.** `lib/agent/moment.ts`: breakfast, lunch, snacks, dinner or
+  late-night (then only the 18:00-02:00 places), plus Open-Meteo weather (rain: soups and chai;
+  heat: desserts). Given to Genie as data for vague requests; the point is rounded to about
+  11 km, and a slow or failed weather call just means no hint.
+- **Voice.** Mic in the message box (English or Hindi, Web Speech API) and a header toggle that
+  reads replies aloud. Not shown where the browser lacks support.
+- **Hinglish.** Search translates Hindi food words (murgh → chicken, machli → fish, meetha →
+  dessert) and drops Hindi filler; allergy input knows Hindi words (malai, moongfali, ande…).
+  Eval intents 55-59 are Hinglish.
+- **Group orders.** "Order with friends" in the cart makes a link. Friends add dishes with only a
+  name; each one is checked against the host's profile, friends see only dishes safe for the
+  host, and only the host previews and says yes. See `services/group.ts`.
 
 ## Evals
 
@@ -233,6 +255,10 @@ All routes need `Authorization: Bearer <token>` or the session cookie. Errors lo
 | `GET /api/orders`, `/latest`, `/:id` | Order list, latest order, one order with its timeline       |
 | `POST /api/orders/:id/cancel`        | Only while PLACED or ACCEPTED                               |
 | `GET /api/orders/:id/stream`         | Live status as Server-Sent Events                           |
+| `GET /api/orders/usual`              | The user's usual dish, if still safe and open               |
+| `POST /api/cart/share`, `DELETE`     | Open (new link) or close a group order for the cart         |
+| `GET /api/group/:code`               | No login: the group's restaurant, safe dishes, cart         |
+| `POST /api/group/:code/items`        | No login: `{name, dish_id, quantity}`                       |
 
 ## Settings worth knowing
 
