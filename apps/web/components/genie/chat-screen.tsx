@@ -13,6 +13,7 @@ import { RotateCcw, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { type MealSlot, mealSlot } from "@/lib/agent/moment";
 import type { GenieMessage } from "@/lib/agent/types";
 import { api, type Me } from "@/lib/ui/api-client";
 import { latestCart, pendingConfirmation, traceEntries } from "@/lib/ui/derive";
@@ -27,12 +28,20 @@ import { TracePanel } from "./trace-panel";
 
 type Tab = "chat" | "trace" | "cart";
 const SAVED_MESSAGES = 60;
-const STARTERS: Suggestion[] = [
-  "Something spicy under ₹300 that arrives in 30 minutes",
-  "A light lunch",
-  "Masala dosa for two",
-  "Where is my order?",
-].map((text) => ({ label: text, text }));
+/** Starters for the empty chat, by meal time in India (lib/agent/moment.ts). */
+const STARTERS: Record<MealSlot, string[]> = {
+  breakfast: ["A light breakfast", "Idli or dosa for breakfast"],
+  lunch: ["A light lunch", "Something spicy under ₹300 that arrives in 30 minutes"],
+  snacks: ["Evening snacks with chai", "Chaat under ₹200"],
+  dinner: ["Dinner for two", "A biryani tonight"],
+  "late-night": ["Late-night cravings from places open till 2 AM"],
+};
+function starters(now: Date): Suggestion[] {
+  return [...STARTERS[mealSlot(now)], "Masala dosa for two", "Where is my order?"].map((text) => ({
+    label: text,
+    text,
+  }));
+}
 
 export function ChatScreen({ me }: { me: Me }) {
   const storageKey = `genie-chat-${me.id}`;
@@ -137,7 +146,7 @@ export function ChatScreen({ me }: { me: Me }) {
             name={me.name}
             busy={busy}
             onSend={send}
-            suggestions={usual ? [usual, ...STARTERS] : STARTERS}
+            suggestions={usual ? [usual, ...starters(new Date())] : starters(new Date())}
             footer={
               <>
                 {pending && <ConfirmCard pending={pending} disabled={busy} onSend={send} />}

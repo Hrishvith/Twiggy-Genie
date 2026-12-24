@@ -42,6 +42,7 @@ import {
   isAffirmative,
   showedOptionsLastTurn,
 } from "./policy";
+import type { Weather } from "./moment";
 import { genieInstructions } from "./system-prompt";
 import type { GenieMessage, Profile, TokenUsage } from "./types";
 
@@ -59,6 +60,8 @@ export type GenieTurn = {
   /** Only the evals pass this (to reach a local test server); the web app uses the default. */
   fetch?: typeof globalThis.fetch;
   now?: Date;
+  /** Current weather for suggestions (lib/agent/moment.ts). Left out in tests: no weather hint. */
+  weather?: () => Promise<Weather | null>;
 };
 
 type McpTools = Record<string, Tool>;
@@ -99,6 +102,7 @@ async function runTurn(turn: GenieTurn, writer: Writer) {
       mcpTools,
     );
 
+    const weather = turn.weather ? await turn.weather() : null;
     const tools =
       decision.move === "ASK"
         ? {}
@@ -111,7 +115,13 @@ async function runTurn(turn: GenieTurn, writer: Writer) {
 
     const result = streamText({
       model: turn.model,
-      instructions: genieInstructions(turn.profile, decision, turn.now ?? new Date(), asked),
+      instructions: genieInstructions(
+        turn.profile,
+        decision,
+        turn.now ?? new Date(),
+        asked,
+        weather,
+      ),
       messages: await convertToModelMessages(history, {
         tools: mcpTools,
         ignoreIncompleteToolCalls: true,

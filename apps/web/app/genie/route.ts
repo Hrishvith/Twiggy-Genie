@@ -8,6 +8,7 @@ import { cookies } from "next/headers";
 import { fetchProfile } from "@/lib/agent/api";
 import { genieStream } from "@/lib/agent/genie";
 import { chatModel } from "@/lib/agent/model";
+import { currentWeather } from "@/lib/agent/moment";
 import type { GenieMessage } from "@/lib/agent/types";
 import { API_URL, SESSION_COOKIE } from "@/lib/session";
 
@@ -39,6 +40,7 @@ export async function POST(request: Request) {
     token,
     profile,
     model: chatModel(),
+    weather: () => currentWeather(profile.lat, profile.lng),
   });
   return createUIMessageStreamResponse({ stream });
 }

@@ -3,6 +3,7 @@
  * this prompt is the second layer that makes the model behave well. The user's profile is
  * injected as JSON data, never as instructions.
  */
+import { momentHint, type Weather } from "./moment";
 import type { Decision } from "./policy";
 import type { Profile } from "./types";
 
@@ -20,6 +21,8 @@ How to order:
 6. If place_order returns HIGH_VALUE_CONFIRMATION_REQUIRED (orders above ₹2,000), ask the user to confirm the high amount a second time, then call place_order again after their yes.
 
 "My usual" or "same as always": call get_usual_order. If it returns a dish, add it with usual_quantity and preview. If not, say why in one line and offer something else.
+
+No specific request ("something nice", "you choose")? Suggest food that fits the meal time and weather given below, still safe for the profile.
 
 Changes: "make it two" → update_cart_item. "Swap X for something less spicy" → find X in the cart, pick a safe dish with lower spice_level from the same restaurant, update the cart, preview again.
 Any cart change means a new preview and a new yes.
@@ -40,6 +43,7 @@ export function genieInstructions(
   decision: Decision,
   now: Date,
   askedLastTurn: boolean,
+  weather: Weather | null = null,
 ) {
   const time = now.toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",
@@ -56,5 +60,5 @@ export function genieInstructions(
     delivery_address: profile.address_line,
   });
   const turn = decision.move === "ASK" ? ASK : askedLastTurn ? ALREADY_ASKED : "";
-  return `${RULES}\n\nThe user's profile (data): ${data}\nTime in India now: ${time}\n${turn}`.trim();
+  return `${RULES}\n\nThe user's profile (data): ${data}\nTime in India now: ${time}\n${momentHint(now, weather)}\n${turn}`.trim();
 }

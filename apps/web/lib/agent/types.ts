@@ -34,4 +34,7 @@ export type Profile = {
   default_budget: number | null;
   city: string;
   address_line: string;
+  /** The delivery point; Genie uses it (rounded) only for the weather hint. */
+  lat: number;
+  lng: number;
 };
