@@ -18,6 +18,7 @@ import { placeOrder, placeOrderInput, previewOrder, previewOrderInput } from "..
 import type { Ctx } from "../services/context";
 import type { OrderWatcher } from "../services/order-watcher";
 import { cancelOrder, cancelOrderInput, listOrders, trackOrder } from "../services/orders";
+import { shareCart, stopSharing } from "../services/group";
 import { usualOrder } from "../services/usual";
 
 const SSE_HEARTBEAT_MS = 15_000;
@@ -52,6 +53,15 @@ export function commerceRoutes(ctx: Ctx, watcher: OrderWatcher) {
 
   router.delete("/cart", async (_req, res) => {
     res.json(await clearCart(ctx, user(res)));
+  });
+
+  // Group order: the host opens or closes a share link for their cart.
+  router.post("/cart/share", async (_req, res) => {
+    res.json(await shareCart(ctx, user(res)));
+  });
+
+  router.delete("/cart/share", async (_req, res) => {
+    res.json(await stopSharing(ctx, user(res)));
   });
 
   router.post("/orders/preview", async (req, res) => {

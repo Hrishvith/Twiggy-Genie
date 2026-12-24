@@ -10,6 +10,8 @@ const envSchema = z.object({
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   /** Per IP and minute. High, because graders create one user per task, often from one IP. */
   EVAL_TOKENS_PER_MINUTE: z.coerce.number().int().positive().default(120),
+  /** Per IP and minute, for the public group-order link (view and add). */
+  GROUP_REQUESTS_PER_MINUTE: z.coerce.number().int().positive().default(60),
   /** Per IP and minute, for signup and login together. Slows down password guessing. */
   AUTH_ATTEMPTS_PER_MINUTE: z.coerce.number().int().positive().default(20),
   /**

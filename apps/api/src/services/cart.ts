@@ -39,7 +39,16 @@ export const updateCartItemInput = z.object({
 
 type CartRow = typeof carts.$inferSelect;
 
-export async function addToCart(ctx: Ctx, userId: string, input: z.infer<typeof addToCartInput>) {
+/**
+ * `addedBy`: a friend's name when the dish comes in through a group-order link (services/group.ts).
+ * Every check below is still against the host's profile: the cart is the host's.
+ */
+export async function addToCart(
+  ctx: Ctx,
+  userId: string,
+  input: z.infer<typeof addToCartInput>,
+  addedBy: string | null = null,
+) {
   return ctx.db.transaction(async (tx) => {
     const eater = await loadEater(tx, userId);
     const cart = await lockCart(tx, userId);
@@ -61,8 +70,11 @@ export async function addToCart(ctx: Ctx, userId: string, input: z.infer<typeof 
     }
     if (fromOtherRestaurant) await tx.delete(cartItems).where(eq(cartItems.cartId, cart.id));
 
-    const existing = fromOtherRestaurant ? 0 : (lines.find((l) => l.dishId === dish.id)?.qty ?? 0);
+    const line = fromOtherRestaurant ? undefined : lines.find((l) => l.dishId === dish.id);
+    const existing = line?.qty ?? 0;
     const quantity = existing + input.quantity;
+    const names = line?.addedBy ?? [];
+    const by = addedBy && !names.includes(addedBy) ? [...names, addedBy] : names;
     if (quantity > MAX_QUANTITY) {
       throw new AppError(
         422,
@@ -73,8 +85,11 @@ export async function addToCart(ctx: Ctx, userId: string, input: z.infer<typeof 
 
     await tx
       .insert(cartItems)
-      .values({ cartId: cart.id, dishId: dish.id, qty: quantity })
-      .onConflictDoUpdate({ target: [cartItems.cartId, cartItems.dishId], set: { qty: quantity } });
+      .values({ cartId: cart.id, dishId: dish.id, qty: quantity, addedBy: by })
+      .onConflictDoUpdate({
+        target: [cartItems.cartId, cartItems.dishId],
+        set: { qty: quantity, addedBy: by },
+      });
     await touchCart(ctx, tx, cart, restaurant.id);
     return buildCartView(ctx, tx, userId);
   });
@@ -141,9 +156,11 @@ export async function lockCart(tx: Conn, userId: string): Promise<CartRow> {
   return cart!;
 }
 
+/** Also ends a group order: the share link stops working once the cart is empty. */
 export async function emptyCart(ctx: Ctx, tx: Conn, cart: CartRow) {
   await tx.delete(cartItems).where(eq(cartItems.cartId, cart.id));
   await touchCart(ctx, tx, cart, null);
+  await tx.update(carts).set({ shareCodeHash: null }).where(eq(carts.id, cart.id));
 }
 
 export function assertDishAllowed(dish: DishRow, eater: Eater) {
@@ -215,6 +232,7 @@ export async function buildCartView(ctx: Ctx, conn: Conn, userId: string) {
       prep_minutes: dish.prepMinutes,
       safe_for_you: ok,
       blocked_reasons: reasons,
+      added_by: line.addedBy,
     };
   });
   const prices = items.map((item) => ({ price: item.unit_price, quantity: item.quantity }));
@@ -237,6 +255,7 @@ export async function buildCartView(ctx: Ctx, conn: Conn, userId: string) {
 
   return {
     restaurant: presented,
+    shared: Boolean(cart?.shareCodeHash),
     items,
     subtotal,
     delivery_fee: deliveryFee,

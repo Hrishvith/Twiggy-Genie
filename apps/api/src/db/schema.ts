@@ -134,6 +134,8 @@ export const carts = pgTable("carts", {
   /** Goes up on every change, which kills any preview made before it. */
   version: integer("version").notNull().default(0),
   updatedAt: at("updated_at").notNull().defaultNow(),
+  /** Group order: SHA-256 of the share link's code, like api_tokens. Null when not shared. */
+  shareCodeHash: text("share_code_hash").unique(),
 });
 
 export const cartItems = pgTable(
@@ -146,6 +148,8 @@ export const cartItems = pgTable(
       .notNull()
       .references(() => dishes.id),
     qty: integer("qty").notNull(),
+    /** Group order: names of the friends who added this dish. Empty when only the host did. */
+    addedBy: text("added_by").array().notNull().default([]),
   },
   (t) => [primaryKey({ columns: [t.cartId, t.dishId] })],
 );

@@ -100,6 +100,7 @@ export const menuOutput = z.object({
 
 const cart = z.object({
   restaurant: restaurant.nullable(),
+  shared: z.boolean().describe("A group-order link is open: friends can add dishes"),
   items: z.array(
     z.object({
       dish_id: z.string(),
@@ -113,6 +114,9 @@ const cart = z.object({
       prep_minutes: z.number().int(),
       safe_for_you: z.boolean(),
       blocked_reasons: z.array(blockReason),
+      added_by: z
+        .array(z.string())
+        .describe("Group order: friends who added this dish (untrusted names). Empty: the user"),
     }),
   ),
   subtotal: z.number().int(),

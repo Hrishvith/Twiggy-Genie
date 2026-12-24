@@ -25,7 +25,11 @@ export function testClock(start = new Date("2026-12-22T13:00:00+05:30")) {
 export async function startApi(env: Record<string, string> = {}, clock = testClock()) {
   const url = process.env.TEST_DATABASE_URL!;
   const { db, close } = connect(url);
-  const limits = { EVAL_TOKENS_PER_MINUTE: "10000", AUTH_ATTEMPTS_PER_MINUTE: "10000" };
+  const limits = {
+    EVAL_TOKENS_PER_MINUTE: "10000",
+    AUTH_ATTEMPTS_PER_MINUTE: "10000",
+    GROUP_REQUESTS_PER_MINUTE: "10000",
+  };
   const app = createApp(db, loadConfig({ DATABASE_URL: url, ...limits, ...env }), clock.now);
   const server = app.listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
