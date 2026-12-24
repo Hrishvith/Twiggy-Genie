@@ -2,6 +2,10 @@
  * Fuzzy text matching for search, using trigrams like Postgres' pg_trgm: two words are similar
  * when they share many 3-letter pieces, so "biriyani" still finds "Biryani".
  *
+ * Hinglish: dish names in the data are English ("Chicken Biryani"), so common Hindi food words
+ * are translated first ("murgh biryani" searches "chicken biryani"), and Hindi filler words
+ * ("bhej do", "ke andar", "chahiye") are dropped like English ones.
+ *
  * Why per word, not the whole query: "paneer biryani" as one string scores "Paneer Butter Masala"
  * as high as "Paneer Biryani". Requiring every word to match somewhere fixes that.
  */
@@ -14,9 +18,48 @@ const FILLER_WORDS = new Set(
   (
     "a an the some any something anything me i we us my our want wants get order please give " +
     "for from with and or of to in at on food dish dishes meal item items like would love " +
-    "need just quick good nice best tasty yummy"
+    "need just quick good nice best tasty yummy " +
+    // Hinglish filler: "mujhe kuch chahiye", "bhej do", "300 ke andar", "do log ke liye"
+    "mujhe hume humein kuch koi bhej bhejo bhejna do dedo de dena chahiye chaiye ke ki ka se " +
+    "andar tak liye log logo wala wali wale aur ya bhaiya bhai yaar khana khaana mangao mangwa"
   ).split(" "),
 );
+
+/** Hindi or Hinglish food words → the English word used in dish names and cuisines. */
+const HINGLISH_FOOD: Record<string, string> = {
+  murgh: "chicken",
+  murg: "chicken",
+  murga: "chicken",
+  murgi: "chicken",
+  machli: "fish",
+  machhli: "fish",
+  macchi: "fish",
+  machi: "fish",
+  meen: "fish",
+  jhinga: "prawn",
+  jheenga: "prawn",
+  kekda: "crab",
+  anda: "egg",
+  ande: "egg",
+  anday: "egg",
+  gosht: "mutton",
+  bakra: "mutton",
+  chawal: "rice",
+  chaawal: "rice",
+  daal: "dal",
+  dhal: "dal",
+  nimbu: "lemon",
+  mirchi: "chilli",
+  chana: "chole",
+  channa: "chole",
+  chhole: "chole",
+  sabzi: "veg",
+  sabji: "veg",
+  meetha: "dessert",
+  mitha: "dessert",
+  mithai: "dessert",
+  sweet: "dessert",
+};
 
 export function normaliseWord(word: string): string {
   const lower = word.toLowerCase();
@@ -32,7 +75,10 @@ export function splitWords(text: string): string[] {
 
 /** The words of a search query that carry meaning. */
 export function queryWords(query: string): string[] {
-  return [...new Set(splitWords(query).filter((word) => !FILLER_WORDS.has(word)))];
+  const words = splitWords(query)
+    .filter((word) => !FILLER_WORDS.has(word))
+    .map((word) => (Object.hasOwn(HINGLISH_FOOD, word) ? HINGLISH_FOOD[word]! : word));
+  return [...new Set(words)];
 }
 
 function trigrams(word: string): Set<string> {

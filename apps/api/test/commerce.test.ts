@@ -548,3 +548,19 @@ describe("opening hours", () => {
     await strict.stop();
   });
 });
+
+describe("Hinglish search", () => {
+  it('"murgh biryani" finds chicken biryani, and Hindi filler is not reported as unknown', async () => {
+    const token = await api.evalToken({ diet: "nonveg", allergens: [], city: "Hyderabad" });
+    const { json } = await api.call("/api/restaurants/search", {
+      token,
+      body: { query: "murgh biryani bhej do", limit: 5 },
+    });
+    expect(json.ignored_query_words).toEqual([]);
+    const names = json.restaurants.flatMap((r: { top_matching_dishes: { name: string }[] }) =>
+      r.top_matching_dishes.map((d) => d.name),
+    );
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) expect(name).toMatch(/chicken biryani/i);
+  });
+});

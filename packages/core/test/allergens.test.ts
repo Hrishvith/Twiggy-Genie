@@ -34,3 +34,13 @@ describe("normaliseAllergens", () => {
     expect(normaliseAllergens(["constructor"]).unrecognised).toEqual(["constructor"]);
   });
 });
+
+describe("Hindi allergy words", () => {
+  it("maps them, and still reports words it does not know", () => {
+    expect(normaliseAllergens(["doodh aur malai", "moongfali", "ande", "kekda"])).toEqual({
+      allergens: ["dairy", "peanut", "egg", "shellfish"],
+      unrecognised: [],
+    });
+    expect(normaliseAllergens(["gehun", "kuchbhi"]).unrecognised).toEqual(["kuchbhi"]);
+  });
+});

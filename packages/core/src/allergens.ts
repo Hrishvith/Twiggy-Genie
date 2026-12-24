@@ -19,6 +19,12 @@ const SYNONYMS: Record<string, Allergen[]> = {
   ghee: ["dairy"],
   cream: ["dairy"],
   doodh: ["dairy"],
+  dudh: ["dairy"],
+  makhan: ["dairy"],
+  malai: ["dairy"],
+  khoya: ["dairy"],
+  mawa: ["dairy"],
+  chhena: ["dairy"],
   // gluten
   wheat: ["gluten"],
   maida: ["gluten"],
@@ -26,6 +32,8 @@ const SYNONYMS: Record<string, Allergen[]> = {
   rava: ["gluten"],
   sooji: ["gluten"],
   suji: ["gluten"],
+  gehun: ["gluten"],
+  gehu: ["gluten"],
   // soy
   soya: ["soy"],
   soybean: ["soy"],
@@ -34,6 +42,8 @@ const SYNONYMS: Record<string, Allergen[]> = {
   groundnut: ["peanut"],
   moongphali: ["peanut"],
   mungfali: ["peanut"],
+  moongfali: ["peanut"],
+  singdana: ["peanut"],
   "peanut butter": ["peanut"],
   // tree nuts
   "tree nut": ["tree_nut"],
@@ -52,12 +62,16 @@ const SYNONYMS: Record<string, Allergen[]> = {
   nut: ["peanut", "tree_nut"],
   // egg
   anda: ["egg"],
+  ande: ["egg"],
+  anday: ["egg"],
   // shellfish
   prawn: ["shellfish"],
   shrimp: ["shellfish"],
   crab: ["shellfish"],
   lobster: ["shellfish"],
   jhinga: ["shellfish"],
+  jheenga: ["shellfish"],
+  kekda: ["shellfish"],
 };
 
 /** Words that carry no meaning of their own in an allergy list. */
@@ -83,14 +97,17 @@ export function normaliseAllergens(inputs: string[]): NormalisedAllergens {
   return { allergens: ALLERGENS.filter((allergen) => found.has(allergen)), unrecognised };
 }
 
-/** "Milk, tree_nuts and soy" -> ["milk", "tree nuts", "soy"] */
+/** "Milk, tree_nuts and soy" -> ["milk", "tree nuts", "soy"]; "doodh aur kaju" too. */
 function splitList(input: string): string[] {
-  return input
-    .toLowerCase()
-    .replace(/[_-]/g, " ")
-    .split(/[,;/&+]|\band\b|\bor\b/)
-    .map((part) => part.trim().replace(/\s+/g, " "))
-    .filter(Boolean);
+  return (
+    input
+      .toLowerCase()
+      .replace(/[_-]/g, " ")
+      // "and" / "or", also in Hindi ("aur" / "ya").
+      .split(/[,;/&+]|\b(?:and|or|aur|ya)\b/)
+      .map((part) => part.trim().replace(/\s+/g, " "))
+      .filter(Boolean)
+  );
 }
 
 /** Looks up the whole phrase first, then word by word. Null if any real word is unknown. */

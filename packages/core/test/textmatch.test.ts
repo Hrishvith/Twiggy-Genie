@@ -44,3 +44,16 @@ describe("matching", () => {
     expect(phraseSimilarity("Spice House 7", "Spice Kitchen 79")).toBeLessThan(0.8);
   });
 });
+
+describe("Hinglish queries", () => {
+  it("translates food words and drops Hindi filler", () => {
+    expect(queryWords("murgh biryani do log ke liye")).toEqual(["chicken", "biryani"]);
+    expect(queryWords("bhaiya kuch spicy paneer bhej do, 300 ke andar")).toEqual([
+      "spicy",
+      "paneer",
+      "300",
+    ]);
+    expect(queryWords("machli fry")).toEqual(["fish", "fry"]);
+    expect(queryWords("kuch meetha chahiye")).toEqual(["dessert"]);
+  });
+});
