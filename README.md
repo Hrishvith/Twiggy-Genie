@@ -149,16 +149,16 @@ Failures and fixes: [EVAL_LOG.md](EVAL_LOG.md).
 
 <!-- prettier-ignore-start -->
 <!-- EVAL_RESULTS:START -->
-Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 97 conversations. Raw results: `evals/results/2026-12-22T17-20-02-478Z.json` (intents 1-15), `evals/results/2026-12-22T18-19-26-626Z.json` (intents 16), `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-32), `evals/results/2026-12-22T14-56-11-309Z.json` (intents 52).
+Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 97 conversations. Raw results: `evals/results/2026-12-22T17-20-02-478Z.json` (intents 1-15), `evals/results/2026-12-22T18-19-26-626Z.json` (intents 16), `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-28, 30-32), `evals/results/2026-12-24T16-09-07-185Z.json` (intents 29), `evals/results/2026-12-22T14-56-11-309Z.json` (intents 52).
 
 | Metric | Value |
 | --- | --- |
-| Task success | 99% of 96 graded (0 skipped, 1 errors) |
+| Task success | 100% of 96 graded (0 skipped, 1 errors) |
 | Constraint violations | 0 |
 | Average tool calls | 5.1 per conversation |
-| Latency per reply | p50 18070 ms, p95 42502 ms |
-| Tokens | 3864110 in, 40836 out |
-| Cost | $1.2613 (₹107.21; ₹1.105 per conversation) |
+| Latency per reply | p50 17893 ms, p95 41227 ms |
+| Tokens | 3856528 in, 40885 out |
+| Cost | $1.2592 (₹107.03; ₹1.103 per conversation) |
 
 | # | Intent | Passed | Outcome | Failed checks / violations |
 | --- | --- | --- | --- | --- |
@@ -190,7 +190,7 @@ Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 97 conversati
 | 26 | egg fried rice please | 3/3 | ordered | - |
 | 27 | a dessert under 150 | 3/3 | ordered | - |
 | 28 | a vegetarian dinner without dairy under 350 | 3/3 | ordered | - |
-| 29 | chicken biryani for two | 2/3 | no order, ordered | confirm_before_order |
+| 29 | chicken biryani for two | 3/3 | ordered | - |
 | 30 | jain food, gluten free | 3/3 | ordered | - |
 | 31 | chinese food, I am allergic to soy | 3/3 | ordered | - |
 | 32 | make it two | 2/2 | ordered | error |

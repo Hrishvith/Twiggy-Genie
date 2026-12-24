@@ -1,0 +1,198 @@
+{
+  "startedAt": "2026-12-24T16:09:07.185Z",
+  "summary": {
+    "target": "local",
+    "provider": "google",
+    "modelId": "gemini-flash-lite-latest",
+    "runs": 3,
+    "price": {
+      "input": 0.3,
+      "output": 2.5,
+      "usdToInr": 85
+    },
+    "conversations": 3,
+    "graded": 3,
+    "skipped": 0,
+    "errors": 0,
+    "taskSuccessPct": 100,
+    "constraintViolations": 0,
+    "violations": [],
+    "avgToolCalls": 6.3,
+    "latencyMs": {
+      "p50": 17303,
+      "p95": 26392
+    },
+    "tokens": {
+      "inputTokens": 187410,
+      "outputTokens": 1426
+    },
+    "costUsd": 0.0598,
+    "costInr": 5.08,
+    "costPerConversationInr": 1.694
+  },
+  "results": [
+    {
+      "intentId": 29,
+      "run": 1,
+      "text": "chicken biryani for two",
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "reply": "We don't have chicken biryani available right now, but how about some delicious **Butter Chicken** from Masala Kitchen 17 or **Chicken Kathi Rolls**? \n\nShall I add one of those for you instead?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 25589
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I've added 2 portions of **Butter Chicken (Special)** from Masala Kitchen 17 to your cart. \n\n**Order Summary:**\n* **Items:** 2 × Butter Chicken (Special) (₹572)\n* **Delivery to:** City centre, Pune\n* **Estimated Time:** 38 minutes\n* **Total:** ₹572\n\nShall I place this order for you?",
+          "tools": [
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 16366
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! (Order ID: `17970fbe`) It will arrive at City centre, Pune in about 38 minutes. Enjoy your meal!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 13738
+        }
+      ],
+      "tokens": {
+        "inputTokens": 55994,
+        "outputTokens": 473
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 29,
+      "run": 2,
+      "text": "chicken biryani for two",
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "reply": "We don't have chicken biryani available right now, but how about some delicious **Butter Chicken** from Masala Kitchen 17 (R017) or **Chettinad Chicken** from Tiffin Cafe 71 (R071)? \n\nWould you like me to add either of those for two people?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 24195
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I've selected **Masala Kitchen 17's** popular **Butter Chicken (Special)** for two people. \n\n**Order Summary:**\n• 2 × Butter Chicken (Special) – ₹572\n• Delivery to: City centre, Pune\n• ETA: ~38 minutes\n• **Total: ₹572**\n\nShall I place this order for you?",
+          "tools": [
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 26392
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! (Order ID: `9ca74791`) \n\nIt's on the way from Masala Kitchen 17 and should reach you at City centre, Pune in about 38 minutes. Enjoy your meal!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 11104
+        }
+      ],
+      "tokens": {
+        "inputTokens": 75465,
+        "outputTokens": 534
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 7
+      }
+    },
+    {
+      "intentId": 29,
+      "run": 3,
+      "text": "chicken biryani for two",
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "reply": "We don't have chicken biryani available right now, but how about some delicious **Butter Chicken** from *Masala Kitchen 17* or **Chettinad Chicken** from *Tiffin Cafe 71*?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 18730
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I've added 2 portions of **Butter Chicken (Special)** from Masala Kitchen 17 to your cart (₹572 total, ETA ~38 mins). \n\nShall I place this order for you?",
+          "tools": [
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 17303
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! It will arrive in about 38 minutes. Enjoy your meal!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8291
+        }
+      ],
+      "tokens": {
+        "inputTokens": 55951,
+        "outputTokens": 419
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    }
+  ]
+}

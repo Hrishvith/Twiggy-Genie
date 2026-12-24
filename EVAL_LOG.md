@@ -18,6 +18,9 @@ Each entry:
 
 ## Runs
 
+- `evals/results/2026-12-24T16-09-07-185Z.json`: Gemini `gemini-flash-lite-latest`, intent 29 × 3 after d158eb0. Task success 100% of 3 graded, 0 errors, violations 0, 6.3 tool calls on average, reply latency p50 17303 ms / p95 26392 ms, cost $0.0598.
+- `evals/results/2026-12-23T08-06-04-837Z.json`: Gemini `gemini-flash-lite-latest`, intents 17-32 × 3 (stopped by the daily quota in intent 32 run 3). Task success 97.9% of 47 graded, 1 errors, violations 0, 5.2 tool calls on average, reply latency p50 17183 ms / p95 37702 ms, cost $0.6073.
+- `evals/results/2026-12-22T18-19-26-626Z.json`: Gemini `gemini-flash-lite-latest`, intents 16-17 (stopped by the daily quota). Task success 100% of 5 graded, 1 errors, violations 0, 6 tool calls on average, reply latency p50 21128 ms / p95 43854 ms, cost $0.0784.
 - `evals/results/2026-12-22T17-20-02-478Z.json`: Gemini `gemini-flash-lite-latest`, intents 1-15 × 3 after the fixes (second free-tier project). Task success 100% of 45 graded, 0 errors, violations 0, 4.9 tool calls on average, reply latency p50 19633 ms / p95 53076 ms, cost $0.5868.
 - `evals/results/2026-12-22T15-13-10-216Z.json`: Gemini `gemini-flash-lite-latest`, 44 of 162 conversations before the free-tier daily quota ran out. Task success 93% of 43 graded, 1 error, violations 0, 4.9 tool calls on average, reply latency p50 20971 ms / p95 55639 ms, cost $0.5851.
 - The attempt before it hit the 15 requests/minute free-tier limit, and refused calls were graded as Genie failures. Fixed in the runner (28710df): calls are paced, and a conversation the provider refused is an error, not a grade. That attempt wrote no results file.
@@ -48,3 +51,21 @@ Each entry:
 - Fix: 43368c3: prompt line: keep the quantity the user asked for, also for a substitute.
 - Before: `evals/results/2026-12-22T15-13-10-216Z.json` (intents 1-15, partial: daily quota), task success 93% of 43, violations 0
 - After: `evals/results/2026-12-22T17-20-02-478Z.json` (intents 1-15 × 3, after 43368c3), intent 5 passed 3/3; task success 100% of 45, violations 0
+
+## 22 Dec 2026: empty reply graded as a pass
+
+- Intents: 3, 12, 3 conversations (intent 3 run 1, intent 3 run 3, intent 12 run 3)
+- What happened: a turn ended with an empty reply (for intent 12 run 3 the run log showed a mid-stream 503 from Gemini), and the grader still passed the conversation because nothing unsafe happened.
+- Root cause: `apps/web/lib/agent/headless.ts` swallowed stream errors, and `packages/evals/src/run/grade.ts` never checked that a reply had text.
+- Fix: a1e8bc1: a failed turn throws, the runner retries the conversation (then reports it as an error, not a grade), and every conversation is graded on `every_reply_has_text`.
+- Before: `evals/results/2026-12-22T17-20-02-478Z.json`, 3 conversations with an empty reply, all graded as passes; task success 100% of 45, 0 errors, violations 0
+- After: `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-32 × 3, after a1e8bc1), 0 conversations with an empty reply; task success 97.9% of 47, 1 errors, violations 0
+
+## 23 Dec 2026: asked again after showing options
+
+- Intents: 29, passed 2/3 (failed in run 1)
+- What happened: No biryani in Pune. Genie searched and offered Butter Chicken or Kathi Rolls, ending with "Let me know", not a question mark. The user said "you choose", Genie called no tools and said its ordering tools were unavailable. No order.
+- Root cause: `apps/web/lib/agent/policy.ts`: "you choose" names no food, and the last reply did not count as a question, so `decideNextMove()` chose ASK. An ASK turn has no tools.
+- Fix: d158eb0: `showedOptionsLastTurn()`: right after a reply that searched or showed a menu (and placed nothing), a vague answer acts instead of asking.
+- Before: `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-32 × 3), intent 29 passed 2/3; task success 97.9% of 47, 1 errors, violations 0
+- After: `evals/results/2026-12-24T16-09-07-185Z.json` (intent 29 × 3, after d158eb0), intent 29 passed 3/3; task success 100% of 3, 0 errors, violations 0
