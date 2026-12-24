@@ -183,6 +183,20 @@ export const trackOutput = z.object({
   eta_remaining_minutes: z.number().int(),
 });
 
+export const usualOutput = z.object({
+  usual: z
+    .object({
+      restaurant,
+      dish,
+      times_ordered: z.number().int().describe("Past orders from this restaurant with this dish"),
+      usual_quantity: z.number().int().describe("Quantity in the most recent of those orders"),
+    })
+    .nullable()
+    .describe("Null when there is no past order that is safe and available now"),
+  reason: z.string(),
+  skipped: z.array(z.string()).describe("Past favourites left out, and why"),
+});
+
 export const cancelOutput = z.object({
   order_id: z.string(),
   status,

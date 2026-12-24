@@ -18,6 +18,7 @@ import { placeOrder, placeOrderInput, previewOrder, previewOrderInput } from "..
 import type { Ctx } from "../services/context";
 import type { OrderWatcher } from "../services/order-watcher";
 import { cancelOrder, cancelOrderInput, listOrders, trackOrder } from "../services/orders";
+import { usualOrder } from "../services/usual";
 
 const SSE_HEARTBEAT_MS = 15_000;
 
@@ -60,6 +61,10 @@ export function commerceRoutes(ctx: Ctx, watcher: OrderWatcher) {
   router.post("/orders", async (req, res) => {
     const result = await placeOrder(ctx, user(res), placeOrderInput.parse(req.body));
     res.status(result.already_placed ? 200 : 201).json(result);
+  });
+
+  router.get("/orders/usual", async (_req, res) => {
+    res.json(await usualOrder(ctx, user(res)));
   });
 
   router.get("/orders", async (_req, res) => {

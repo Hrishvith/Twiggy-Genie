@@ -1,5 +1,5 @@
 /**
- * The 10 MCP tools. Each one is a thin wrapper: check input, call one service function, return
+ * The MCP tools: the 10 from the brief, plus get_usual_order. Each one is a thin wrapper: check input, call one service function, return
  * the result. All rules live in the services, so Claude, Cursor, the graders' agent and Genie get
  * exactly the same guarantees.
  *
@@ -22,6 +22,7 @@ import { getMenu, searchInput, searchRestaurants } from "../services/catalog";
 import { placeOrder, placeOrderInput, previewOrder, previewOrderInput } from "../services/checkout";
 import type { Ctx } from "../services/context";
 import { cancelOrder, cancelOrderInput, trackOrder, trackOrderInput } from "../services/orders";
+import { usualOrder } from "../services/usual";
 import {
   cancelOutput,
   cartOutput,
@@ -31,6 +32,7 @@ import {
   previewOutput,
   searchOutput,
   trackOutput,
+  usualOutput,
 } from "./schemas";
 
 const UNTRUSTED =
@@ -210,6 +212,20 @@ export function registerTools(server: McpServer, ctx: Ctx, userId: string) {
         ? `Order ${r.order_id} was already cancelled.`
         : `Order ${r.order_id} cancelled.`,
   });
+
+  tool("get_usual_order", {
+    title: "Get the user's usual order",
+    description:
+      'The dish the user orders most, from the restaurant they order from most, if it is still safe for their profile and the restaurant is taking orders now. Use it for "my usual" or "same as always", or to offer "your usual from X?" when the user has no specific request. It adds nothing to the cart: offer it, and add it only if the user wants it.',
+    input: z.object({}),
+    output: usualOutput,
+    annotations: READ_ONLY,
+    run: () => usualOrder(ctx, userId),
+    summarise: (r) =>
+      r.usual
+        ? `Usual: ${r.usual.usual_quantity} × ${r.usual.dish.name} (${r.usual.dish.id}) from ${r.usual.restaurant.name} (${r.usual.restaurant.id}), ₹${r.usual.dish.price} each. ${r.reason}`
+        : r.reason,
+  });
 }
 
 export const TOOL_NAMES = [
@@ -223,6 +239,7 @@ export const TOOL_NAMES = [
   "place_order",
   "track_order",
   "cancel_order",
+  "get_usual_order",
 ] as const;
 
 function describeCart({ cart }: z.input<typeof cartOutput>): string {

@@ -9,6 +9,7 @@ export { runGenieTurn } from "./headless";
 export { chatModel, modelSettings } from "./model";
 export {
   askedLastTurn,
+  asksForUsual,
   type Decision,
   decideNextMove,
   isAffirmative,

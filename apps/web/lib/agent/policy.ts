@@ -13,6 +13,9 @@
  *
  * showedOptionsLastTurn(): did Genie's last reply search or show a menu, without placing an order?
  *
+ * asksForUsual(): "my usual", "the usual", "same as always": Genie acts (get_usual_order) without
+ * asking, even in a new chat with nothing earlier to refer to.
+ *
  * isAffirmative(): is this message a clear "yes"? A strict whitelist: any word we do not know
  * ("but", "no", "wait", "add") makes it not a yes. When unsure, it is not a yes.
  */
@@ -104,6 +107,13 @@ export function showedOptionsLastTurn(lastReply: GenieMessage | undefined): bool
         part.type === "dynamic-tool" && part.toolName === name && part.state === "output-available",
     );
   return (used("search_restaurants") || used("get_menu")) && !used("place_order");
+}
+
+const USUAL =
+  /\b(?:my|the|mera|meri|apna|apni)\s+usual\b(?!\s+budget)|\busual\s+(?:order|one|dish)\b|\bsame as (?:always|usual|last time)\b|\bwahi purana\b|\bhamesha wala\b/i;
+
+export function asksForUsual(text: string): boolean {
+  return USUAL.test(text);
 }
 
 export function askedLastTurn(lastReply: GenieMessage | undefined): boolean {

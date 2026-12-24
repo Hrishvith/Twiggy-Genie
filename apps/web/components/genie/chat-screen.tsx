@@ -16,17 +16,23 @@ import { Button } from "@/components/ui/button";
 import type { GenieMessage } from "@/lib/agent/types";
 import { api, type Me } from "@/lib/ui/api-client";
 import { latestCart, pendingConfirmation, traceEntries } from "@/lib/ui/derive";
-import type { Cart } from "@/lib/ui/shapes";
+import type { Cart, Usual } from "@/lib/ui/shapes";
 import { cn } from "@/lib/utils";
 import { AppHeader } from "./app-header";
 import { CartPanel } from "./cart-panel";
 import { Composer } from "./composer";
 import { ConfirmCard } from "./confirm-card";
-import { MessageList } from "./message-list";
+import { MessageList, type Suggestion } from "./message-list";
 import { TracePanel } from "./trace-panel";
 
 type Tab = "chat" | "trace" | "cart";
 const SAVED_MESSAGES = 60;
+const STARTERS: Suggestion[] = [
+  "Something spicy under ₹300 that arrives in 30 minutes",
+  "A light lunch",
+  "Masala dosa for two",
+  "Where is my order?",
+].map((text) => ({ label: text, text }));
 
 export function ChatScreen({ me }: { me: Me }) {
   const storageKey = `genie-chat-${me.id}`;
@@ -40,6 +46,26 @@ export function ChatScreen({ me }: { me: Me }) {
   const busy = status === "submitted" || status === "streaming";
   const [tab, setTab] = useState<Tab>("chat");
   const [serverCart, setServerCart] = useState<Cart>();
+  const [usual, setUsual] = useState<Suggestion | null>(null);
+
+  // "Your usual from X?" on the empty chat: the server offers it only if still safe and open.
+  const empty = messages.length === 0;
+  useEffect(() => {
+    if (!empty) return;
+    api<Usual>("/orders/usual").then(
+      ({ usual: u }) => {
+        setUsual(
+          u
+            ? {
+                label: `Your usual: ${u.usual_quantity} × ${u.dish.name} from ${u.restaurant.name}?`,
+                text: "Order my usual",
+              }
+            : null,
+        );
+      },
+      () => undefined,
+    );
+  }, [empty]);
 
   useEffect(() => {
     if (busy) return;
@@ -111,6 +137,7 @@ export function ChatScreen({ me }: { me: Me }) {
             name={me.name}
             busy={busy}
             onSend={send}
+            suggestions={usual ? [usual, ...STARTERS] : STARTERS}
             footer={
               <>
                 {pending && <ConfirmCard pending={pending} disabled={busy} onSend={send} />}

@@ -6,12 +6,8 @@ import { cn } from "@/lib/utils";
 import { RichText } from "./rich-text";
 import { ToolResult } from "./tool-result";
 
-export const SUGGESTIONS = [
-  "Something spicy under ₹300 that arrives in 30 minutes",
-  "A light lunch",
-  "Masala dosa for two",
-  "Where is my order?",
-];
+/** A starter button on the empty chat: what it says, and the message it sends. */
+export type Suggestion = { label: string; text: string };
 
 export function MessageList({
   messages,
@@ -20,7 +16,9 @@ export function MessageList({
   busy,
   onSend,
   footer,
+  suggestions,
 }: {
+  suggestions: Suggestion[];
   messages: GenieMessage[];
   trace: TraceEntry[];
   name: string;
@@ -45,14 +43,14 @@ export function MessageList({
             never order without your yes.
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            {SUGGESTIONS.map((s) => (
+            {suggestions.map((s) => (
               <button
-                key={s}
+                key={s.label}
                 type="button"
-                onClick={() => onSend(s)}
+                onClick={() => onSend(s.text)}
                 className="rounded-full border bg-card px-3 py-1.5 text-sm transition hover:border-primary hover:text-primary"
               >
-                {s}
+                {s.label}
               </button>
             ))}
           </div>

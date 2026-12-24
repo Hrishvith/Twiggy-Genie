@@ -129,6 +129,23 @@ describe("Genie (scripted model, real MCP server)", () => {
     expect(toolParts(next).map((p) => p.name)).toEqual(["search_restaurants"]);
   });
 
+  it('"order my usual" in a new chat acts with get_usual_order instead of asking', async () => {
+    const chat = await newChat();
+    // An empty extraction would mean ASK; the usual is recognised in code before that.
+    const model = scriptedModel(
+      {},
+      steps(
+        () => ({ tool: "get_usual_order", input: {} }),
+        () => ({ text: "No past orders yet. What would you like?" }),
+      ),
+    );
+    const reply = await chat.say("Order my usual", model.model);
+    expect(reply.metadata?.move).toBe("ACT");
+    expect(model.calls.extract).toBe(0);
+    const usual = toolParts(reply).find((p) => p.name === "get_usual_order")!;
+    expect(usual.output.structuredContent).toMatchObject({ usual: null });
+  });
+
   it("enforces the price cap the user stated, even when the model leaves it out", async () => {
     const chat = await newChat();
     const model = scriptedModel(

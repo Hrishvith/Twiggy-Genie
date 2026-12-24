@@ -9,6 +9,7 @@ import type {
   previewOutput,
   searchOutput,
   trackOutput,
+  usualOutput,
 } from "@twiggy/api/mcp-schemas";
 import type { z } from "zod";
 
@@ -18,6 +19,7 @@ export type Cart = z.infer<typeof cartOutput>["cart"];
 export type Preview = z.infer<typeof previewOutput>;
 export type Placed = z.infer<typeof placeOutput>;
 export type Tracking = z.infer<typeof trackOutput>;
+export type Usual = z.infer<typeof usualOutput>;
 export type Dish = MenuResult["dishes"][number];
 export type ToolError = {
   code: string;

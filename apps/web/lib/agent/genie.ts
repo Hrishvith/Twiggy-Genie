@@ -36,6 +36,7 @@ import {
 import { checkPlaceOrder, gateRefusal, type PlaceOrderArgs } from "./gate";
 import {
   askedLastTurn,
+  asksForUsual,
   type Decision,
   decideNextMove,
   isAffirmative,
@@ -159,6 +160,13 @@ async function decide(
   if (last?.role === "user" && isAffirmative(messageText(last))) {
     return {
       decision: { move: "ACT", reason: "The user said yes." },
+      extraction: null,
+      extractionUsage: noUsage,
+    };
+  }
+  if (last?.role === "user" && asksForUsual(messageText(last))) {
+    return {
+      decision: { move: "ACT", reason: "Asks for their usual: get_usual_order." },
       extraction: null,
       extractionUsage: noUsage,
     };

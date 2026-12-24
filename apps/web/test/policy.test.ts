@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Extraction } from "../lib/agent/extract";
 import {
   askedLastTurn,
+  asksForUsual,
   decideNextMove,
   isAffirmative,
   type MoveContext,
@@ -248,4 +249,20 @@ describe("showedOptionsLastTurn", () => {
     expect(showedOptionsLastTurn(reply())).toBe(false);
     expect(showedOptionsLastTurn(undefined)).toBe(false);
   });
+});
+
+describe("asksForUsual", () => {
+  it.each([
+    "Order my usual",
+    "the usual please",
+    "same as always",
+    "mera usual bhej do",
+    "usual order",
+  ])("%s → yes", (text) => expect(asksForUsual(text)).toBe(true));
+  it.each([
+    "over my usual budget?",
+    "something unusual",
+    "a usual-looking dosa? no",
+    "masala dosa",
+  ])("%s → no", (text) => expect(asksForUsual(text)).toBe(false));
 });

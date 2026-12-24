@@ -37,6 +37,7 @@ const TOOLS = [
   "place_order",
   "track_order",
   "cancel_order",
+  "get_usual_order",
 ];
 
 const users: McpUser[] = [];
