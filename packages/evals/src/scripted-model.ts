@@ -19,7 +19,7 @@ const usage = {
  */
 export function scriptedModel(
   extraction: Partial<Extraction> | null,
-  script: (prompt: string) => Step,
+  script: (prompt: string, toolsOffered: number) => Step,
 ) {
   const calls = { extract: 0, chat: 0, toolsOffered: [] as number[] };
   const model = new MockLanguageModelV4({
@@ -35,8 +35,9 @@ export function scriptedModel(
     },
     doStream: async (options) => {
       calls.chat++;
-      calls.toolsOffered.push(options.tools?.length ?? 0);
-      const step = script(JSON.stringify(options.prompt));
+      const toolsOffered = options.tools?.length ?? 0;
+      calls.toolsOffered.push(toolsOffered);
+      const step = script(JSON.stringify(options.prompt), toolsOffered);
       const chunks =
         "tool" in step
           ? [

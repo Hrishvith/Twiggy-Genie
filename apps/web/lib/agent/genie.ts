@@ -117,6 +117,8 @@ async function runTurn(turn: GenieTurn, writer: Writer) {
       }),
       tools,
       stopWhen: isStepCount(MAX_STEPS),
+      // The last step gets no tools, so a reply always ends in words (EVAL_LOG: intent 34).
+      prepareStep: ({ stepNumber }) => (stepNumber === MAX_STEPS - 1 ? { activeTools: [] } : {}),
     });
 
     writer.merge(
