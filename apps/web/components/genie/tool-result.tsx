@@ -17,6 +17,7 @@ const RUNNING_LABELS: Record<string, string> = {
   place_order: "Placing order",
   track_order: "Checking order status",
   cancel_order: "Cancelling order",
+  get_usual_order: "Looking up your usual",
 };
 
 export function ToolResult({
