@@ -9,15 +9,17 @@
  */
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { RotateCcw, UserRound } from "lucide-react";
+import { RotateCcw, UserRound, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type MealSlot, mealSlot } from "@/lib/agent/moment";
+import { messageText } from "@/lib/agent/facts";
 import type { GenieMessage } from "@/lib/agent/types";
 import { api, type Me } from "@/lib/ui/api-client";
 import { latestCart, pendingConfirmation, traceEntries } from "@/lib/ui/derive";
 import type { Cart, Usual } from "@/lib/ui/shapes";
+import { canSpeak, speak, stopSpeaking } from "@/lib/ui/voice";
 import { cn } from "@/lib/utils";
 import { AppHeader } from "./app-header";
 import { CartPanel } from "./cart-panel";
@@ -56,6 +58,18 @@ export function ChatScreen({ me }: { me: Me }) {
   const [tab, setTab] = useState<Tab>("chat");
   const [serverCart, setServerCart] = useState<Cart>();
   const [usual, setUsual] = useState<Suggestion | null>(null);
+  const [speakReplies, setSpeakReplies] = useState(
+    () => localStorage.getItem("genie-speak") === "on",
+  );
+
+  // Read each finished reply aloud when the speaker is on.
+  const wasBusy = useRef(busy);
+  useEffect(() => {
+    const finished = wasBusy.current && !busy;
+    wasBusy.current = busy;
+    const last = messages.at(-1);
+    if (finished && speakReplies && last?.role === "assistant") speak(messageText(last));
+  }, [busy, messages, speakReplies]);
 
   // "Your usual from X?" on the empty chat: the server offers it only if still safe and open.
   const empty = messages.length === 0;
@@ -95,6 +109,22 @@ export function ChatScreen({ me }: { me: Me }) {
   return (
     <div className="flex h-dvh flex-col">
       <AppHeader me={me}>
+        {canSpeak() && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={speakReplies ? "Stop reading replies aloud" : "Read replies aloud"}
+            aria-pressed={speakReplies}
+            onClick={() => {
+              const next = !speakReplies;
+              setSpeakReplies(next);
+              localStorage.setItem("genie-speak", next ? "on" : "off");
+              if (!next) stopSpeaking();
+            }}
+          >
+            {speakReplies ? <Volume2 /> : <VolumeX />}
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="sm"
