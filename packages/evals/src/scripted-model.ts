@@ -19,9 +19,9 @@ const usage = {
  */
 export function scriptedModel(
   extraction: Partial<Extraction> | null,
-  script: (prompt: string, toolsOffered: number) => Step,
+  script: (prompt: string, toolsOffered: number, toolNames: string[]) => Step,
 ) {
-  const calls = { extract: 0, chat: 0, toolsOffered: [] as number[] };
+  const calls = { extract: 0, chat: 0, toolsOffered: [] as number[], toolNames: [] as string[][] };
   const model = new MockLanguageModelV4({
     doGenerate: async () => {
       calls.extract++;
@@ -35,9 +35,11 @@ export function scriptedModel(
     },
     doStream: async (options) => {
       calls.chat++;
-      const toolsOffered = options.tools?.length ?? 0;
+      const toolNames = (options.tools ?? []).map((t) => t.name);
+      const toolsOffered = toolNames.length;
       calls.toolsOffered.push(toolsOffered);
-      const step = script(JSON.stringify(options.prompt), toolsOffered);
+      calls.toolNames.push(toolNames);
+      const step = script(JSON.stringify(options.prompt), toolsOffered, toolNames);
       const chunks =
         "tool" in step
           ? [

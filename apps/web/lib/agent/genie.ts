@@ -11,7 +11,8 @@
  *        - preview_order gets the price cap the user stated, so "under 300" is enforced by the
  *          server even if the model forgets to pass it;
  *        - each call's duration is sent to the trace panel.
- *   4. The last step has no tools and is told to answer; if the reply still has no words,
+ *   4. Before each step, step-plan.ts may take tools away (after a preview, after enough
+ *      searches, on the last step) so the model cannot loop; if the reply still has no words,
  *      fallback.ts adds an honest one.
  */
 import { createMCPClient } from "@ai-sdk/mcp";
@@ -35,7 +36,7 @@ import {
   type ToolEvent,
   toolEvent,
 } from "./facts";
-import { fallbackReply, LAST_STEP_INSTRUCTION, withFallbackText } from "./fallback";
+import { fallbackReply, withFallbackText } from "./fallback";
 import { checkPlaceOrder, gateRefusal, type PlaceOrderArgs } from "./gate";
 import {
   askedLastTurn,
@@ -46,11 +47,11 @@ import {
   showedOptionsLastTurn,
 } from "./policy";
 import type { Weather } from "./moment";
+import { MAX_STEPS, planStep } from "./step-plan";
 import { genieInstructions } from "./system-prompt";
 import type { GenieMessage, Profile, TokenUsage } from "./types";
 
-/** Model steps per reply (each step may call tools). */
-export const MAX_STEPS = 8;
+export { MAX_STEPS } from "./step-plan";
 /** Older messages are dropped to keep the prompt small. */
 const HISTORY_LIMIT = 40;
 
@@ -133,11 +134,15 @@ async function runTurn(turn: GenieTurn, writer: Writer) {
       }),
       tools,
       stopWhen: isStepCount(MAX_STEPS),
-      // The last step gets no tools and is told to answer (EVAL_LOG: intents 34 and 50).
-      prepareStep: ({ stepNumber }) =>
-        stepNumber === MAX_STEPS - 1
-          ? { activeTools: [], instructions: `${instructions}\n${LAST_STEP_INSTRUCTION}` }
-          : {},
+      // Takes tools away once the model should answer (EVAL_LOG: intents 34 and 50).
+      prepareStep: ({ stepNumber }) => {
+        const plan = planStep(stepNumber, turnEvents, Object.keys(tools));
+        if (!plan.instruction) return {};
+        return {
+          activeTools: plan.activeTools,
+          instructions: `${instructions}\n${plan.instruction}`,
+        };
+      },
     });
 
     writer.merge(

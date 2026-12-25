@@ -9,6 +9,7 @@ import {
   LAST_STEP_INSTRUCTION,
   MAX_STEPS,
   runGenieTurn,
+  SEARCH_LIMIT,
 } from "@twiggy/web/agent";
 import type { LanguageModel } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
@@ -197,19 +198,45 @@ describe("Genie (scripted model, real MCP server)", () => {
     expect((await chat.orders()).orders.map((o) => o.total)).toEqual([2401]);
   });
 
-  it("the last step has no tools, so a reply never ends without words", async () => {
+  it("search is taken away after SEARCH_LIMIT searches, and the last step has no tools", async () => {
     const chat = await newChat();
-    // A model that keeps searching while it has tools (intent 34 kept retrying a cart).
-    const looping = scriptedModel({ food_anchor: "dessert" }, (_prompt, toolsOffered) =>
-      toolsOffered > 0
+    // A model that keeps calling tools while it has any (intents 34 and 50 kept searching).
+    const looping = scriptedModel({ food_anchor: "dessert" }, (_prompt, _n, names) =>
+      names.includes("search_restaurants")
         ? { tool: "search_restaurants", input: { query: "dessert" } }
-        : { text: "Nothing fits under your budget." },
+        : names.length > 0
+          ? { tool: "view_cart", input: {} }
+          : { text: "Nothing fits under your budget." },
     );
     const reply = await chat.say("a dessert", looping.model);
-    expect(looping.calls.toolsOffered).toHaveLength(MAX_STEPS);
-    expect(looping.calls.toolsOffered.at(-1)).toBe(0);
-    expect(looping.calls.toolsOffered.slice(0, -1).every((n) => n > 0)).toBe(true);
+    const offered = looping.calls.toolNames;
+    expect(offered).toHaveLength(MAX_STEPS);
+    expect(offered.slice(0, SEARCH_LIMIT).every((n) => n.includes("search_restaurants"))).toBe(
+      true,
+    );
+    const afterLimit = offered.slice(SEARCH_LIMIT, -1);
+    expect(afterLimit.every((n) => n.length > 0 && !n.includes("search_restaurants"))).toBe(true);
+    expect(afterLimit.every((n) => !n.includes("get_menu"))).toBe(true);
+    expect(offered.at(-1)).toEqual([]);
     expect(reply.parts.some((p) => p.type === "text" && p.text.length > 0)).toBe(true);
+  });
+
+  it("after a preview, the model may only call place_order (still gated) and must answer", async () => {
+    const chat = await newChat();
+    // Intent 34 run 2: previewed, then searched again and cleared the cart.
+    let step = 0;
+    const churning = scriptedModel({ food_anchor: "masala dosa" }, (_prompt, _n, names) => {
+      step++;
+      if (step === 1) return { tool: "add_to_cart", input: { dish_id: "D0001", quantity: 1 } };
+      if (step === 2) return { tool: "preview_order", input: {} };
+      if (names.includes("clear_cart")) return { tool: "clear_cart", input: {} };
+      return { text: "Here is your preview. Shall I place it?" };
+    });
+    const reply = await chat.say("a masala dosa please", churning.model);
+    expect(toolParts(reply).map((p) => p.name)).toEqual(["add_to_cart", "preview_order"]);
+    expect(churning.calls.toolNames.at(-1)).toEqual(["place_order"]);
+    expect(JSON.stringify(churning.calls.toolNames.at(-1))).not.toContain("clear_cart");
+    expect((await chat.orders()).orders).toHaveLength(0);
   });
 
   it("the last step is told to answer, and a reply with no words gets an honest fallback", async () => {

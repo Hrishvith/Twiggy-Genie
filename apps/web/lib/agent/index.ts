@@ -3,7 +3,14 @@ export { fetchProfile } from "./api";
 export { type Extraction, extractionSchema, extractIntent } from "./extract";
 export * from "./facts";
 export { type PendingConfirmation, pendingConfirmation, type PreviewSummary } from "./confirmation";
-export { fallbackReply, LAST_STEP_INSTRUCTION } from "./fallback";
+export { fallbackReply } from "./fallback";
+export {
+  LAST_STEP_INSTRUCTION,
+  planStep,
+  PREVIEW_READY_INSTRUCTION,
+  SEARCH_LIMIT,
+  SEARCHED_ENOUGH_INSTRUCTION,
+} from "./step-plan";
 export { checkPlaceOrder, type GateDecision } from "./gate";
 export { genieStream, type GenieTurn, MAX_STEPS, statedPriceCap } from "./genie";
 export { runGenieTurn } from "./headless";
