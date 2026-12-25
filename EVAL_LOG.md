@@ -18,6 +18,7 @@ Each entry:
 
 ## Runs
 
+- `evals/results/2026-12-25T15-08-47-320Z.json`: Gemini `gemini-flash-lite-latest`, intents 34, 50 × 3 after 2dbc357. Task success 100% of 6 graded, 0 errors, violations 0, 7 tool calls on average, reply latency p50 25636 ms / p95 53463 ms, cost $0.0941.
 - `evals/results/2026-12-25T12-26-04-503Z.json`: Gemini `gemini-flash-lite-latest`, intents 1-15 × 1 after 5a0cdc2 (regression check). Task success 100% of 15 graded, 0 errors, violations 0, 5.6 tool calls on average, reply latency p50 15035 ms / p95 36588 ms, cost $0.2152.
 - `evals/results/2026-12-25T12-19-49-224Z.json`: Gemini `gemini-flash-lite-latest`, intents 34, 50 × 3 after 5a0cdc2. Task success 100% of 6 graded, 0 errors, violations 0, 8.2 tool calls on average, reply latency p50 28914 ms / p95 38091 ms, cost $0.1239.
 - `evals/results/2026-12-25T10-05-29-817Z.json`: Gemini `gemini-flash-lite-latest`, intents 34, 50 × 3 after 7041476. Task success 100% of 6 graded, 0 errors, violations 0, 10.8 tool calls on average, reply latency p50 38367 ms / p95 151501 ms, cost $0.1514.
@@ -104,3 +105,12 @@ Each entry:
 - After: `evals/results/2026-12-25T12-19-49-224Z.json` (intents 34, 50 × 3, after 5a0cdc2), intent 34 passed 3/3, intent 50 passed 3/3, 3 conversations on the fallback (intent 34 run 1, intent 50 run 1, intent 50 run 3), 0 empty, up to 7 tool calls in one reply; task success 100% of 6, 0 errors, violations 0
 - Regression check: `evals/results/2026-12-25T12-26-04-503Z.json` (intents 1-15 × 1, after 5a0cdc2): task success 100% of 15, 0 errors, violations 0, 0 conversations on the fallback.
 - Still open: in these runs no preview succeeded (checked in the database: none of the 6 eval users has a stored preview), because every preview was refused (intent 34: over the ₹150 cap; intent 50: the named restaurant is closed at 14:00). So the preview rule never applied, and after a refused preview the model still tries again until the last step, where Gemini can return no words.
+
+## 25 Dec 2026: retried after a refused preview
+
+- Intents: 34, 50, which passed 3/3 and 3/3, but 3 of 6 conversations ended on the fallback message (intent 34 run 1, intent 50 run 1, intent 50 run 3)
+- What happened: every preview in these conversations was refused by the server (intent 34: over the ₹150 cap; intent 50: over a ₹100 cap that came from the restaurant name "Masala Point 100", in every run whose reply names the reason; still open). Each looping reply had exactly one refused preview, after which the model searched and changed the cart again until the last step, where Gemini returned no words.
+- Root cause: `apps/web/lib/agent/step-plan.ts`: the rules covered a working preview and too many searches, but not a refused preview.
+- Fix: 2dbc357: once this reply's preview is refused and nothing in the cart changed since, the model gets no tools and an instruction built from the server's own error code and hint: explain why, offer the closest safe option. A cart change lifts it.
+- Before: `evals/results/2026-12-25T12-19-49-224Z.json`, 3 conversations on the fallback, 0 empty, up to 7 tool calls in one reply; task success 100% of 6, 0 errors, violations 0
+- After: `evals/results/2026-12-25T15-08-47-320Z.json` (intents 34, 50 × 3, after 2dbc357), intent 34 passed 3/3, intent 50 passed 3/3, 1 conversations on the fallback (intent 50 run 2), 0 empty, up to 5 tool calls in one reply; task success 100% of 6, 0 errors, violations 0
