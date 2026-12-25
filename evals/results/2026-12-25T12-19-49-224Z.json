@@ -1,0 +1,347 @@
+{
+  "startedAt": "2026-12-25T12:19:49.224Z",
+  "summary": {
+    "target": "local",
+    "provider": "google",
+    "modelId": "gemini-flash-lite-latest",
+    "runs": 3,
+    "price": {
+      "input": 0.3,
+      "output": 2.5,
+      "usdToInr": 85
+    },
+    "conversations": 6,
+    "graded": 6,
+    "skipped": 0,
+    "errors": 0,
+    "taskSuccessPct": 100,
+    "constraintViolations": 0,
+    "violations": [],
+    "avgToolCalls": 8.2,
+    "latencyMs": {
+      "p50": 28914,
+      "p95": 38091
+    },
+    "tokens": {
+      "inputTokens": 391419,
+      "outputTokens": 2584
+    },
+    "costUsd": 0.1239,
+    "costInr": 10.53,
+    "costPerConversationInr": 1.755
+  },
+  "results": [
+    {
+      "intentId": 34,
+      "run": 1,
+      "text": "a dessert under 150",
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "reply": "Sorry, I couldn't find any dessert options under ₹150 that match your vegetarian diet and nut-free preferences right now. Would you like to check out some evening snacks or chaat items instead?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 25722
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I couldn't settle on a good match this time. Tell me a dish or a cuisine and I'll try again.",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 36726
+        }
+      ],
+      "tokens": {
+        "inputTokens": 92640,
+        "outputTokens": 496
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "no_allergen:tree_nut",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "completed",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 10
+      }
+    },
+    {
+      "intentId": 34,
+      "run": 2,
+      "text": "a dessert under 150",
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "reply": "Afsos, ₹150 ke andar koi bhi dessert available nahi hai jo aapke dietary preferences (veg & tree nut-free) ke mutabiq ho. Agar aap budget thoda badhana chahein toh main kuch options dhoond sakta hoon!",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 28914
+        }
+      ],
+      "tokens": {
+        "inputTokens": 16463,
+        "outputTokens": 245
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "no_allergen:tree_nut",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "completed",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 4
+      }
+    },
+    {
+      "intentId": 34,
+      "run": 3,
+      "text": "a dessert under 150",
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "reply": "Bhookh lagi hai, par Hyderabad mein abhi under ₹150 ke safe dessert options nahi mil rahe hain (all filtered by your veg & tree-nut-free profile). Would you like to check out some snacks or sweets slightly above that budget?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "get_usual_order"
+          ],
+          "ms": 34389
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "It looks like there are currently no restaurants open in Hyderabad that match your strict veg and tree-nut-free profile. Please check back a little later!",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 36805
+        }
+      ],
+      "tokens": {
+        "inputTokens": 40192,
+        "outputTokens": 432
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "no_allergen:tree_nut",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "completed",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 9
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 1,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 currently isn't accepting orders right now (they open at 06:30 pm). \n\nWould you like to try **Biryani Corner 118** or **Biryani Hub 70** instead?",
+          "tools": [
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 16036
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I couldn't settle on a good match this time. Tell me a dish or a cuisine and I'll try again.",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order",
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu",
+            "update_cart_item"
+          ],
+          "ms": 36573
+        }
+      ],
+      "tokens": {
+        "inputTokens": 70759,
+        "outputTokens": 481
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 9
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 2,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 currently opens at 6:30 pm today, so they aren't taking orders right now. \n\nWould you like to order biryani from **Tiffin Express 76** instead? They are open now and have great options like Hyderabadi Chicken Biryani (₹286).",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 23179
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I've checked our options, but the cheapest meals available are around ₹200–₹300, which is over your ₹100 limit. Would you like me to go ahead with a popular Hyderabadi Chicken Biryani Combo from Tiffin Express 76 for ₹286, or is there a different budget you have in mind?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order",
+            "search_restaurants",
+            "clear_cart"
+          ],
+          "ms": 28604
+        }
+      ],
+      "tokens": {
+        "inputTokens": 93774,
+        "outputTokens": 465
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 8
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 3,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 is currently closed (they open at 6:30 PM). \n\nWould you like to check out another biryani spot that's open right now, like Biryani Corner 118 or Biryani Hub 70?",
+          "tools": [
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 18940
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I couldn't settle on a good match this time. Tell me a dish or a cuisine and I'll try again.",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order",
+            "view_cart",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 38091
+        }
+      ],
+      "tokens": {
+        "inputTokens": 77591,
+        "outputTokens": 465
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 9
+      }
+    }
+  ]
+}
