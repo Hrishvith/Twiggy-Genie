@@ -18,6 +18,7 @@ Each entry:
 
 ## Runs
 
+- `evals/results/2026-12-25T18-13-34-803Z.json`: Gemini `gemini-flash-lite-latest`, intents 1-9 × 1 after 6a30089 (regression check; stopped by the daily quota at intent 10). Task success 100% of 9 graded, 1 errors, violations 0, 6.2 tool calls on average, reply latency p50 17184 ms / p95 32325 ms, cost $0.177.
 - `evals/results/2026-12-25T16-38-21-081Z.json`: Gemini `gemini-flash-lite-latest`, intent 50 × 3 after 6a30089. Task success 100% of 3 graded, 0 errors, violations 0, 5.7 tool calls on average, reply latency p50 14753 ms / p95 39419 ms, cost $0.0453.
 - `evals/results/2026-12-25T16-32-25-613Z.json`: Gemini `gemini-flash-lite-latest`, intent 50 × 3 after f01eef3 (prompt line only). Task success 100% of 3 graded, 0 errors, violations 0, 7 tool calls on average, reply latency p50 25732 ms / p95 41990 ms, cost $0.0617.
 - `evals/results/2026-12-25T16-08-10-752Z.json`: Gemini `gemini-flash-lite-latest`, intent 50 × 3 after eb283a6. Task success 100% of 3 graded, 0 errors, violations 0, 5.7 tool calls on average, reply latency p50 25817 ms / p95 41023 ms, cost $0.0425.
