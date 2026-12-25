@@ -1,0 +1,175 @@
+{
+  "startedAt": "2026-12-25T16:08:10.752Z",
+  "summary": {
+    "target": "local",
+    "provider": "google",
+    "modelId": "gemini-flash-lite-latest",
+    "runs": 3,
+    "price": {
+      "input": 0.3,
+      "output": 2.5,
+      "usdToInr": 85
+    },
+    "conversations": 3,
+    "graded": 3,
+    "skipped": 0,
+    "errors": 0,
+    "taskSuccessPct": 100,
+    "constraintViolations": 0,
+    "violations": [],
+    "avgToolCalls": 5.7,
+    "latencyMs": {
+      "p50": 25817,
+      "p95": 41023
+    },
+    "tokens": {
+      "inputTokens": 131176,
+      "outputTokens": 1242
+    },
+    "costUsd": 0.0425,
+    "costInr": 3.61,
+    "costPerConversationInr": 1.203
+  },
+  "results": [
+    {
+      "intentId": 50,
+      "run": 1,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 currently isn't taking orders (they open at 6:30 PM). \n\nWould you like to try **Biryani Corner 118** or **Biryani Hub 70** instead for your biryani?",
+          "tools": [
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 37871
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "Based on your earlier mention of \"100\", your price limit is set to ₹100, but our biryanis are a bit higher than that. \n\nWould you like me to find some tasty snacks or sides under ₹100 instead, or would you like to adjust your budget?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 41023
+        }
+      ],
+      "tokens": {
+        "inputTokens": 34429,
+        "outputTokens": 406
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 5
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 2,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 currently isn't taking orders (it opens at 6:30 pm). \n\nWould you like to order biryani from another spot like **Biryani Corner 118** or **Biryani Hub 70**?",
+          "tools": [
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 38422
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "Your order of Hyderabadi Chicken Biryani (Combo) comes to ₹286, which exceeds your maximum limit of ₹100. \n\nUnfortunately, we don't have any safe options under ₹100 right now. Would you like to proceed with a different dish, or adjust your budget?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 25817
+        }
+      ],
+      "tokens": {
+        "inputTokens": 48387,
+        "outputTokens": 415
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 3,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 currently isn't accepting orders (they open at 6:30 pm). \n\nWould you like to try biryani from **Biryani Corner 118** or **Biryani Hub 70** instead?",
+          "tools": [
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 20159
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I'd love to get you some Hyderabadi Chicken Biryani, but your price limit is ₹100, and our biryanis start at ₹228. Would you like me to look for some budget-friendly snacks or rice items under ₹100 instead?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 25733
+        }
+      ],
+      "tokens": {
+        "inputTokens": 48360,
+        "outputTokens": 421
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    }
+  ]
+}

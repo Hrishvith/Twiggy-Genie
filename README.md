@@ -171,16 +171,16 @@ Failures and fixes: [EVAL_LOG.md](EVAL_LOG.md).
 
 <!-- prettier-ignore-start -->
 <!-- EVAL_RESULTS:START -->
-Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 147 conversations. Raw results: `evals/results/2026-12-25T12-26-04-503Z.json` (intents 1-15), `evals/results/2026-12-22T18-19-26-626Z.json` (intents 16), `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-28, 30-31), `evals/results/2026-12-24T16-09-07-185Z.json` (intents 29), `evals/results/2026-12-24T18-08-59-910Z.json` (intents 32-33, 35-48), `evals/results/2026-12-25T15-08-47-320Z.json` (intents 34, 50), `evals/results/2026-12-25T09-21-46-860Z.json` (intents 49, 51-59).
+Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 147 conversations. Raw results: `evals/results/2026-12-25T12-26-04-503Z.json` (intents 1-15), `evals/results/2026-12-22T18-19-26-626Z.json` (intents 16), `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-28, 30-31), `evals/results/2026-12-24T16-09-07-185Z.json` (intents 29), `evals/results/2026-12-24T18-08-59-910Z.json` (intents 32-33, 35-48), `evals/results/2026-12-25T15-08-47-320Z.json` (intents 34), `evals/results/2026-12-25T09-21-46-860Z.json` (intents 49, 51-59), `evals/results/2026-12-25T16-08-10-752Z.json` (intents 50).
 
 | Metric | Value |
 | --- | --- |
 | Task success | 100% of 147 graded (0 skipped, 0 errors) |
 | Constraint violations | 0 |
 | Average tool calls | 5.3 per conversation |
-| Latency per reply | p50 17227 ms, p95 37419 ms |
-| Tokens | 6121251 in, 59590 out |
-| Cost | $1.9854 (₹168.75; ₹1.148 per conversation) |
+| Latency per reply | p50 17289 ms, p95 37702 ms |
+| Tokens | 6113332 in, 59664 out |
+| Cost | $1.9832 (₹168.57; ₹1.147 per conversation) |
 
 | # | Intent | Passed | Outcome | Failed checks / violations |
 | --- | --- | --- | --- | --- |

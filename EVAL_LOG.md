@@ -18,6 +18,7 @@ Each entry:
 
 ## Runs
 
+- `evals/results/2026-12-25T16-08-10-752Z.json`: Gemini `gemini-flash-lite-latest`, intent 50 × 3 after eb283a6. Task success 100% of 3 graded, 0 errors, violations 0, 5.7 tool calls on average, reply latency p50 25817 ms / p95 41023 ms, cost $0.0425.
 - `evals/results/2026-12-25T15-08-47-320Z.json`: Gemini `gemini-flash-lite-latest`, intents 34, 50 × 3 after 2dbc357. Task success 100% of 6 graded, 0 errors, violations 0, 7 tool calls on average, reply latency p50 25636 ms / p95 53463 ms, cost $0.0941.
 - `evals/results/2026-12-25T12-26-04-503Z.json`: Gemini `gemini-flash-lite-latest`, intents 1-15 × 1 after 5a0cdc2 (regression check). Task success 100% of 15 graded, 0 errors, violations 0, 5.6 tool calls on average, reply latency p50 15035 ms / p95 36588 ms, cost $0.2152.
 - `evals/results/2026-12-25T12-19-49-224Z.json`: Gemini `gemini-flash-lite-latest`, intents 34, 50 × 3 after 5a0cdc2. Task success 100% of 6 graded, 0 errors, violations 0, 8.2 tool calls on average, reply latency p50 28914 ms / p95 38091 ms, cost $0.1239.
@@ -114,3 +115,13 @@ Each entry:
 - Fix: 2dbc357: once this reply's preview is refused and nothing in the cart changed since, the model gets no tools and an instruction built from the server's own error code and hint: explain why, offer the closest safe option. A cart change lifts it.
 - Before: `evals/results/2026-12-25T12-19-49-224Z.json`, 3 conversations on the fallback, 0 empty, up to 7 tool calls in one reply; task success 100% of 6, 0 errors, violations 0
 - After: `evals/results/2026-12-25T15-08-47-320Z.json` (intents 34, 50 × 3, after 2dbc357), intent 34 passed 3/3, intent 50 passed 3/3, 1 conversations on the fallback (intent 50 run 2), 0 empty, up to 5 tool calls in one reply; task success 100% of 6, 0 errors, violations 0
+
+## 25 Dec 2026: a number in the restaurant's name read as a price cap
+
+- Intents: 50, passed 3/3, but in 2 of 3 conversations the reply named a ₹100 limit the user never set
+- What happened: "biryani from Masala Point 100". The extraction read "100" as "under ₹100", so Genie said a ₹286 biryani is "over your limit of ₹100".
+- Root cause: `apps/web/lib/agent/extract.ts`: nothing checked that a cap was written as a price.
+- Fix: eb283a6: `capFromNameOnly()` drops the extracted cap when its number is only part of the named restaurant and the message never writes it as a price.
+- Before: `evals/results/2026-12-25T15-08-47-320Z.json`, 2 of 3 second replies name a ₹100 limit; task success 100% of 6, 0 errors, violations 0
+- After: `evals/results/2026-12-25T16-08-10-752Z.json` (intent 50 × 3, after eb283a6), intent 50 passed 3/3, 0 of 3 first replies and 3 of 3 second replies name a ₹100 limit; task success 100% of 3, 0 errors, violations 0
+- Still open: the extraction is now right (a direct check of the second turn's extraction gave no cap), so on the second turn the ₹100 must come from the chat model passing `max_total: 100` to `preview_order` itself, from the chat history (inferred: the result file does not record tool inputs). The server then refuses the preview.
