@@ -19,6 +19,16 @@ describe("capFromNameOnly", () => {
     expect(capFromNameOnly(form("Masala Point 100", 100), text)).toBe(true);
   });
 
+  it("also when the model drops the number from the name (what Gemini did, 5 of 5)", () => {
+    const text = "biryani from Masala Point 100";
+    expect(capFromNameOnly(form("Masala Point", 100), text)).toBe(true);
+    expect(capFromNameOnly(form("masala point", 100), "Biryani from MASALA POINT 100")).toBe(true);
+    expect(capFromNameOnly(form("Masala Point", 100), "Masala Point 100 under 100")).toBe(false);
+    expect(capFromNameOnly(form("Masala Point", 100), "biryani from Masala Point under 100")).toBe(
+      false,
+    );
+  });
+
   it("keeps a cap the user also wrote as a price", () => {
     const name = "Masala Point 100";
     for (const text of [

@@ -75,14 +75,21 @@ const PRICE_AFTER = String.raw`\s*(?:₹|rs\b|rupees?|inr|\/-|ke andar|se kam|ta
 /**
  * True when the extracted cap is just a number from the named restaurant ("biryani from Masala
  * Point 100" is not "under ₹100": EVAL_LOG, intent 50). Kept when the user also wrote it as a
- * price ("Masala Point 100, under 100").
+ * price ("Masala Point 100, under 100"). The model often drops the number from the name
+ * ("Masala Point"), so the name followed by the number in the user's text counts too.
  */
 export function capFromNameOnly(extraction: Extraction, text: string): boolean {
   const cap = extraction.max_total;
   const name = extraction.restaurant_name;
   if (cap === null || !name) return false;
   const number = String(cap);
-  if (!new RegExp(String.raw`\b${number}\b`).test(name)) return false;
+  const inName = new RegExp(String.raw`\b${number}\b`).test(name);
+  const afterName = new RegExp(String.raw`${escapeRegExp(name.trim())}\s+${number}\b`, "i").test(
+    text,
+  );
+  if (!inName && !afterName) return false;
   const asPrice = new RegExp(String.raw`${PRICE_BEFORE}${number}\b|\b${number}${PRICE_AFTER}`, "i");
   return !asPrice.test(text);
 }
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
