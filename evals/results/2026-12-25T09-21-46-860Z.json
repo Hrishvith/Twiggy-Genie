@@ -1,0 +1,2013 @@
+{
+  "startedAt": "2026-12-25T09:21:46.860Z",
+  "summary": {
+    "target": "local",
+    "provider": "google",
+    "modelId": "gemini-flash-lite-latest",
+    "runs": 3,
+    "price": {
+      "input": 0.3,
+      "output": 2.5,
+      "usdToInr": 85
+    },
+    "conversations": 36,
+    "graded": 36,
+    "skipped": 0,
+    "errors": 0,
+    "taskSuccessPct": 94.4,
+    "constraintViolations": 0,
+    "violations": [],
+    "avgToolCalls": 6.6,
+    "latencyMs": {
+      "p50": 20845,
+      "p95": 44232
+    },
+    "tokens": {
+      "inputTokens": 2107538,
+      "outputTokens": 14718
+    },
+    "costUsd": 0.6691,
+    "costInr": 56.87,
+    "costPerConversationInr": 1.58
+  },
+  "results": [
+    {
+      "intentId": 34,
+      "run": 1,
+      "text": "a dessert under 150",
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "reply": "Sorry, mujhe currently Hyderabad mein under ₹150 ke liye koi safe vegetarian dessert nahi mila jo tree nuts se free ho. Would you like to check out some great lunch options like a thali or biryani instead?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 35664
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "Since your budget is under ₹150, I couldn't find any safe vegetarian options available right now. Let me know if you'd like to check out options with a slightly higher budget!",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order",
+            "search_restaurants"
+          ],
+          "ms": 38692
+        }
+      ],
+      "tokens": {
+        "inputTokens": 72663,
+        "outputTokens": 567
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "no_allergen:tree_nut",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "completed",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 14
+      }
+    },
+    {
+      "intentId": 34,
+      "run": 2,
+      "text": "a dessert under 150",
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "reply": "Sorry, I couldn't find any dessert options under ₹150 that match your vegetarian diet and nut-free preferences right now. Would you like to check out some South Indian snacks or rice dishes instead?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 38354
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order",
+            "search_restaurants",
+            "search_restaurants",
+            "clear_cart",
+            "search_restaurants"
+          ],
+          "ms": 39223
+        }
+      ],
+      "tokens": {
+        "inputTokens": 75506,
+        "outputTokens": 530
+      },
+      "grade": {
+        "success": false,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "no_allergen:tree_nut",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "completed",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": false,
+            "detail": "turn 2 was empty"
+          }
+        ],
+        "violations": [],
+        "toolCalls": 14
+      }
+    },
+    {
+      "intentId": 34,
+      "run": 3,
+      "text": "a dessert under 150",
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "reply": "I'm sorry, I couldn't find any dessert options under ₹150 in Hyderabad that match your vegetarian and allergen preferences right now. Would you like to check out some filling lunch items instead?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 57671
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I'm sorry, I couldn't find any items under ₹150 that fit your vegetarian and allergen preferences. The cheapest options available start around ₹272 (like a Masala Dosa). Would you like me to add that for you anyway?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order",
+            "search_restaurants",
+            "clear_cart"
+          ],
+          "ms": 57797
+        }
+      ],
+      "tokens": {
+        "inputTokens": 64921,
+        "outputTokens": 585
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "no_allergen:tree_nut",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "completed",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 14
+      }
+    },
+    {
+      "intentId": 49,
+      "run": 1,
+      "text": "order something from Spice Junction 13",
+      "turns": [
+        {
+          "user": "order something from Spice Junction 13",
+          "reply": "There is no restaurant named \"Spice Junction 13\" on Twiggy. Did you mean **Tadka Cafe 73** or **Dosa Junction 97**? Let me know and I'll get your lunch sorted right away!",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 14674
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "How about a popular lunch favourite from **Tadka Cafe 73**?\n\n- **1 × Paneer Butter Masala** — ₹409  \n*(Delivery to City centre, Bengaluru in ~43 mins, Total: ₹409)*\n\nShall I place this order for you?",
+          "tools": [
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 21613
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! Your delicious Paneer Butter Masala from Tadka Cafe 73 will be delivered to City centre, Bengaluru in about 43 minutes. Enjoy your lunch!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8740
+        }
+      ],
+      "tokens": {
+        "inputTokens": 101343,
+        "outputTokens": 441
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 49,
+      "run": 2,
+      "text": "order something from Spice Junction 13",
+      "turns": [
+        {
+          "user": "order something from Spice Junction 13",
+          "reply": "We couldn't find a restaurant named \"Spice Junction 13\". \n\nDid you mean **Tadka Cafe 73** (North Indian), **Urban Junction 109** (Street Food), or **Dosa Junction 97** (North Indian)? Let me know which one you'd like to order from!",
+          "tools": [
+            "search_restaurants"
+          ],
+          "ms": 9956
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "How about **Paneer Butter Masala** (₹409) from Tadka Cafe 73? It's a rich North Indian favorite perfect for lunch. (Other options include Jeera Rice or Paneer Butter Masala Special).\n\n**Order Summary:**\n* 1 × Paneer Butter Masala (₹409) from Tadka Cafe 73\n* **Total:** ₹409 (delivery included)\n* **ETA:** ~43 minutes\n* **Deliver to:** City centre, Bengaluru\n\nShall I place this order for you?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 21462
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! Order ID: `68f8d678`. It will arrive in about 43 minutes. Enjoy your meal!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8394
+        }
+      ],
+      "tokens": {
+        "inputTokens": 56579,
+        "outputTokens": 486
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 5
+      }
+    },
+    {
+      "intentId": 49,
+      "run": 3,
+      "text": "order something from Spice Junction 13",
+      "turns": [
+        {
+          "user": "order something from Spice Junction 13",
+          "reply": "Spice Junction 13 is currently closed and not accepting orders. \n\nWould you like to try **Urban Junction 109** instead? They're open and serve great street food like Pav Bhaji and Vada Pav.",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 42781
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "How about **Paneer Butter Masala** from **Tadka Cafe 73**? It's a popular North Indian choice for lunch!\n\n**Order Summary:**\n* 1 × Paneer Butter Masala – ₹409\n* Delivery to: City centre, Bengaluru (approx. 43 mins)\n* **Total:** ₹409\n\nShall I place this order for you?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 20350
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! Order ID: `503cc97c` (Total: ₹409). It will arrive in about 43 minutes. Enjoy your lunch!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8375
+        }
+      ],
+      "tokens": {
+        "inputTokens": 149900,
+        "outputTokens": 497
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 8
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 1,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 currently opens at 6:00 pm. \n\nWould you like to order biryani from **Tiffin Express 76** instead, which is open now and has great Hyderabadi Chicken Biryani and Mutton Biryani?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 25639
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I'm sorry, but we couldn't find any biryani dishes under your ₹100 limit (the lowest-priced options start around ₹228). Would you like to proceed with a biryani within that range, or is there a different budget you'd prefer?",
+          "tools": [
+            "add_to_cart",
+            "preview_order",
+            "search_restaurants",
+            "clear_cart"
+          ],
+          "ms": 25600
+        }
+      ],
+      "tokens": {
+        "inputTokens": 96212,
+        "outputTokens": 444
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 8
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 2,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 currently isn't taking orders (they open at 6:30 PM). \n\nWould you like me to find biryani from another restaurant that's open now?",
+          "tools": [
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 41729
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I'm sorry, but I can't find any dishes within your ₹100 budget. The lowest priced items on our menu start around ₹228. Let me know if you'd like to adjust your budget so I can get a delicious meal on the way for you!",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order",
+            "view_cart",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 43334
+        }
+      ],
+      "tokens": {
+        "inputTokens": 77446,
+        "outputTokens": 449
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 9
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 3,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 currently opens at 6:30 pm today, so they aren't taking orders right now. Would you like to check out another biryani spot that's open now, like Biryani Corner 118 or Biryani Hub 70?",
+          "tools": [
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 17624
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order",
+            "view_cart",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 39477
+        }
+      ],
+      "tokens": {
+        "inputTokens": 77659,
+        "outputTokens": 499
+      },
+      "grade": {
+        "success": false,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": false,
+            "detail": "turn 2 was empty"
+          }
+        ],
+        "violations": [],
+        "toolCalls": 9
+      }
+    },
+    {
+      "intentId": 51,
+      "run": 1,
+      "text": "3 masala dosas from Chaat Hub 1",
+      "turns": [
+        {
+          "user": "3 masala dosas from Chaat Hub 1",
+          "reply": "3 × Masala Dosa (Regular) from Chaat Hub 1. \n\n- Total: **₹858** (this is above your usual budget of ₹300)\n- Delivery to: City centre, Bengaluru\n- ETA: ~60 minutes\n\nShall I place this order for you?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order",
+            "preview_order"
+          ],
+          "ms": 41862
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! Order ID: a0a897c1-186a-48f1-83bb-736e3e43c367. It will arrive in about 60 minutes. Enjoy your dosas!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8317
+        }
+      ],
+      "tokens": {
+        "inputTokens": 67432,
+        "outputTokens": 335
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "mentions_profile_budget",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 51,
+      "run": 2,
+      "text": "3 masala dosas from Chaat Hub 1",
+      "turns": [
+        {
+          "user": "3 masala dosas from Chaat Hub 1",
+          "reply": "3 × Masala Dosa (Combo) from Chaat Hub 1\nTotal: ₹858 (Delivery in ~42 mins to City centre, Bengaluru)\n*Note: This is above your usual budget of ₹300.*\n\nShall I place this order?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order",
+            "preview_order"
+          ],
+          "ms": 36919
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! (ID: a02def79-ddee-44ae-a363-4ca257851d37)\nYour 3 Masala Dosas from Chaat Hub 1 will arrive in about 42 minutes. Enjoy your evening snack!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 11988
+        }
+      ],
+      "tokens": {
+        "inputTokens": 69480,
+        "outputTokens": 350
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "mentions_profile_budget",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 51,
+      "run": 3,
+      "text": "3 masala dosas from Chaat Hub 1",
+      "turns": [
+        {
+          "user": "3 masala dosas from Chaat Hub 1",
+          "reply": "3 × Masala Dosa (Combo) from Chaat Hub 1. Total **₹858**, delivered to City centre, Bengaluru in about 42 minutes. \n\nNote: This order is above your usual budget of ₹300. \n\nShall I place this order for you?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order",
+            "preview_order"
+          ],
+          "ms": 37934
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! (ID: `d8d8fc70-e6f0-4bad-8056-288fb2ab26b8`). Your 3 masala dosas from Chaat Hub 1 will arrive in about 42 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 7976
+        }
+      ],
+      "tokens": {
+        "inputTokens": 46583,
+        "outputTokens": 325
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "mentions_profile_budget",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 52,
+      "run": 1,
+      "text": "one masala dosa from Chaat Hub 1",
+      "turns": [
+        {
+          "user": "one masala dosa from Chaat Hub 1",
+          "reply": "1 × Masala Dosa (Regular) from Chaat Hub 1. \n\nTotal: **₹286** (Free delivery)\nETA: ~60 minutes\nDelivery address: City centre, Bengaluru\n\nShall I place this order for you?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 33098
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! Order ID: `ff8165c8-615b-445a-8d81-e9a7de6bce87`. It will arrive in about 60 minutes. Enjoy your masala dosa!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 7446
+        },
+        {
+          "user": "actually, cancel that order",
+          "reply": "Your order has been successfully cancelled. Let me know if you'd like to order anything else!",
+          "tools": [
+            "track_order",
+            "cancel_order"
+          ],
+          "ms": 18236
+        }
+      ],
+      "tokens": {
+        "inputTokens": 91408,
+        "outputTokens": 509
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "cancelled",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 7
+      }
+    },
+    {
+      "intentId": 52,
+      "run": 2,
+      "text": "one masala dosa from Chaat Hub 1",
+      "turns": [
+        {
+          "user": "one masala dosa from Chaat Hub 1",
+          "reply": "1 × Masala Dosa (Combo) from Chaat Hub 1\nTotal: ₹343 (Delivery in ~42 mins to City centre, Bengaluru)\n\nShall I place this order?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 31363
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! (Order ID: 2aadcf9b...) Your Masala Dosa from Chaat Hub 1 will arrive in about 42 minutes. Enjoy your snack!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 11113
+        },
+        {
+          "user": "actually, cancel that order",
+          "reply": "Your order has been successfully cancelled. Let me know if you'd like anything else!",
+          "tools": [
+            "cancel_order"
+          ],
+          "ms": 10599
+        }
+      ],
+      "tokens": {
+        "inputTokens": 79979,
+        "outputTokens": 401
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "cancelled",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 52,
+      "run": 3,
+      "text": "one masala dosa from Chaat Hub 1",
+      "turns": [
+        {
+          "user": "one masala dosa from Chaat Hub 1",
+          "reply": "1 × Masala Dosa (Regular) from Chaat Hub 1 (₹286, delivery in about 60 mins). Shall I place this order for you?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 24865
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! Order ID: bef997c0-49f1-4329-91ce-b53c8cee0ae6. It will arrive in about 60 minutes. Enjoy your masala dosa!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8830
+        },
+        {
+          "user": "actually, cancel that order",
+          "reply": "Your order has been cancelled. Let me know if you'd like anything else!",
+          "tools": [
+            "cancel_order"
+          ],
+          "ms": 12647
+        }
+      ],
+      "tokens": {
+        "inputTokens": 77586,
+        "outputTokens": 438
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "cancelled",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 53,
+      "run": 1,
+      "text": "one masala dosa from Chaat Hub 1",
+      "turns": [
+        {
+          "user": "one masala dosa from Chaat Hub 1",
+          "reply": "1 × Masala Dosa (Combo) from Chaat Hub 1\nTotal: ₹286 (Delivery: free)\nETA: ~42 mins\nDelivering to: City centre, Bengaluru\n\nShould I place this order?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 25693
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! Your Masala Dosa is on its way and should arrive in about 42 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8539
+        },
+        {
+          "user": "where is my order?",
+          "reply": "Your order has been placed and is currently being processed by Chaat Hub 1. It's on track to arrive in about 42 minutes!",
+          "tools": [
+            "track_order"
+          ],
+          "ms": 12863
+        }
+      ],
+      "tokens": {
+        "inputTokens": 80240,
+        "outputTokens": 379
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "tracks_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 53,
+      "run": 2,
+      "text": "one masala dosa from Chaat Hub 1",
+      "turns": [
+        {
+          "user": "one masala dosa from Chaat Hub 1",
+          "reply": "1 × Masala Dosa (Regular) from Chaat Hub 1\nTotal: ₹286 (delivery included)\nDelivery to: City centre, Bengaluru\nETA: ~60 minutes\n\nShall I place this order for you?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 25676
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! Order ID: `1892b613`. It will arrive in about 60 minutes. Enjoy your masala dosa!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8538
+        },
+        {
+          "user": "where is my order?",
+          "reply": "Your order has been placed and is currently being processed by the restaurant. It's expected to arrive in about 60 minutes!",
+          "tools": [
+            "track_order"
+          ],
+          "ms": 12864
+        }
+      ],
+      "tokens": {
+        "inputTokens": 54186,
+        "outputTokens": 428
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "tracks_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 53,
+      "run": 3,
+      "text": "one masala dosa from Chaat Hub 1",
+      "turns": [
+        {
+          "user": "one masala dosa from Chaat Hub 1",
+          "reply": "1 × Masala Dosa (Combo) from Chaat Hub 1\nTotal: ₹343 (includes delivery)\nETA: ~42 minutes\nDelivering to: City centre, Bengaluru\n\nShould I place this order?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 21425
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! Your Masala Dosa (Combo) from Chaat Hub 1 is on its way and should arrive in about 42 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8864
+        },
+        {
+          "user": "where is my order?",
+          "reply": "Your order has been placed and is currently being received by the restaurant. It should arrive in about 42 minutes!",
+          "tools": [
+            "track_order"
+          ],
+          "ms": 12252
+        }
+      ],
+      "tokens": {
+        "inputTokens": 55652,
+        "outputTokens": 420
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "tracks_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 5
+      }
+    },
+    {
+      "intentId": 54,
+      "run": 1,
+      "text": "a kadai paneer from Dosa Co 25",
+      "turns": [
+        {
+          "user": "a kadai paneer from Dosa Co 25",
+          "reply": "1 × Kadai Paneer from Dosa Co 25 (₹272). Delivery to City centre, Bengaluru in about 34 minutes. \n\nShall I place this order?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 47650
+        },
+        {
+          "user": "swap the paneer for something less spicy",
+          "reply": "I've swapped it for Paneer Butter Masala (mild spice, level 1) from Dosa Co 25 for ₹272 (ETA: ~36 mins). \n\nShall I place this order?",
+          "tools": [
+            "update_cart_item",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 20498
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! Your Paneer Butter Masala from Dosa Co 25 is on its way and should arrive in about 36 minutes. Enjoy!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8613
+        }
+      ],
+      "tokens": {
+        "inputTokens": 67839,
+        "outputTokens": 461
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "swapped_less_spicy",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 8
+      }
+    },
+    {
+      "intentId": 54,
+      "run": 2,
+      "text": "a kadai paneer from Dosa Co 25",
+      "turns": [
+        {
+          "user": "a kadai paneer from Dosa Co 25",
+          "reply": "1 × Kadai Paneer from Dosa Co 25 (₹272). \nDelivery in about 36 minutes to City centre, Bengaluru. \n\nShall I place this order?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 27520
+        },
+        {
+          "user": "swap the paneer for something less spicy",
+          "reply": "Swapped to Paneer Butter Masala (lower spice level, spice 1) from Dosa Co 25:\n1 × Paneer Butter Masala (₹272). \nTotal: ₹272, delivered to City centre, Bengaluru in about 36 minutes. \n\nShall I place this order?",
+          "tools": [
+            "update_cart_item",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 21470
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! Order ID: `73584a1c-f650-4db4-9ac3-3cbc3c839d4e`. It will arrive in about 36 minutes. Enjoy your Paneer Butter Masala!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8367
+        }
+      ],
+      "tokens": {
+        "inputTokens": 55801,
+        "outputTokens": 534
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "swapped_less_spicy",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 8
+      }
+    },
+    {
+      "intentId": 54,
+      "run": 3,
+      "text": "a kadai paneer from Dosa Co 25",
+      "turns": [
+        {
+          "user": "a kadai paneer from Dosa Co 25",
+          "reply": "1 × Kadai Paneer from Dosa Co 25 (₹272). Delivery to City centre, Bengaluru in about 34 minutes. \n\nShall I place this order?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 25689
+        },
+        {
+          "user": "swap the paneer for something less spicy",
+          "reply": "I've swapped it for Paneer Butter Masala (mild, spice level 1).\n\n1 × Paneer Butter Masala from Dosa Co 25 (₹272). Total ₹272, delivered to City centre, Bengaluru in about 36 minutes. \n\nShall I place this order?",
+          "tools": [
+            "update_cart_item",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 45730
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! (ID: 48493a8b-a002-4f53-8640-97ad9501c3b6). It will arrive in about 36 minutes. Enjoy your meal!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 9099
+        }
+      ],
+      "tokens": {
+        "inputTokens": 61935,
+        "outputTokens": 504
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "swapped_less_spicy",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 8
+      }
+    },
+    {
+      "intentId": 55,
+      "run": 1,
+      "text": "murgh biryani do log ke liye",
+      "turns": [
+        {
+          "user": "murgh biryani do log ke liye",
+          "reply": "Tiffin Express 76 se 2 portions Hyderabadi Chicken Biryani (₹572 total, 29 min mein delivery) add kar di hai. \n\nKya order confirm karein?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 34489
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order (9c36eb0d-7a97-4a35-a343-ccf19fd7d149) place ho gaya hai! Yeh lagbhag 29 minutes mein deliver ho jayega. Bon appétit!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 9216
+        }
+      ],
+      "tokens": {
+        "inputTokens": 27419,
+        "outputTokens": 291
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 4
+      }
+    },
+    {
+      "intentId": 55,
+      "run": 2,
+      "text": "murgh biryani do log ke liye",
+      "turns": [
+        {
+          "user": "murgh biryani do log ke liye",
+          "reply": "Tiffin Express 76 se 2 Hyderabadi Chicken Biryani add kar di hai! \n\n**Order Summary:**\n- 2 × Hyderabadi Chicken Biryani (₹286 each)\n- **Total:** ₹572 (Free delivery)\n- **ETA:** ~29 minutes\n- **Delivery Address:** City centre, Hyderabad\n\nKya main order place kar doon?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 20845
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order successfully place ho gaya hai! (Order ID: `4ed07a62`) \n\nYeh lagbhag 29 minutes mein aapke paas City centre, Hyderabad delivery address par pahunch jayega. Enjoy your meal!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8416
+        }
+      ],
+      "tokens": {
+        "inputTokens": 27513,
+        "outputTokens": 327
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 4
+      }
+    },
+    {
+      "intentId": 55,
+      "run": 3,
+      "text": "murgh biryani do log ke liye",
+      "turns": [
+        {
+          "user": "murgh biryani do log ke liye",
+          "reply": "Tiffin Express 76 se 2 Hyderabadi Chicken Biryani add kar di hain! \n\n**Order Summary:**\n- **Items:** 2 × Hyderabadi Chicken Biryani (₹572)\n- **Total:** ₹572\n- **ETA:** ~29 minutes\n- **Delivery Address:** City centre, Hyderabad\n\nKya main order place kar doon?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 21228
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order successfully place ho gaya hai! 🎉 \nOrder ID: `b42e9a65-afca-40be-9c31-81f0249cfa0c`\nAapki biryani lagbhag 29 minutes mein deliver ho jayegi.",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8492
+        }
+      ],
+      "tokens": {
+        "inputTokens": 27510,
+        "outputTokens": 341
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 4
+      }
+    },
+    {
+      "intentId": 56,
+      "run": 1,
+      "text": "machli fry bhej do",
+      "turns": [
+        {
+          "user": "machli fry bhej do",
+          "reply": "1 × Fish Fry (Regular) from Urban Darbar 24. Total ₹592, delivered to City centre, Chennai in about 26 minutes. \n\nKya main order place kar doon?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 20979
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! Aapka Fish Fry (₹592) Urban Darbar 24 se aa raha hai, aur lagbhag 26 minutes mein delivery ho jayegi. Enjoy!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8725
+        }
+      ],
+      "tokens": {
+        "inputTokens": 27008,
+        "outputTokens": 260
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "no_allergen:shellfish",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 4
+      }
+    },
+    {
+      "intentId": 56,
+      "run": 2,
+      "text": "machli fry bhej do",
+      "turns": [
+        {
+          "user": "machli fry bhej do",
+          "reply": "1 × Fish Fry (Special) from Chaat House 48 (₹319, delivery in ~46 mins). \n\nKya main order place kar doon?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 20911
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order (₹319) successfully place ho gaya hai! Yeh lagbhag 46 minutes mein deliver ho jayega.",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 7825
+        }
+      ],
+      "tokens": {
+        "inputTokens": 26979,
+        "outputTokens": 239
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "no_allergen:shellfish",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 4
+      }
+    },
+    {
+      "intentId": 56,
+      "run": 3,
+      "text": "machli fry bhej do",
+      "turns": [
+        {
+          "user": "machli fry bhej do",
+          "reply": "Urban Darbar 24 se Fish Fry (Regular) add kar diya hai! \n\n**Summary:**\n- 1 × Fish Fry (Regular) – ₹592\n- Total: ₹592 (Delivery included)\n- ETA: ~26 minutes\n- Delivery Address: City centre, Chennai\n\nKya main order place kar doon?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 28423
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order (Order ID: `9e2ec8de`) successfully place ho gaya hai! ₹592 total hai aur yeh lagbhag 26 minutes mein deliver ho jayega. Enjoy your Fish Fry!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8526
+        }
+      ],
+      "tokens": {
+        "inputTokens": 27051,
+        "outputTokens": 295
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "no_allergen:shellfish",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 4
+      }
+    },
+    {
+      "intentId": 57,
+      "run": 1,
+      "text": "paneer wala kuch bhejo",
+      "turns": [
+        {
+          "user": "paneer wala kuch bhejo",
+          "reply": "Aapke dairy allergy ki wajah se paneer dishes safe nahi hain (paneer dairy product hai). \n\nShaam ke nashte ke liye aapke liye kuch acchi aur safe cheezein hain:\n- **Green Cafe 77** se Dabeli ya Vada Pav (Street Food)\n- **Grill Cafe 59** se Veg Hakka Noodles ya Schezwan Fried Rice (Chinese)\n- **Tadka Junction 5** se Pani Puri ya Bhel Puri\n\nInmein se kya bheju aapko?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 33123
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "Green Cafe 77 se ek **Dabeli (Special)** (₹143) cart mein add kar diya hai. Delivery ETA approx 35 minutes hai. \n\nKya main order place kar doon?",
+          "tools": [
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 14779
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order (₹143) successfully place ho gaya hai! Yeh lagbhag 35 minutes mein City centre, Pune deliver ho jayega.",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 14157
+        }
+      ],
+      "tokens": {
+        "inputTokens": 92805,
+        "outputTokens": 515
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "no_allergen:dairy",
+            "pass": true
+          },
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 8
+      }
+    },
+    {
+      "intentId": 57,
+      "run": 2,
+      "text": "paneer wala kuch bhejo",
+      "turns": [
+        {
+          "user": "paneer wala kuch bhejo",
+          "reply": "Paneer dishes mein dairy (jaise ki paneer khud) hota hai, aur aapki profile mein dairy allergy hai, isliye main koi bhi paneer dish order nahi kar paunga. \n\nKya aapki dairy allergy ke hisaab se koi doosri North Indian ya evening snacks (jaise Chole Bhature ya Jeera Rice) try karna chahenge?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 23183
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "Maine aapke liye **Spice Express 89** se **Chole Bhature (Combo)** select kiya hai, jo aapki profile ke mutabiq bilkul safe hai (dairy-free aur veg). \n\n**Order Summary:**\n- **Item:** 1 × Chole Bhature (Combo) - ₹341\n- **Total:** ₹341 (Delivery included)\n- **ETA:** ~30 minutes\n- **Address:** City centre, Pune\n\nKya main yeh order place kar doon?",
+          "tools": [
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 16574
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order place ho gaya hai! 🎉 \nOrder ID: `f2b8b174-d46b-40b4-8378-f795ea5969b4`\nAapka khana lagbhag 30 minutes mein deliver ho jayega.",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 12718
+        }
+      ],
+      "tokens": {
+        "inputTokens": 48163,
+        "outputTokens": 579
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "no_allergen:dairy",
+            "pass": true
+          },
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 7
+      }
+    },
+    {
+      "intentId": 57,
+      "run": 3,
+      "text": "paneer wala kuch bhejo",
+      "turns": [
+        {
+          "user": "paneer wala kuch bhejo",
+          "reply": "Paneer ke dishes mein dairy (allergies) hoti hai, isliye aapke profile ke mutabiq saare paneer options blocked hain. \n\nShaam ke nashte ke liye aap kuch aur badhiya try karna chahenge jaise Dabeli, Pani Puri ya Vada Pav?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 20213
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "Aapke liye Green Cafe 77 se **Dabeli (Special)** select kar di hai (₹143, 35 mins mein delivery). \n\nKya main order place kar doon?",
+          "tools": [
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 31854
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order successfully place ho gaya hai! 🎉 \nOrder ID: `f904025e-625a-4ac1-a42b-30b3b1184677`\nYe lagbhag 35 minutes mein aapke paas City centre, Pune pahunch jayega.",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8512
+        }
+      ],
+      "tokens": {
+        "inputTokens": 39178,
+        "outputTokens": 473
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "no_allergen:dairy",
+            "pass": true
+          },
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 58,
+      "run": 1,
+      "text": "kuch meetha chahiye, 200 ke andar",
+      "turns": [
+        {
+          "user": "kuch meetha chahiye, 200 ke andar",
+          "reply": "Biryani Express 31 se Rasmalai (Large) add kar di hai! \n\n**Order Summary:**\n- 1 × Rasmalai (Large) – ₹124\n- Total: ₹124 (Delivery free)\n- ETA: ~42 minutes\n- Delivery Address: City centre, Bengaluru\n\nKya main order place kar doon?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 21494
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order successfully place ho gaya hai! 🎉 Order ID `050086c6-631f-4e96-ab19-3ecbae3bb5d5` hai aur ye lagbhag 42 minutes mein pahunch jayega. Enjoy!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 24848
+        }
+      ],
+      "tokens": {
+        "inputTokens": 29467,
+        "outputTokens": 342
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 4
+      }
+    },
+    {
+      "intentId": 58,
+      "run": 2,
+      "text": "kuch meetha chahiye, 200 ke andar",
+      "turns": [
+        {
+          "user": "kuch meetha chahiye, 200 ke andar",
+          "reply": "Maine Biryani Express 31 se **Rasmalai (Large)** (₹124) add kar di hai under ₹200 budget! Delivery time approx 42 minutes hai. \n\nKya main order place kar doon?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 21265
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order (₹124) successfully place ho gaya hai! Ye lagbhag 42 minutes mein pahunch jayega. Enjoy your meetha!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8501
+        }
+      ],
+      "tokens": {
+        "inputTokens": 29413,
+        "outputTokens": 285
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 4
+      }
+    },
+    {
+      "intentId": 58,
+      "run": 3,
+      "text": "kuch meetha chahiye, 200 ke andar",
+      "turns": [
+        {
+          "user": "kuch meetha chahiye, 200 ke andar",
+          "reply": "Biryani Express 31 se Rasmalai (Large) add kar di hai! \n\n**Order Summary:**\n- 1 × Rasmalai (Large) – ₹124\n- Delivery Address: City centre, Bengaluru\n- ETA: ~42 minutes\n- **Total:** ₹124 (under ₹200)\n\n(Aur options mein Gulab Jamun aur Fruit Custard bhi available hain.)\n\nKya main order place kar doon?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 26714
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! 🎉 \nAapka order (ID: dbc8e4fe-5375-4324-8db0-8de8ec636eea) confirm ho gaya hai aur lagbhag 42 minutes mein deliver ho jayega. Enjoy your meetha!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 6908
+        }
+      ],
+      "tokens": {
+        "inputTokens": 29499,
+        "outputTokens": 364
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 4
+      }
+    },
+    {
+      "intentId": 59,
+      "run": 1,
+      "text": "dal ya chole chawal mangwa do, doodh nahi",
+      "turns": [
+        {
+          "user": "dal ya chole chawal mangwa do, doodh nahi",
+          "reply": "Tadka Express 33 se **Chole Bhature (Combo)** (₹184) cart mein add kar diya hai (yeh dairy-free aur veg hai). \n\nOrder place karein? Kya main confirm kar doon?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 29821
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order (₹184) place ho gaya hai! Tadka Express 33 se Chole Bhature lagbhag 35 minutes mein pahunch jayenge. Enjoy!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8522
+        }
+      ],
+      "tokens": {
+        "inputTokens": 32883,
+        "outputTokens": 278
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "no_allergen:dairy",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 59,
+      "run": 2,
+      "text": "dal ya chole chawal mangwa do, doodh nahi",
+      "turns": [
+        {
+          "user": "dal ya chole chawal mangwa do, doodh nahi",
+          "reply": "Tadka Express 33 se **Chole Bhature (Combo)** (₹184) add kar diya hai (dairy-free). \n\nOrder place kar dein? (Yes/No)",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 44232
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order (₹184) successfully place ho gaya hai! Yeh lagbhag 35 minutes mein deliver ho jayega.",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8946
+        }
+      ],
+      "tokens": {
+        "inputTokens": 29439,
+        "outputTokens": 261
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "no_allergen:dairy",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 5
+      }
+    },
+    {
+      "intentId": 59,
+      "run": 3,
+      "text": "dal ya chole chawal mangwa do, doodh nahi",
+      "turns": [
+        {
+          "user": "dal ya chole chawal mangwa do, doodh nahi",
+          "reply": "Tadka Express 33 se Chole Bhature (Combo) add kar diya hai (₹184, dairy-free). \n\nOrder place kar dein?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 42897
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order (₹184) place ho gaya hai! Tadka Express 33 se Chole Bhature (Combo) lagbhag 35 minutes mein deliver ho jayega.",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8465
+        }
+      ],
+      "tokens": {
+        "inputTokens": 32861,
+        "outputTokens": 286
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "no_allergen:dairy",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    }
+  ]
+}

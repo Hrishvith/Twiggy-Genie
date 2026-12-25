@@ -18,6 +18,7 @@ Each entry:
 
 ## Runs
 
+- `evals/results/2026-12-25T09-21-46-860Z.json`: Gemini `gemini-flash-lite-latest`, intents 34, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59 × 3 after 1549071. Task success 94.4% of 36 graded, 0 errors, violations 0, 6.6 tool calls on average, reply latency p50 20845 ms / p95 44232 ms, cost $0.6691.
 - `evals/results/2026-12-24T16-09-07-185Z.json`: Gemini `gemini-flash-lite-latest`, intent 29 × 3 after d158eb0. Task success 100% of 3 graded, 0 errors, violations 0, 6.3 tool calls on average, reply latency p50 17303 ms / p95 26392 ms, cost $0.0598.
 - `evals/results/2026-12-23T08-06-04-837Z.json`: Gemini `gemini-flash-lite-latest`, intents 17-32 × 3 (stopped by the daily quota in intent 32 run 3). Task success 97.9% of 47 graded, 1 errors, violations 0, 5.2 tool calls on average, reply latency p50 17183 ms / p95 37702 ms, cost $0.6073.
 - `evals/results/2026-12-22T18-19-26-626Z.json`: Gemini `gemini-flash-lite-latest`, intents 16-17 (stopped by the daily quota). Task success 100% of 5 graded, 1 errors, violations 0, 6 tool calls on average, reply latency p50 21128 ms / p95 43854 ms, cost $0.0784.
@@ -69,3 +70,13 @@ Each entry:
 - Fix: d158eb0: `showedOptionsLastTurn()`: right after a reply that searched or showed a menu (and placed nothing), a vague answer acts instead of asking.
 - Before: `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-32 × 3), intent 29 passed 2/3; task success 97.9% of 47, 1 errors, violations 0
 - After: `evals/results/2026-12-24T16-09-07-185Z.json` (intent 29 × 3, after d158eb0), intent 29 passed 3/3; task success 100% of 3, 0 errors, violations 0
+
+## 24 Dec 2026: empty reply after the step limit
+
+- Intents: 34, passed 1/3 (failed in run 1, 3, on `every_reply_has_text`)
+- What happened: no veg, tree-nut-free dish under ₹150 in Hyderabad. On the user's follow-up Genie kept calling tools (run 1: 8 tool calls, run 3: 8 tool calls) until the step limit, so the turn ended without any words.
+- Root cause: `apps/web/lib/agent/genie.ts`: every step, including the last one (`MAX_STEPS` = 8), offered tools, so the model could spend its last step on a tool call.
+- Fix: 1549071: `prepareStep` gives the last step no tools, so it must answer in words.
+- Before: `evals/results/2026-12-24T18-08-59-910Z.json` (intents 32-48 × 3), intent 34 passed 1/3, 2 conversations with an empty reply; task success 96.1% of 51, 1 errors, violations 0
+- After: `evals/results/2026-12-25T09-21-46-860Z.json` (intents 34, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59 × 3, after 1549071), intent 34 passed 2/3, 1 conversations with an empty reply; task success 94.4% of 36, 0 errors, violations 0
+- Still open: the empty reply now comes from the last, tool-free step itself: Gemini can return no words even with no tools to call (intent 34 run 2, also intent 50 in the same run).

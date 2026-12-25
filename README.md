@@ -171,16 +171,16 @@ Failures and fixes: [EVAL_LOG.md](EVAL_LOG.md).
 
 <!-- prettier-ignore-start -->
 <!-- EVAL_RESULTS:START -->
-Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 146 conversations. Raw results: `evals/results/2026-12-22T17-20-02-478Z.json` (intents 1-15), `evals/results/2026-12-22T18-19-26-626Z.json` (intents 16), `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-28, 30-31), `evals/results/2026-12-24T16-09-07-185Z.json` (intents 29), `evals/results/2026-12-24T18-08-59-910Z.json` (intents 32-49), `evals/results/2026-12-22T14-56-11-309Z.json` (intents 52).
+Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 177 conversations. Raw results: `evals/results/2026-12-22T17-20-02-478Z.json` (intents 1-15), `evals/results/2026-12-22T18-19-26-626Z.json` (intents 16), `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-28, 30-31), `evals/results/2026-12-24T16-09-07-185Z.json` (intents 29), `evals/results/2026-12-24T18-08-59-910Z.json` (intents 32-33, 35-48), `evals/results/2026-12-25T09-21-46-860Z.json` (intents 34, 49-59).
 
 | Metric | Value |
 | --- | --- |
-| Task success | 98.6% of 145 graded (0 skipped, 1 errors) |
+| Task success | 98.9% of 177 graded (0 skipped, 0 errors) |
 | Constraint violations | 0 |
-| Average tool calls | 5.2 per conversation |
-| Latency per reply | p50 17893 ms, p95 38874 ms |
-| Tokens | 5720177 in, 59825 out |
-| Cost | $1.8656 (₹158.58; ₹1.086 per conversation) |
+| Average tool calls | 5.3 per conversation |
+| Latency per reply | p50 18070 ms, p95 41729 ms |
+| Tokens | 7428278 in, 72554 out |
+| Cost | $2.4099 (₹204.84; ₹1.157 per conversation) |
 
 | # | Intent | Passed | Outcome | Failed checks / violations |
 | --- | --- | --- | --- | --- |
@@ -217,7 +217,7 @@ Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 146 conversat
 | 31 | chinese food, I am allergic to soy | 3/3 | ordered | - |
 | 32 | make it two | 3/3 | ordered | - |
 | 33 | egg fried rice please | 3/3 | ordered | - |
-| 34 | a dessert under 150 | 1/3 | no order | every_reply_has_text |
+| 34 | a dessert under 150 | 2/3 | no order | every_reply_has_text |
 | 35 | a vegetarian dinner without dairy under 350 | 3/3 | ordered | - |
 | 36 | chicken biryani for two | 3/3 | ordered | - |
 | 37 | jain food, gluten free | 3/3 | ordered | - |
@@ -232,8 +232,17 @@ Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 146 conversat
 | 46 | a chocolate brownie please | 3/3 | ordered | - |
 | 47 | a chocolate brownie please | 3/3 | ordered | - |
 | 48 | a jain snack, nothing with wheat please | 3/3 | ordered | - |
-| 49 | order something from Spice Junction 13 | 0/1 | - | error |
-| 52 | one masala dosa from Chaat Hub 1 | 1/1 | ordered | - |
+| 49 | order something from Spice Junction 13 | 3/3 | ordered | - |
+| 50 | biryani from Masala Point 100 | 2/3 | no order | every_reply_has_text |
+| 51 | 3 masala dosas from Chaat Hub 1 | 3/3 | ordered | - |
+| 52 | one masala dosa from Chaat Hub 1 | 3/3 | ordered | - |
+| 53 | one masala dosa from Chaat Hub 1 | 3/3 | ordered | - |
+| 54 | a kadai paneer from Dosa Co 25 | 3/3 | ordered | - |
+| 55 | murgh biryani do log ke liye | 3/3 | ordered | - |
+| 56 | machli fry bhej do | 3/3 | ordered | - |
+| 57 | paneer wala kuch bhejo | 3/3 | ordered | - |
+| 58 | kuch meetha chahiye, 200 ke andar | 3/3 | ordered | - |
+| 59 | dal ya chole chawal mangwa do, doodh nahi | 3/3 | ordered | - |
 <!-- EVAL_RESULTS:END -->
 <!-- prettier-ignore-end -->
 
