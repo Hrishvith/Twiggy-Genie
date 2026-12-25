@@ -281,6 +281,22 @@ describe("Genie (scripted model, real MCP server)", () => {
     expect((await chat.orders()).orders).toHaveLength(0);
   });
 
+  it("a number in the restaurant's name is not a price cap (intent 50)", async () => {
+    const chat = await newChat();
+    const named = scriptedModel(
+      { food_anchor: "biryani", restaurant_name: "Masala Point 100", max_total: 100 },
+      steps(
+        () => ({ tool: "add_to_cart", input: { dish_id: "D0001", quantity: 1 } }), // ₹343
+        () => ({ tool: "preview_order", input: {} }),
+        () => ({ text: "Here is your preview. Shall I place it?" }),
+      ),
+    );
+    const reply = await chat.say("biryani from Masala Point 100", named.model);
+    expect(reply.metadata?.extraction?.max_total).toBeNull();
+    const preview = toolParts(reply)[1]!;
+    expect(errorOf(preview)).toBeUndefined(); // ₹343 previews: no ₹100 cap was applied
+  });
+
   it("a turn the model provider fails throws, instead of returning an empty reply", async () => {
     const chat = await newChat();
     const overloaded = new MockLanguageModelV4({

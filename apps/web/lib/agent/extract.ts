@@ -2,6 +2,7 @@
  * Step 1 of every turn: a small structured call that reads the user's latest message (with a
  * little context) and fills a fixed form. decideNextMove() then makes the ask/act decision from
  * that form in plain code, and the stated price cap is enforced on preview_order in code.
+ * A number that is only part of a restaurant's name is not a price cap (capFromNameOnly).
  */
 import { generateText, type LanguageModel, Output } from "ai";
 import { z } from "zod";
@@ -60,5 +61,28 @@ export async function extractIntent(model: LanguageModel, messages: GenieMessage
     prompt: transcript,
     output: Output.object({ schema: extractionSchema }),
   });
-  return { extraction: result.output, usage: result.usage };
+  const latest = messageText(recent.at(-1)!);
+  const extraction = capFromNameOnly(result.output, latest)
+    ? { ...result.output, max_total: null }
+    : result.output;
+  return { extraction, usage: result.usage };
+}
+
+/** Words that make a number a price: "under 300", "₹300", "300 rs", "budget 300", "300 ke andar". */
+const PRICE_BEFORE = String.raw`(?:under|below|less than|up ?to|upto|within|max(?:imum)?|budget(?: of| is)?|for|₹|rs\.?|inr)\s*`;
+const PRICE_AFTER = String.raw`\s*(?:₹|rs\b|rupees?|inr|\/-|ke andar|se kam|tak\b)`;
+
+/**
+ * True when the extracted cap is just a number from the named restaurant ("biryani from Masala
+ * Point 100" is not "under ₹100": EVAL_LOG, intent 50). Kept when the user also wrote it as a
+ * price ("Masala Point 100, under 100").
+ */
+export function capFromNameOnly(extraction: Extraction, text: string): boolean {
+  const cap = extraction.max_total;
+  const name = extraction.restaurant_name;
+  if (cap === null || !name) return false;
+  const number = String(cap);
+  if (!new RegExp(String.raw`\b${number}\b`).test(name)) return false;
+  const asPrice = new RegExp(String.raw`${PRICE_BEFORE}${number}\b|\b${number}${PRICE_AFTER}`, "i");
+  return !asPrice.test(text);
 }
