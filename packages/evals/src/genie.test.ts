@@ -3,7 +3,13 @@
  * server, real database. Checks the parts that are code, not prompt: ask/act, the place_order
  * gate, the stated price cap, the second confirmation above ₹2,000.
  */
-import { fetchProfile, type GenieMessage, MAX_STEPS, runGenieTurn } from "@twiggy/web/agent";
+import {
+  fetchProfile,
+  type GenieMessage,
+  LAST_STEP_INSTRUCTION,
+  MAX_STEPS,
+  runGenieTurn,
+} from "@twiggy/web/agent";
 import type { LanguageModel } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -204,6 +210,24 @@ describe("Genie (scripted model, real MCP server)", () => {
     expect(looping.calls.toolsOffered.at(-1)).toBe(0);
     expect(looping.calls.toolsOffered.slice(0, -1).every((n) => n > 0)).toBe(true);
     expect(reply.parts.some((p) => p.type === "text" && p.text.length > 0)).toBe(true);
+  });
+
+  it("the last step is told to answer, and a reply with no words gets an honest fallback", async () => {
+    const chat = await newChat();
+    // Intents 34 and 50: the model searched until the last step, then returned no words.
+    const prompts: string[] = [];
+    const silent = scriptedModel({ food_anchor: "dessert" }, (prompt, toolsOffered) => {
+      prompts.push(prompt);
+      return toolsOffered > 0
+        ? { tool: "search_restaurants", input: { query: "dessert" } }
+        : { text: "" };
+    });
+    const reply = await chat.say("a dessert", silent.model);
+    expect(prompts.at(-1)).toContain(LAST_STEP_INSTRUCTION);
+    expect(prompts.slice(0, -1).some((p) => p.includes(LAST_STEP_INSTRUCTION))).toBe(false);
+    const text = reply.parts.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("");
+    expect(text).toContain("couldn't settle on a good match");
+    expect((await chat.orders()).orders).toHaveLength(0);
   });
 
   it("a turn the model provider fails throws, instead of returning an empty reply", async () => {

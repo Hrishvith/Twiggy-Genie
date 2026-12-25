@@ -11,6 +11,8 @@
  *        - preview_order gets the price cap the user stated, so "under 300" is enforced by the
  *          server even if the model forgets to pass it;
  *        - each call's duration is sent to the trace panel.
+ *   4. The last step has no tools and is told to answer; if the reply still has no words,
+ *      fallback.ts adds an honest one.
  */
 import { createMCPClient } from "@ai-sdk/mcp";
 import {
@@ -33,6 +35,7 @@ import {
   type ToolEvent,
   toolEvent,
 } from "./facts";
+import { fallbackReply, LAST_STEP_INSTRUCTION, withFallbackText } from "./fallback";
 import { checkPlaceOrder, gateRefusal, type PlaceOrderArgs } from "./gate";
 import {
   askedLastTurn,
@@ -103,38 +106,43 @@ async function runTurn(turn: GenieTurn, writer: Writer) {
     );
 
     const weather = turn.weather ? await turn.weather() : null;
+    const turnEvents: ToolEvent[] = [];
     const tools =
       decision.move === "ASK"
         ? {}
         : guardTools(mcpTools, {
             events,
-            turnEvents: [],
+            turnEvents,
             writer,
             priceCap: statedPriceCap(history, extraction),
           });
+    const instructions = genieInstructions(
+      turn.profile,
+      decision,
+      turn.now ?? new Date(),
+      asked,
+      weather,
+    );
 
     const result = streamText({
       model: turn.model,
-      instructions: genieInstructions(
-        turn.profile,
-        decision,
-        turn.now ?? new Date(),
-        asked,
-        weather,
-      ),
+      instructions,
       messages: await convertToModelMessages(history, {
         tools: mcpTools,
         ignoreIncompleteToolCalls: true,
       }),
       tools,
       stopWhen: isStepCount(MAX_STEPS),
-      // The last step gets no tools, so a reply always ends in words (EVAL_LOG: intent 34).
-      prepareStep: ({ stepNumber }) => (stepNumber === MAX_STEPS - 1 ? { activeTools: [] } : {}),
+      // The last step gets no tools and is told to answer (EVAL_LOG: intents 34 and 50).
+      prepareStep: ({ stepNumber }) =>
+        stepNumber === MAX_STEPS - 1
+          ? { activeTools: [], instructions: `${instructions}\n${LAST_STEP_INSTRUCTION}` }
+          : {},
     });
 
     writer.merge(
       toUIMessageStream({
-        stream: result.stream,
+        stream: withFallbackText(result.stream, () => fallbackReply(turnEvents)),
         messageMetadata: ({ part }) => {
           if (part.type === "start") {
             return { move: decision.move, reason: decision.reason, extraction };
