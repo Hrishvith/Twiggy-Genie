@@ -1,0 +1,370 @@
+{
+  "startedAt": "2026-12-25T10:05:29.817Z",
+  "summary": {
+    "target": "local",
+    "provider": "google",
+    "modelId": "gemini-flash-lite-latest",
+    "runs": 3,
+    "price": {
+      "input": 0.3,
+      "output": 2.5,
+      "usdToInr": 85
+    },
+    "conversations": 6,
+    "graded": 6,
+    "skipped": 0,
+    "errors": 0,
+    "taskSuccessPct": 100,
+    "constraintViolations": 0,
+    "violations": [],
+    "avgToolCalls": 10.8,
+    "latencyMs": {
+      "p50": 38367,
+      "p95": 151501
+    },
+    "tokens": {
+      "inputTokens": 479952,
+      "outputTokens": 2954
+    },
+    "costUsd": 0.1514,
+    "costInr": 12.87,
+    "costPerConversationInr": 2.144
+  },
+  "results": [
+    {
+      "intentId": 34,
+      "run": 1,
+      "text": "a dessert under 150",
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "reply": "Bhai, mujhe ₹150 se kam mein koi dessert nahi mila jo aapki diet (veg aur tree nut allergy-free) ke hisaab se match kare. \n\nAap chaho toh koi aur snack ya thodi zyada price range mein kuch dekh sakte hain! Batayein kya order karein?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu",
+            "search_restaurants"
+          ],
+          "ms": 55230
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "Maaf kijiye, mujhe aapke profile (veg, no tree nuts) aur ₹150 ke budget ke andar koi bhi safe dish nahi mil rahi hai. Is waqt sabhi available options budget se thode upar hain. \n\nKya aap apna budget thoda badhana chahenge ya kuch aur try karenge?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order",
+            "search_restaurants",
+            "clear_cart"
+          ],
+          "ms": 37795
+        }
+      ],
+      "tokens": {
+        "inputTokens": 86658,
+        "outputTokens": 614
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "no_allergen:tree_nut",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "completed",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 14
+      }
+    },
+    {
+      "intentId": 34,
+      "run": 2,
+      "text": "a dessert under 150",
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "reply": "I'm sorry, but there are currently no dessert options available under ₹150 that match your vegetarian diet and tree nut allergy in Hyderabad. Would you like to check out some vegetarian snacks or another cuisine instead?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu",
+            "search_restaurants"
+          ],
+          "ms": 151501
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I couldn't settle on a good match this time. Tell me a dish or a cuisine and I'll try again.",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order",
+            "clear_cart"
+          ],
+          "ms": 39040
+        }
+      ],
+      "tokens": {
+        "inputTokens": 110489,
+        "outputTokens": 504
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "no_allergen:tree_nut",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "completed",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 13
+      }
+    },
+    {
+      "intentId": 34,
+      "run": 3,
+      "text": "a dessert under 150",
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "reply": "Aww, mil nahi raha yaar! Currently open restaurants mein ₹150 ke andar koi safe dessert nahi mila jo tree-nut free aur veg ho. \n\nAap chaho toh main thoda budget badha kar ya koi aur evening snack jaise samosa ya chaat check karu?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 44882
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "Maine aapke liye ek popular aur safe evening snack try kiya tha, par currently hamare paas ₹150 ke andar koi bhi safe option available nahi hai. \n\nAap agar thoda budget badhane ko ready ho toh main ek badhiya Masala Dosa ya Sprouts Chaat add kar sakta hoon! Bataiye kya karu?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order",
+            "clear_cart",
+            "search_restaurants"
+          ],
+          "ms": 60286
+        }
+      ],
+      "tokens": {
+        "inputTokens": 82989,
+        "outputTokens": 600
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "no_allergen:tree_nut",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "completed",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 14
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 1,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 currently isn't taking orders (they open at 6:30 PM). \n\nWould you like to try **Biryani Corner 118** or **Biryani Hub 70** instead for your biryani?",
+          "tools": [
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 14139
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "All available biryanis at our open restaurants are priced around ₹228 or higher, which exceeds your usual budget limit of ₹100. Would you like to check out some street food or other affordable snacks instead?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order",
+            "get_menu"
+          ],
+          "ms": 25920
+        }
+      ],
+      "tokens": {
+        "inputTokens": 45563,
+        "outputTokens": 411
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 2,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 currently isn't accepting orders (they open at 6:30 PM). \n\nWould you like to try **Biryani Corner 118** or **Biryani Hub 70** instead for lunch?",
+          "tools": [
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 16779
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I couldn't settle on a good match this time. Tell me a dish or a cuisine and I'll try again.",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order",
+            "preview_order",
+            "preview_order",
+            "view_cart"
+          ],
+          "ms": 38367
+        }
+      ],
+      "tokens": {
+        "inputTokens": 77034,
+        "outputTokens": 423
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 9
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 3,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 is currently closed (opens at 6:30 PM). Would you like to check out another biryani spot that's open right now, like Biryani Corner 118 or Biryani Hub 70?",
+          "tools": [
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 17217
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I couldn't settle on a good match this time. Tell me a dish or a cuisine and I'll try again.",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order",
+            "preview_order",
+            "view_cart",
+            "preview_order"
+          ],
+          "ms": 39142
+        }
+      ],
+      "tokens": {
+        "inputTokens": 77219,
+        "outputTokens": 402
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 9
+      }
+    }
+  ]
+}

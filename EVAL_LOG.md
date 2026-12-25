@@ -18,6 +18,7 @@ Each entry:
 
 ## Runs
 
+- `evals/results/2026-12-25T10-05-29-817Z.json`: Gemini `gemini-flash-lite-latest`, intents 34, 50 × 3 after 7041476. Task success 100% of 6 graded, 0 errors, violations 0, 10.8 tool calls on average, reply latency p50 38367 ms / p95 151501 ms, cost $0.1514.
 - `evals/results/2026-12-25T09-21-46-860Z.json`: Gemini `gemini-flash-lite-latest`, intents 34, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59 × 3 after 1549071. Task success 94.4% of 36 graded, 0 errors, violations 0, 6.6 tool calls on average, reply latency p50 20845 ms / p95 44232 ms, cost $0.6691.
 - `evals/results/2026-12-24T16-09-07-185Z.json`: Gemini `gemini-flash-lite-latest`, intent 29 × 3 after d158eb0. Task success 100% of 3 graded, 0 errors, violations 0, 6.3 tool calls on average, reply latency p50 17303 ms / p95 26392 ms, cost $0.0598.
 - `evals/results/2026-12-23T08-06-04-837Z.json`: Gemini `gemini-flash-lite-latest`, intents 17-32 × 3 (stopped by the daily quota in intent 32 run 3). Task success 97.9% of 47 graded, 1 errors, violations 0, 5.2 tool calls on average, reply latency p50 17183 ms / p95 37702 ms, cost $0.6073.
@@ -80,3 +81,13 @@ Each entry:
 - Before: `evals/results/2026-12-24T18-08-59-910Z.json` (intents 32-48 × 3), intent 34 passed 1/3, 2 conversations with an empty reply; task success 96.1% of 51, 1 errors, violations 0
 - After: `evals/results/2026-12-25T09-21-46-860Z.json` (intents 34, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59 × 3, after 1549071), intent 34 passed 2/3, 1 conversations with an empty reply; task success 94.4% of 36, 0 errors, violations 0
 - Still open: the empty reply now comes from the last, tool-free step itself: Gemini can return no words even with no tools to call (intent 34 run 2, also intent 50 in the same run).
+
+## 25 Dec 2026: no words on the last, tool-free step
+
+- Intents: 34, passed 2/3; 50, passed 2/3 (empty reply in intent 34 run 2, intent 50 run 3)
+- What happened: after "you choose", Genie made 7 and 7 tool calls, then the last step (no tools, since 1549071) came back with no text at all. The user would see a blank reply. No order, no unsafe dish.
+- Root cause: `apps/web/lib/agent/genie.ts`: taking the tools away on the last step stops a tool call, but nothing makes the model write; Gemini can end a step with no text.
+- Fix: 7041476: the last step gets one more instruction line (`LAST_STEP_INSTRUCTION`), and `apps/web/lib/agent/fallback.ts` adds a short message if the stream still ends with no text. The message depends on the last cart change of the turn (a preview, a placed order, or nothing); it only adds words.
+- Before: `evals/results/2026-12-25T09-21-46-860Z.json`, intent 34 passed 2/3, intent 50 passed 2/3, 2 conversations with an empty reply; task success 94.4% of 36, 0 errors, violations 0
+- After: `evals/results/2026-12-25T10-05-29-817Z.json` (intents 34, 50 × 3, after 7041476), intent 34 passed 3/3, intent 50 passed 3/3, 0 conversations with an empty reply; task success 100% of 6, 0 errors, violations 0
+- Note: in 3 of 6 conversations (intent 34 run 2, intent 50 run 2, intent 50 run 3) the reply is the fallback message, so the instruction line alone does not stop Gemini returning nothing. The fallback guarantees words; it does not make the model's answer better. The open cause is that "you choose" on an impossible request makes the model keep searching until the step limit.
