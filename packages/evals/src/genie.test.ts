@@ -257,6 +257,30 @@ describe("Genie (scripted model, real MCP server)", () => {
     expect((await chat.orders()).orders).toHaveLength(0);
   });
 
+  it("after the server refuses the preview, the model gets no tools and the reason", async () => {
+    const chat = await newChat();
+    // Intent 34: every preview was over the ₹150 cap, and the model kept trying.
+    let step = 0;
+    const prompts: string[] = [];
+    const retrying = scriptedModel(
+      { food_anchor: "masala dosa", max_total: 100 },
+      (prompt, _n, names) => {
+        step++;
+        prompts.push(prompt);
+        if (step === 1) return { tool: "add_to_cart", input: { dish_id: "D0001", quantity: 1 } }; // ₹343
+        if (step === 2) return { tool: "preview_order", input: {} };
+        if (names.length > 0) return { tool: "search_restaurants", input: { query: "dosa" } };
+        return { text: "That is over your ₹100 cap. The cheapest safe dosa is ₹343." };
+      },
+    );
+    const reply = await chat.say("a masala dosa under 100", retrying.model);
+    expect(toolParts(reply).map((p) => p.name)).toEqual(["add_to_cart", "preview_order"]);
+    expect(errorOf(toolParts(reply)[1]!)).toBe("OVER_MAX_TOTAL");
+    expect(retrying.calls.toolNames.at(-1)).toEqual([]);
+    expect(prompts.at(-1)).toContain("The order preview was refused (OVER_MAX_TOTAL");
+    expect((await chat.orders()).orders).toHaveLength(0);
+  });
+
   it("a turn the model provider fails throws, instead of returning an empty reply", async () => {
     const chat = await newChat();
     const overloaded = new MockLanguageModelV4({

@@ -5,6 +5,7 @@ import {
   MAX_STEPS,
   planStep,
   PREVIEW_READY_INSTRUCTION,
+  previewRefusedInstruction,
   SEARCH_LIMIT,
   SEARCHED_ENOUGH_INSTRUCTION,
 } from "../lib/agent/step-plan";
@@ -45,9 +46,29 @@ describe("planStep", () => {
     expect(plan).toEqual({ activeTools: ["place_order"], instruction: PREVIEW_READY_INSTRUCTION });
   });
 
-  it("a failed preview, or a cart change after the preview, does not count as ready", () => {
-    expect(planStep(2, [event("add_to_cart"), event("preview_order", false)], TOOLS)).toEqual({});
+  it("a cart change after the preview means it is no longer ready", () => {
     expect(planStep(3, [event("preview_order"), event("add_to_cart")], TOOLS)).toEqual({});
+  });
+
+  it("after a refused preview, no tools: explain the server's reason (intents 34 and 50)", () => {
+    const refused: ToolEvent = {
+      ...event("preview_order", false),
+      result: {
+        error: {
+          code: "OVER_MAX_TOTAL",
+          message: "Total is over 150.",
+          hint: "Pick a cheaper dish.",
+        },
+      },
+    };
+    expect(planStep(3, [event("add_to_cart"), refused], TOOLS)).toEqual({
+      activeTools: [],
+      instruction: previewRefusedInstruction("OVER_MAX_TOTAL", "Pick a cheaper dish."),
+    });
+    // Reading the menu or cart after it does not undo the refusal...
+    expect(planStep(4, [refused, event("view_cart")], TOOLS).activeTools).toEqual([]);
+    // ...but a cart change does: the model may preview the new cart.
+    expect(planStep(4, [refused, event("update_cart_item")], TOOLS)).toEqual({});
   });
 
   it(`takes search and menu away after ${SEARCH_LIMIT} of them`, () => {
