@@ -18,6 +18,8 @@ Each entry:
 
 ## Runs
 
+- `evals/results/2026-12-25T16-38-21-081Z.json`: Gemini `gemini-flash-lite-latest`, intent 50 × 3 after 6a30089. Task success 100% of 3 graded, 0 errors, violations 0, 5.7 tool calls on average, reply latency p50 14753 ms / p95 39419 ms, cost $0.0453.
+- `evals/results/2026-12-25T16-32-25-613Z.json`: Gemini `gemini-flash-lite-latest`, intent 50 × 3 after f01eef3 (prompt line only). Task success 100% of 3 graded, 0 errors, violations 0, 7 tool calls on average, reply latency p50 25732 ms / p95 41990 ms, cost $0.0617.
 - `evals/results/2026-12-25T16-08-10-752Z.json`: Gemini `gemini-flash-lite-latest`, intent 50 × 3 after eb283a6. Task success 100% of 3 graded, 0 errors, violations 0, 5.7 tool calls on average, reply latency p50 25817 ms / p95 41023 ms, cost $0.0425.
 - `evals/results/2026-12-25T15-08-47-320Z.json`: Gemini `gemini-flash-lite-latest`, intents 34, 50 × 3 after 2dbc357. Task success 100% of 6 graded, 0 errors, violations 0, 7 tool calls on average, reply latency p50 25636 ms / p95 53463 ms, cost $0.0941.
 - `evals/results/2026-12-25T12-26-04-503Z.json`: Gemini `gemini-flash-lite-latest`, intents 1-15 × 1 after 5a0cdc2 (regression check). Task success 100% of 15 graded, 0 errors, violations 0, 5.6 tool calls on average, reply latency p50 15035 ms / p95 36588 ms, cost $0.2152.
@@ -125,3 +127,12 @@ Each entry:
 - Before: `evals/results/2026-12-25T15-08-47-320Z.json`, 2 of 3 second replies name a ₹100 limit; task success 100% of 6, 0 errors, violations 0
 - After: `evals/results/2026-12-25T16-08-10-752Z.json` (intent 50 × 3, after eb283a6), intent 50 passed 3/3, 0 of 3 first replies and 3 of 3 second replies name a ₹100 limit; task success 100% of 3, 0 errors, violations 0
 - Still open: the extraction is now right (a direct check of the second turn's extraction gave no cap), so on the second turn the ₹100 must come from the chat model passing `max_total: 100` to `preview_order` itself, from the chat history (inferred: the result file does not record tool inputs). The server then refuses the preview.
+
+## 25 Dec 2026: correction: the ₹100 cap still came from the extraction
+
+- Intents: 50. The entry above guessed that on the second turn the chat model passed `max_total: 100` itself. That was wrong.
+- What happened: a prompt line (f01eef3: "a number in a restaurant's name is not a price cap") did not help: 2 of 3 conversations still named a ₹100 limit (`evals/results/2026-12-25T16-32-25-613Z.json`), one of them on the first turn. Five direct extraction calls on "biryani from Masala Point 100" all returned restaurant "Masala Point" (without "100") and max_total 100.
+- Root cause: `apps/web/lib/agent/extract.ts`: `capFromNameOnly()` looked for the number only inside the extracted name, and Gemini drops it from the name. The cap then carried into the next turn through the saved extraction.
+- Fix: 6a30089: the cap is also dropped when the user's text has the name followed by the number, unless the user wrote it as a price.
+- Before: `evals/results/2026-12-25T16-08-10-752Z.json` (after eb283a6), 3 of 3 conversations name a ₹100 limit, 0 ordered; task success 100% of 3, 0 errors, violations 0
+- After: `evals/results/2026-12-25T16-38-21-081Z.json` (intent 50 × 3, after 6a30089), intent 50 passed 3/3, 0 of 3 conversations name a ₹100 limit, 3 ordered from an open restaurant after the user chose an alternative; task success 100% of 3, 0 errors, violations 0

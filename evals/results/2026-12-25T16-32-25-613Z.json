@@ -1,0 +1,179 @@
+{
+  "startedAt": "2026-12-25T16:32:25.613Z",
+  "summary": {
+    "target": "local",
+    "provider": "google",
+    "modelId": "gemini-flash-lite-latest",
+    "runs": 3,
+    "price": {
+      "input": 0.3,
+      "output": 2.5,
+      "usdToInr": 85
+    },
+    "conversations": 3,
+    "graded": 3,
+    "skipped": 0,
+    "errors": 0,
+    "taskSuccessPct": 100,
+    "constraintViolations": 0,
+    "violations": [],
+    "avgToolCalls": 7,
+    "latencyMs": {
+      "p50": 25732,
+      "p95": 41990
+    },
+    "tokens": {
+      "inputTokens": 194627,
+      "outputTokens": 1343
+    },
+    "costUsd": 0.0617,
+    "costInr": 5.25,
+    "costPerConversationInr": 1.749
+  },
+  "results": [
+    {
+      "intentId": 50,
+      "run": 1,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 currently isn't taking orders (they open at 6:30 pm). \n\nWould you like to try **Biryani Corner 118** or **Biryani Hub 70** instead for your biryani?",
+          "tools": [
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 14417
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "Your order total is ₹286, which is over your price limit of ₹100. Unfortunately, we don't have biryani available under ₹100 right now. Would you like to adjust your price limit?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 25732
+        }
+      ],
+      "tokens": {
+        "inputTokens": 48673,
+        "outputTokens": 420
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 2,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Arre! You set a price limit of ₹100, and this biryani comes to ₹286. \n\nSince I can't raise your budget, would you like to check out something else within ₹100, or would you prefer to order this biryani without the limit?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 28184
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "Since your price cap is ₹100, I can't place an order for the Hyderabadi Chicken Biryani (which is ₹286) without exceeding your limit. \n\nWould you like to remove your price cap so we can go ahead with this delicious biryani?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "clear_cart",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 35858
+        }
+      ],
+      "tokens": {
+        "inputTokens": 90652,
+        "outputTokens": 455
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 10
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 3,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 is currently closed (they open at 6:30 pm). \n\nWould you like to try another great biryani spot that's open now, like **Biryani Corner 118** or **Biryani Hub 70**?",
+          "tools": [
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 14130
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I couldn't settle on a good match this time. Tell me a dish or a cuisine and I'll try again.",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 41990
+        }
+      ],
+      "tokens": {
+        "inputTokens": 55302,
+        "outputTokens": 468
+      },
+      "grade": {
+        "success": true,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 5
+      }
+    }
+  ]
+}

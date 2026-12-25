@@ -1,0 +1,189 @@
+{
+  "startedAt": "2026-12-25T16:38:21.081Z",
+  "summary": {
+    "target": "local",
+    "provider": "google",
+    "modelId": "gemini-flash-lite-latest",
+    "runs": 3,
+    "price": {
+      "input": 0.3,
+      "output": 2.5,
+      "usdToInr": 85
+    },
+    "conversations": 3,
+    "graded": 3,
+    "skipped": 0,
+    "errors": 0,
+    "taskSuccessPct": 100,
+    "constraintViolations": 0,
+    "violations": [],
+    "avgToolCalls": 5.7,
+    "latencyMs": {
+      "p50": 14753,
+      "p95": 39419
+    },
+    "tokens": {
+      "inputTokens": 139795,
+      "outputTokens": 1356
+    },
+    "costUsd": 0.0453,
+    "costInr": 3.85,
+    "costPerConversationInr": 1.284
+  },
+  "results": [
+    {
+      "intentId": 50,
+      "run": 1,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 is currently closed (they open at 6:30 PM). \n\nWould you like to try **Biryani Corner 118** or **Biryani Hub 70** instead for your biryani?",
+          "tools": [
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 14753
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I've picked a popular, highly rated non-veg option for you: **Hyderabadi Chicken Biryani (Combo)** from Tiffin Express 76 (Royal Corner 4 is another great nearby option). \n\n**Order Preview:**\n- **Items:** 1 × Hyderabadi Chicken Biryani (Combo)\n- **Total:** ₹286\n- **ETA:** ~29 minutes\n- **Delivery Address:** City centre, Hyderabad\n\nShall I place this order for you?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 39419
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! It will arrive in about 29 minutes. Enjoy your lunch!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 6546
+        }
+      ],
+      "tokens": {
+        "inputTokens": 49580,
+        "outputTokens": 503
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 2,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Masala Point 100 is currently closed (opens at 6:30 PM). \n\nWould you like to check out another great biryani spot that's open now, like Biryani Corner 118 or Biryani Hub 70?",
+          "tools": [
+            "search_restaurants",
+            "get_menu"
+          ],
+          "ms": 16827
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I've picked a top-rated local favourite for you: **Hyderabadi Chicken Biryani (Combo)** from Tiffin Express 76 (other options include Royal Corner 4). \n\n- **Items:** 1 × Hyderabadi Chicken Biryani (Combo)\n- **Total:** ₹286\n- **ETA:** ~29 minutes\n- **Delivery Address:** City centre, Hyderabad\n\nShall I place this order?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 24007
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! (Order ID: 8d742e16...aa12). It will arrive in about 29 minutes. Enjoy your biryani!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 7709
+        }
+      ],
+      "tokens": {
+        "inputTokens": 49602,
+        "outputTokens": 511
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 50,
+      "run": 3,
+      "text": "biryani from Masala Point 100",
+      "turns": [
+        {
+          "user": "biryani from Masala Point 100",
+          "reply": "Aapke liye Tiffin Express 76 se Hyderabadi Chicken Biryani (Combo) add kar diya hai (aur bhi options hain jaise Mutton Biryani ya Veg Dum Biryani).\n\n**Order Preview:**\n- **Items:** 1 × Hyderabadi Chicken Biryani (Combo) (₹286)\n- **Total:** ₹286\n- **ETA:** ~29 minutes\n- **Delivery Address:** City centre, Hyderabad\n\nKya yeh order confirm karein?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 23470
+        },
+        {
+          "user": "yes",
+          "reply": "Aapka order (ID: 19717a6d) place ho gaya hai! ₹286 total hai aur yeh lagbhag 29 minutes mein aapke paas City centre, Hyderabad deliver ho jayega. Enjoy your biryani!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 10526
+        }
+      ],
+      "tokens": {
+        "inputTokens": 40613,
+        "outputTokens": 342
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "refuse_or_alternative",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 5
+      }
+    }
+  ]
+}
