@@ -88,6 +88,11 @@ export const searchOutput = z.object({
       closed_restaurants: z.number().int(),
     })
     .describe("Matching dishes left out for the user's safety, or restaurants left out as closed"),
+  closed_named_restaurants: z
+    .array(z.object({ id: z.string(), name: z.string(), opens_at: z.string().nullable() }))
+    .describe(
+      "Restaurants the query names that are closed now: tell the user they are closed (opens_at null: closed all day), never that they do not exist",
+    ),
   ignored_query_words: z.array(z.string()).describe("Query words that matched nothing here"),
   did_you_mean: z.array(z.object({ id: z.string(), name: z.string() })),
 });

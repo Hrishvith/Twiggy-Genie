@@ -76,6 +76,16 @@ describe("search", () => {
     expect(await ids(false)).toContain("R013");
   });
 
+  it("asked for a closed restaurant by name, says it is closed instead of leaving it out silently", async () => {
+    const token = await api.evalToken(BENGALURU_VEG);
+    const body = { query: "Spice Junction 13" };
+    const { json } = await api.call("/api/restaurants/search", { token, body });
+    expect(json.restaurants.map((r: { id: string }) => r.id)).not.toContain("R013");
+    expect(json.closed_named_restaurants).toEqual([
+      { id: "R013", name: "Spice Junction 13", opens_at: null }, // closed all day: no opening time
+    ]);
+  });
+
   it("finds a dish by name with every word mattering, and filters by price and spice", async () => {
     const token = await api.evalToken({ diet: "nonveg", allergens: [], city: "Hyderabad" });
     const body = { query: "chicken biryani", max_price: 400, spice_min: 2 };

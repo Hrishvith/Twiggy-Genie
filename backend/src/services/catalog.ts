@@ -117,8 +117,19 @@ export async function searchRestaurants(ctx: Ctx, userId: string, input: SearchI
   }
   results.sort((a, b) => b.score - a.score || b.restaurant.rating - a.restaurant.rating);
 
+  // A restaurant the user named but which is not taking orders: say it is closed (and when it
+  // opens), so no agent tells the user it does not exist.
+  const closedNamed = [...namedRestaurants].flatMap((id) => {
+    const row = rows.find(({ restaurants: r }) => r.id === id)!.restaurants;
+    const presented = presentRestaurant(ctx, row, eater);
+    return presented.accepting_orders
+      ? []
+      : [{ id: row.id, name: row.name, opens_at: presented.opens_at }];
+  });
+
   return {
     restaurants: results.slice(0, input.limit).map(({ restaurant }) => restaurant),
+    closed_named_restaurants: input.open_now ? closedNamed : [],
     applied_profile_filters: { ...profileFilters(eater), open_now: input.open_now },
     hidden_matches: {
       by_diet: hidden.diet,
