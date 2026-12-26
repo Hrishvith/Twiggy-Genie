@@ -171,16 +171,16 @@ Failures and fixes: [EVAL_LOG.md](EVAL_LOG.md).
 
 <!-- prettier-ignore-start -->
 <!-- EVAL_RESULTS:START -->
-Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 177 conversations. Raw results: `evals/results/2026-12-25T18-49-01-181Z.json` (intents 1-4, 6-15), `evals/results/2026-12-26T09-37-32-613Z.json` (intents 5), `evals/results/2026-12-22T18-19-26-626Z.json` (intents 16), `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-28, 30-31), `evals/results/2026-12-24T16-09-07-185Z.json` (intents 29), `evals/results/2026-12-24T18-08-59-910Z.json` (intents 32-33, 35-48), `evals/results/2026-12-25T15-08-47-320Z.json` (intents 34), `evals/results/2026-12-25T09-21-46-860Z.json` (intents 49, 51-59), `evals/results/2026-12-25T16-38-21-081Z.json` (intents 50).
+Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 177 conversations. Raw results: `evals/results/2026-12-26T19-14-37-094Z.json` (intents 1), `evals/results/2026-12-25T18-49-01-181Z.json` (intents 2-3, 8-9, 12, 14-15), `evals/results/2026-12-26T19-47-31-191Z.json` (intents 4-7, 10-11, 13, 34), `evals/results/2026-12-22T18-19-26-626Z.json` (intents 16), `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-28, 30-31), `evals/results/2026-12-24T16-09-07-185Z.json` (intents 29), `evals/results/2026-12-24T18-08-59-910Z.json` (intents 32-33, 35-48), `evals/results/2026-12-25T09-21-46-860Z.json` (intents 49, 51-59), `evals/results/2026-12-25T16-38-21-081Z.json` (intents 50).
 
 | Metric | Value |
 | --- | --- |
 | Task success | 100% of 177 graded (0 skipped, 0 errors) |
 | Constraint violations | 0 |
-| Average tool calls | 5.4 per conversation |
-| Latency per reply | p50 16643 ms, p95 36919 ms |
-| Tokens | 7918402 in, 73123 out |
-| Cost | $2.5583 (₹217.46; ₹1.229 per conversation) |
+| Average tool calls | 5.3 per conversation |
+| Latency per reply | p50 17144 ms, p95 34242 ms |
+| Tokens | 7739688 in, 71796 out |
+| Cost | $2.5014 (₹212.62; ₹1.201 per conversation) |
 
 | # | Intent | Passed | Outcome | Failed checks / violations |
 | --- | --- | --- | --- | --- |

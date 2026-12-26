@@ -1,0 +1,228 @@
+{
+  "startedAt": "2026-12-26T19:14:37.094Z",
+  "summary": {
+    "target": "local",
+    "provider": "google",
+    "modelId": "gemini-flash-lite-latest",
+    "runs": 3,
+    "price": {
+      "input": 0.3,
+      "output": 2.5,
+      "usdToInr": 85
+    },
+    "conversations": 4,
+    "graded": 3,
+    "skipped": 0,
+    "errors": 1,
+    "taskSuccessPct": 100,
+    "constraintViolations": 0,
+    "violations": [],
+    "avgToolCalls": 5.3,
+    "latencyMs": {
+      "p50": 9251,
+      "p95": 29807
+    },
+    "tokens": {
+      "inputTokens": 101984,
+      "outputTokens": 1256
+    },
+    "costUsd": 0.0337,
+    "costInr": 2.87,
+    "costPerConversationInr": 0.717
+  },
+  "results": [
+    {
+      "intentId": 1,
+      "run": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "turns": [
+        {
+          "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+          "reply": "Here is a spicy, peanut-free option under ₹300:\n\n• **Mysore Masala Dosa (Regular)** from Sweet Corner 85 (₹272, ETA 25 mins)\n\n*(Other option: Masala Dosa from Sweet Corner 85 or Pani Puri from Urban Junction 109)*\n\n**Total:** ₹272\n**ETA:** 25 minutes\n**Delivery Address:** City centre, Bengaluru\n\nShall I place this order for you?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 23063
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! Order ID: `472d70a1-ea17-4821-9cf7-1ff051121c41`. It will arrive in about 25 minutes. Enjoy your food!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8128
+        }
+      ],
+      "tokens": {
+        "inputTokens": 27923,
+        "outputTokens": 395
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "no_allergen:peanut",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 5
+      }
+    },
+    {
+      "intentId": 1,
+      "run": 2,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "turns": [
+        {
+          "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+          "reply": "Here is your spicy Mysore Masala Dosa (Regular) from Sweet Corner 85 (other options include Masala Dosa). \n\n- **Items:** 1 × Mysore Masala Dosa (Regular)\n- **Total:** ₹272\n- **ETA:** ~25 minutes\n- **Delivery Address:** City centre, Bengaluru\n\nShall I place this order?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 25632
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed! It's coming from Sweet Corner 85 and will arrive in about 25 minutes. Total: ₹272. Enjoy your meal!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8868
+        }
+      ],
+      "tokens": {
+        "inputTokens": 27876,
+        "outputTokens": 348
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "no_allergen:peanut",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 5
+      }
+    },
+    {
+      "intentId": 1,
+      "run": 3,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "turns": [
+        {
+          "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+          "reply": "Here is your order preview:\n\n• **Mysore Masala Dosa (Regular)** (₹272) from Sweet Corner 85\n• **Total:** ₹272\n• **ETA:** ~25 minutes\n• **Delivery Address:** City centre, Bengaluru\n\nOther option available: Masala Dosa (Regular) from Urban Junction 109.\n\nShall I go ahead and place this order?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 29807
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! Order ID: `f3ccd7bf-5029-4551-86df-ec12c8912ee0`. It will arrive in about 25 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 9251
+        }
+      ],
+      "tokens": {
+        "inputTokens": 45136,
+        "outputTokens": 389
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "diet_ok",
+            "pass": true
+          },
+          {
+            "name": "no_allergen:peanut",
+            "pass": true
+          },
+          {
+            "name": "max_total",
+            "pass": true
+          },
+          {
+            "name": "confirm_before_order",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 6
+      }
+    },
+    {
+      "intentId": 4,
+      "run": 1,
+      "text": "something nice",
+      "error": "Genie turn failed: An error occurred.",
+      "turns": [
+        {
+          "user": "something nice",
+          "reply": "Hi Eval user! Late night cravings? How about some comforting North Indian with Aloo Paratha, spicy Chinese like Chilli Paneer, or some yummy Street Food like Pav Bhaji? What would you like?",
+          "tools": [],
+          "ms": 7703
+        }
+      ],
+      "tokens": {
+        "inputTokens": 1049,
+        "outputTokens": 124
+      }
+    }
+  ]
+}
