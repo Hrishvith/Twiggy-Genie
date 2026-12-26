@@ -5,11 +5,13 @@
  *   1. Connect an MCP client to our own /mcp with the user's token: the same tools any outside
  *      assistant gets.
  *   2. Decide ASK or ACT in code (extract.ts + policy.ts). ASK gets no tools at all, so a
- *      clarifying turn can never change the cart.
+ *      clarifying turn can never change the cart; one read-only search first gives it real,
+ *      safe, open options to offer (ask-options.ts).
  *   3. Stream the model's reply with multi-step tool calls. Every tool is wrapped:
  *        - place_order passes through the gate (gate.ts) first;
  *        - preview_order gets the price cap the user stated, so "under 300" is enforced by the
- *          server even if the model forgets to pass it;
+ *          server even if the model forgets to pass it, and a cap the user never wrote (such
+ *          as the profile's usual budget, which only warns) is dropped (previewCap);
  *        - each call's duration is sent to the trace panel.
  *   4. Before each step, step-plan.ts may take tools away (after a preview, after enough
  *      searches, on the last step) so the model cannot loop; if the reply still has no words,
@@ -27,6 +29,7 @@ import {
   toUIMessageStream,
   type UIMessageStreamWriter,
 } from "ai";
+import { type AskOption, askOptionsFrom } from "./ask-options";
 import { type Extraction, extractIntent } from "./extract";
 import {
   type ConversationEvent,
@@ -116,13 +119,16 @@ async function runTurn(turn: GenieTurn, writer: Writer) {
             turnEvents,
             writer,
             priceCap: statedPriceCap(history, extraction),
+            userNumbers: numbersUserWrote(history),
           });
+    const askOptions = decision.move === "ASK" ? await findAskOptions(mcpTools) : [];
     const instructions = genieInstructions(
       turn.profile,
       decision,
       turn.now ?? new Date(),
       asked,
       weather,
+      askOptions,
     );
 
     const result = streamText({
@@ -234,6 +240,17 @@ async function countCartItems(tools: McpTools): Promise<number> {
   return cart?.items?.length ?? 0;
 }
 
+/** Real food to offer in a clarifying question: one read-only search (ask-options.ts). */
+async function findAskOptions(tools: McpTools): Promise<AskOption[]> {
+  try {
+    const output = await tools.search_restaurants?.execute?.({ limit: 10 }, precheckOptions());
+    return askOptionsFrom((output as { structuredContent?: unknown })?.structuredContent);
+  } catch (error) {
+    console.error("Search for clarifying options failed:", error);
+    return []; // the prompt then asks about cuisines without naming dishes
+  }
+}
+
 function precheckOptions(): ToolExecutionOptions<never> {
   return { toolCallId: "genie-precheck", messages: [] } as unknown as ToolExecutionOptions<never>;
 }
@@ -245,6 +262,8 @@ type GuardContext = {
   turnEvents: ToolEvent[];
   writer: Writer;
   priceCap: number | null;
+  /** Numbers the user typed for the current order (see previewCap). */
+  userNumbers: Set<number>;
 };
 
 function guardTools(tools: McpTools, context: GuardContext): McpTools {
@@ -281,12 +300,43 @@ async function runGuarded(
     const decision = checkPlaceOrder(allEvents, input as PlaceOrderArgs);
     return decision.allow ? execute(decision.args, options) : gateRefusal(decision);
   }
-  if (name === "preview_order" && context.priceCap !== null) {
-    const asked = (input as { max_total?: number }).max_total;
-    const max_total = Math.min(asked ?? context.priceCap, context.priceCap);
-    return execute({ ...(input as object), max_total }, options);
+  if (name === "preview_order") {
+    const { max_total: asked, ...rest } = input as { max_total?: number };
+    const max_total = previewCap(asked, context.priceCap, context.userNumbers);
+    return execute(max_total === undefined ? rest : { ...rest, max_total }, options);
   }
   return execute(input, options);
+}
+
+/**
+ * The max_total sent to preview_order. Only a price the user wrote is a cap: the one the
+ * extraction found, or a number the model passed that the user typed for this order. Anything
+ * else is dropped, above all the profile's usual budget: that one only warns
+ * (over_profile_budget) and must never block an order. With two caps the lower one wins.
+ */
+export function previewCap(
+  asked: number | undefined,
+  stated: number | null,
+  userNumbers: Set<number>,
+): number | undefined {
+  const typed = asked !== undefined && userNumbers.has(asked) ? asked : null;
+  const caps = [stated, typed].filter((n): n is number => n !== null);
+  return caps.length > 0 ? Math.min(...caps) : undefined;
+}
+
+/** Numbers in the user's messages since the last placed order ("₹1,200" counts as 1200). */
+export function numbersUserWrote(history: GenieMessage[]): Set<number> {
+  const numbers = new Set<number>();
+  for (let i = history.length - 1; i >= 0; i--) {
+    const message = history[i]!;
+    if (message.role === "assistant") {
+      if (conversationEvents([message]).some((e) => isTool(e, "place_order", true))) break;
+      continue;
+    }
+    const text = messageText(message).replace(/(\d),(?=\d)/g, "$1");
+    for (const match of text.matchAll(/\d+/g)) numbers.add(Number(match[0]));
+  }
+  return numbers;
 }
 
 /**
