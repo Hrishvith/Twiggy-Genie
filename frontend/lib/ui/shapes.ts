@@ -16,6 +16,7 @@ import type { z } from "zod";
 export type SearchResult = z.infer<typeof searchOutput>;
 export type MenuResult = z.infer<typeof menuOutput>;
 export type Cart = z.infer<typeof cartOutput>["cart"];
+export type CartItem = Cart["items"][number];
 export type Preview = z.infer<typeof previewOutput>;
 export type Placed = z.infer<typeof placeOutput>;
 export type Tracking = z.infer<typeof trackOutput>;

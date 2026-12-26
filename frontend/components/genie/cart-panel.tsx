@@ -3,14 +3,25 @@
  * The live cart: refreshed from the API on load, then from every cart tool result in the chat.
  * The host can share it as a group order (link for friends, services/group.ts on the API).
  */
-import { Check, Clock, Copy, ShoppingBag, TriangleAlert, Users } from "lucide-react";
+import {
+  Check,
+  Clock,
+  Copy,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Trash2,
+  TriangleAlert,
+  Users,
+} from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/ui/api-client";
 import { AllergenBadges, SpiceLevel } from "@/components/food/dish-card";
 import { DietMark } from "@/components/food/diet-mark";
 import { rupees } from "@/lib/ui/derive";
-import type { Cart } from "@/lib/ui/shapes";
+import { useCartActions } from "@/lib/ui/cart-actions";
+import type { Cart, CartItem } from "@/lib/ui/shapes";
 
 export function CartPanel({ cart }: { cart: Cart | undefined }) {
   if (!cart || cart.items.length === 0) {
@@ -47,6 +58,7 @@ export function CartPanel({ cart }: { cart: Cart | undefined }) {
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <SpiceLevel level={item.spice_level} />
               <AllergenBadges allergens={item.allergens} />
+              <QuantityControls item={item} />
             </div>
             {!item.safe_for_you && (
               <p className="mt-1 text-xs font-medium text-destructive">
@@ -73,6 +85,46 @@ export function CartPanel({ cart }: { cart: Cart | undefined }) {
       ))}
       <ShareCart shared={cart.shared} />
     </div>
+  );
+}
+
+/** −, + and remove for one cart line. Removing is quantity 0, like update_cart_item. */
+function QuantityControls({ item }: { item: CartItem }) {
+  const actions = useCartActions();
+  if (!actions) return null;
+  const off = actions.disabled || actions.pendingDishId === item.dish_id;
+  const set = (quantity: number) => void actions.setQuantity(item.dish_id, quantity);
+  return (
+    <span className="ml-auto inline-flex items-center gap-1">
+      <Button
+        size="icon-xs"
+        variant="outline"
+        disabled={off}
+        onClick={() => set(item.quantity - 1)}
+        aria-label={`One less ${item.name}`}
+      >
+        <Minus />
+      </Button>
+      <span className="w-5 text-center font-semibold text-foreground">{item.quantity}</span>
+      <Button
+        size="icon-xs"
+        variant="outline"
+        disabled={off || item.quantity >= 20}
+        onClick={() => set(item.quantity + 1)}
+        aria-label={`One more ${item.name}`}
+      >
+        <Plus />
+      </Button>
+      <Button
+        size="icon-xs"
+        variant="ghost"
+        disabled={off}
+        onClick={() => set(0)}
+        aria-label={`Remove ${item.name}`}
+      >
+        <Trash2 />
+      </Button>
+    </span>
   );
 }
 

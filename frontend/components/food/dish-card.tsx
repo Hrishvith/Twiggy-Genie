@@ -1,6 +1,12 @@
-/** One dish with its diet mark, allergens and spice, and why it is blocked if it is. */
-import { Clock, Flame, Star } from "lucide-react";
+"use client";
+/**
+ * One dish with its diet mark, allergens and spice, and why it is blocked if it is.
+ * In the chat, safe dishes also get an "Add" button (lib/ui/cart-actions.tsx).
+ */
+import { Clock, Flame, Loader2, Plus, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useCartActions } from "@/lib/ui/cart-actions";
 import type { Dish } from "@/lib/ui/shapes";
 import { rupees } from "@/lib/ui/derive";
 import { cn } from "@/lib/utils";
@@ -35,7 +41,27 @@ export function DishCard({ dish }: { dish: Dish }) {
           Not for you: {dish.blocked_reasons.map((r) => r.message).join(" ")}
         </p>
       )}
+      {dish.safe_for_you && <AddButton dish={dish} />}
     </div>
+  );
+}
+
+/** Adds one of this dish to the cart directly; the server checks it like any add_to_cart. */
+function AddButton({ dish }: { dish: Dish }) {
+  const actions = useCartActions();
+  if (!actions) return null;
+  const pending = actions.pendingDishId === dish.id;
+  return (
+    <Button
+      size="xs"
+      variant="outline"
+      className="mt-0.5 self-end"
+      disabled={actions.disabled || pending}
+      onClick={() => void actions.add(dish.id, dish.name)}
+      aria-label={`Add ${dish.name} to cart`}
+    >
+      {pending ? <Loader2 className="animate-spin" /> : <Plus />} Add
+    </Button>
   );
 }
 
