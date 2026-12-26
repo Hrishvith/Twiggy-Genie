@@ -1,10 +1,10 @@
 /**
  * Every tool call Genie made, in plain words ("Add 1 × Masala Dosa" → "Cart: 1 item · ₹272"),
- * with the tool name and duration. The raw arguments and result stay under "Details".
+ * with the tool name and duration. "Details" lists the useful facts of the result in plain words.
  */
 import { CircleCheck, CircleX, Loader2, ShieldCheck } from "lucide-react";
 import type { TraceEntry } from "@/lib/ui/derive";
-import { refusalText, traceLabel } from "@/lib/ui/trace-label";
+import { refusalText, traceDetails, traceLabel } from "@/lib/ui/trace-label";
 import { cn } from "@/lib/utils";
 
 const STATE_STYLE = {
@@ -29,6 +29,8 @@ export function TracePanel({ entries }: { entries: TraceEntry[] }) {
         const style = STATE_STYLE[entry.state];
         const Icon = style.icon;
         const label = traceLabel(entry.name, entry.input, entry.output);
+        const details =
+          entry.state === "running" ? [] : traceDetails(entry.name, entry.output, entry.error);
         return (
           <li key={entry.id} className="rounded-xl border bg-card p-2.5 text-xs">
             <div className="flex items-center gap-2">
@@ -58,19 +60,16 @@ export function TracePanel({ entries }: { entries: TraceEntry[] }) {
                 {refusalText(entry.error.code, entry.error.message)}
               </p>
             )}
-            {entry.state !== "running" && (
+            {details.length > 0 && (
               <details className="mt-1.5 pl-11">
                 <summary className="cursor-pointer text-muted-foreground select-none">
                   Details
                 </summary>
-                <p className="mt-1 text-[10px] text-muted-foreground uppercase">Sent</p>
-                <pre className="rounded-md bg-muted px-2 py-1 font-mono text-[11px] break-all whitespace-pre-wrap">
-                  {JSON.stringify(entry.input ?? {}, null, 2)}
-                </pre>
-                <p className="mt-1 text-[10px] text-muted-foreground uppercase">Result</p>
-                <pre className="max-h-64 overflow-y-auto rounded-md bg-muted px-2 py-1 font-mono text-[11px] break-all whitespace-pre-wrap">
-                  {JSON.stringify(entry.output, null, 2)}
-                </pre>
+                <ul className="mt-1 flex flex-col gap-0.5 text-foreground/80">
+                  {details.map((line, n) => (
+                    <li key={n}>{line}</li>
+                  ))}
+                </ul>
               </details>
             )}
           </li>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { refusalText, traceLabel } from "../lib/ui/trace-label";
+import { refusalText, traceDetails, traceLabel } from "../lib/ui/trace-label";
 
 const cart = (items: { dish_id: string; name: string; quantity: number }[], total: number) => ({
   cart: { items, total },
@@ -75,5 +75,51 @@ describe("traceLabel", () => {
 
   it("an unknown tool shows its own name", () => {
     expect(traceLabel("some_new_tool", {}, {})).toEqual({ action: "some_new_tool" });
+  });
+});
+
+describe("traceDetails: plain lines, never JSON", () => {
+  it("search lists restaurants and what was left out for the user's safety", () => {
+    const lines = traceDetails("search_restaurants", {
+      restaurants: [
+        { name: "Sweet Corner 85", cuisine: "South Indian", rating: 4.6, eta_minutes: 25 },
+      ],
+      hidden_matches: { by_diet: 3, by_allergens: 0, closed_restaurants: 1 },
+    });
+    expect(lines).toEqual([
+      "Sweet Corner 85 · South Indian · ★4.6 · about 25 min",
+      "Left out for you: 3 not for your diet, 1 closed restaurant",
+    ]);
+  });
+
+  it("cart tools list the lines, the total and any warnings", () => {
+    const lines = traceDetails("add_to_cart", {
+      cart: {
+        items: [{ dish_id: "D1", name: "Masala Dosa", quantity: 2, line_total: 544 }],
+        total: 544,
+        warnings: ["Over your usual budget"],
+      },
+    });
+    expect(lines).toEqual(["2 × Masala Dosa · ₹544", "Total ₹544", "Over your usual budget"]);
+  });
+
+  it("a refusal shows the server's safe next step", () => {
+    expect(
+      traceDetails("add_to_cart", undefined, {
+        code: "ALLERGEN_CONFLICT",
+        hint: "Search for a soy-free alternative",
+      }),
+    ).toEqual(["Next step: Search for a soy-free alternative"]);
+  });
+
+  it("nothing to add means no Details link", () => {
+    expect(traceDetails("view_cart", { cart: { items: [], total: 0 } })).toEqual([]);
+    expect(traceDetails("some_new_tool", { anything: 1 })).toEqual([]);
+  });
+
+  it("no line is ever raw JSON", () => {
+    const lines = traceDetails("place_order", { order_id: "5ce93017-d421", status: "PLACED" });
+    expect(lines).toEqual(["Order 5ce93017 · placed"]);
+    expect(lines.join("")).not.toMatch(/[{}"]/);
   });
 });

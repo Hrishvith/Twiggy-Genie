@@ -1,7 +1,7 @@
 /**
  * Plain-language labels for the tool trace: "Searched “masala dosa” · South Indian" instead of
  * raw JSON. Pure functions over a tool's name, arguments and result, so they are unit tested.
- * The raw arguments and result stay visible under "Details" in the trace panel.
+ * traceDetails() gives the plain lines under "Details": no raw JSON is shown to users.
  */
 // Same format as rupees() in ./derive, kept here so this file has no imports (easy to unit test).
 const rupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
@@ -180,4 +180,95 @@ export function traceLabel(name: string, rawInput: unknown, rawOutput: unknown):
     default:
       return { action: name };
   }
+}
+
+const shortId = (id: unknown) => String(id).slice(0, 8);
+
+function itemLines(items: unknown): string[] {
+  if (!Array.isArray(items)) return [];
+  return (items as (Item & { line_total?: number })[]).map(
+    (item) =>
+      `${item.quantity} × ${item.name}${item.line_total !== undefined ? ` · ${rupees(item.line_total)}` : ""}`,
+  );
+}
+
+/**
+ * The lines shown under "Details": the useful facts of a tool result in plain words (which
+ * restaurants were found, what is in the cart, the order facts), never raw JSON. Empty means
+ * the card has no Details link.
+ */
+export function traceDetails(
+  name: string,
+  rawOutput: unknown,
+  error?: { code: string; hint?: string },
+): string[] {
+  if (error) return error.hint ? [`Next step: ${error.hint}`] : [];
+  const output = asData(rawOutput);
+
+  switch (name) {
+    case "search_restaurants": {
+      const lines = (Array.isArray(output.restaurants) ? (output.restaurants as Data[]) : [])
+        .slice(0, 5)
+        .map((r) => `${r.name} · ${r.cuisine} · ★${r.rating} · about ${r.eta_minutes} min`);
+      const hidden = asData(output.hidden_matches);
+      const left = [
+        Number(hidden.by_diet) ? `${hidden.by_diet} not for your diet` : "",
+        Number(hidden.by_allergens) ? `${hidden.by_allergens} with your allergens` : "",
+        Number(hidden.closed_restaurants)
+          ? `${plural(Number(hidden.closed_restaurants), "closed restaurant")}`
+          : "",
+      ].filter(Boolean);
+      if (left.length) lines.push(`Left out for you: ${left.join(", ")}`);
+      return lines;
+    }
+    case "get_menu": {
+      const dishes = Array.isArray(output.dishes) ? (output.dishes as Data[]) : [];
+      const unsafe = dishes.filter((d) => !d.safe_for_you).length;
+      return dishes.length
+        ? [
+            `${restaurantLine(output.restaurant)}`,
+            unsafe
+              ? `${plural(unsafe, "dish")} marked not safe for you`
+              : "Every dish is safe for you",
+          ]
+        : [];
+    }
+    case "add_to_cart":
+    case "update_cart_item":
+    case "view_cart":
+    case "clear_cart": {
+      const cart = asData(output.cart);
+      const lines = itemLines(cart.items);
+      if (lines.length) lines.push(`Total ${rupees(Number(cart.total ?? 0))}`);
+      if (Array.isArray(cart.warnings)) lines.push(...(cart.warnings as string[]));
+      return lines;
+    }
+    case "preview_order": {
+      if (output.total === undefined) return [];
+      return [
+        ...itemLines(output.items),
+        `Total ${rupees(Number(output.total))}`,
+        `Deliver to ${asData(output.address).line}`,
+        "Valid for 5 minutes, and only for this exact cart",
+      ];
+    }
+    case "place_order":
+    case "cancel_order":
+      return output.order_id
+        ? [`Order ${shortId(output.order_id)} · ${statusWords(output.status)}`]
+        : [];
+    case "track_order": {
+      const timeline = Array.isArray(output.timeline) ? (output.timeline as Data[]) : [];
+      return timeline.filter((step) => step.reached).map((step) => `✓ ${statusWords(step.status)}`);
+    }
+    case "get_usual_order":
+      return typeof output.reason === "string" ? [output.reason] : [];
+    default:
+      return [];
+  }
+}
+
+function restaurantLine(value: unknown): string {
+  const r = asData(value);
+  return `${r.name} · ${r.cuisine} · ★${r.rating}`;
 }
