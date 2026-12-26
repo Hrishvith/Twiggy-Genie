@@ -44,7 +44,9 @@ export function useVoiceInput(lang: VoiceLang, onText: (text: string) => void) {
   const recognition = useRef<Recognition | null>(null);
 
   // Checked after mounting: the server render has no window.
-  useEffect(() => setSupported(recognitionCtor() !== null), []);
+  useEffect(() => {
+    setSupported(recognitionCtor() !== null);
+  }, []);
 
   const start = useCallback(() => {
     const Ctor = recognitionCtor();

@@ -27,10 +27,11 @@ export function MessageList({
   footer?: React.ReactNode;
 }) {
   const end = useRef<HTMLDivElement>(null);
-  useEffect(
-    () => end.current?.scrollIntoView({ behavior: "smooth", block: "end" }),
-    [messages, footer],
-  );
+  // Braces matter: newer browsers return a Promise from scrollIntoView, and an effect must
+  // return nothing or a clean-up function ("destroy is not a function" otherwise).
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, footer]);
   const entries = new Map(trace.map((e) => [e.id, e]));
 
   return (
