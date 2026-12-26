@@ -29,6 +29,29 @@ describe("starterPrompts", () => {
 });
 
 describe("clarifyOptions", () => {
+  it("finds options written as a statement before the question", () => {
+    const reply =
+      "Hey Ravi! Late night cravings? Since it's past midnight, I can get you some delicious veg " +
+      "options like a warm Paneer Tikka, some comforting Dal Makhani with Naan, or a cheesy Veg " +
+      "Pizza. What sounds good to you?";
+    expect(clarifyOptions(reply)).toEqual([
+      "Paneer Tikka",
+      "Comforting Dal Makhani with Naan",
+      "Veg Pizza",
+    ]);
+  });
+
+  it("finds options in an earlier question when the reply ends with another one", () => {
+    const reply =
+      "Hi Ravi! Late night craving? Since you're vegetarian, how about some nice paneer tikka, " +
+      "a warm bowl of dal makhani, or some street-style veg noodles? What sounds good to you?";
+    expect(clarifyOptions(reply)).toEqual([
+      "Paneer tikka",
+      "Bowl of dal makhani",
+      "Street-style veg noodles",
+    ]);
+  });
+
   it("reads a bulleted list", () => {
     expect(
       clarifyOptions("What are you in the mood for?\n- Masala dosa\n- Paneer tikka\n- Chaat"),

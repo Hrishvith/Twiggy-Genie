@@ -8,7 +8,10 @@
  * Tried in order:
  *   1. a list:          "- Masala dosa\n- Paneer tikka"
  *   2. bold words:      "**Masala dosa**, **paneer tikka** or **chaat**?"
- *   3. "A, B or C?":    "Would you like dosa, biryani or chaat?"
+ *   3. "A, B or C":     "Would you like dosa, biryani or chaat?" or "...options like dosa,
+ *      biryani or chaat." Questions are tried first (last one first), then other sentences,
+ *      so a closing "What sounds good?" does not hide the options.
+ * Buttons only show on turns the agent marked as a clarifying question (message-list.tsx).
  */
 const MAX_OPTIONS = 3;
 const MAX_LENGTH = 40;
@@ -20,12 +23,16 @@ export function clarifyOptions(text: string): string[] {
   const fromBold = [...text.matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1] ?? "");
   if (fromBold.length >= 2) return tidy(fromBold);
 
-  const question = text
-    .split(/(?<=[.!?])\s+/)
-    .reverse()
-    .find((s) => s.trim().endsWith("?"));
-  const choice = question?.match(/(?:like|prefer|want|fancy|try|about)\s+(.+?)\?\s*$/i)?.[1];
-  if (choice && / or /i.test(choice)) return tidy(choice.split(/,\s*|\s+or\s+/i));
+  const sentences = text.split(/(?<=[.!?])\s+/).reverse();
+  const questions = sentences.filter((s) => s.trim().endsWith("?"));
+  const others = sentences.filter((s) => !s.trim().endsWith("?"));
+  for (const sentence of [...questions, ...others]) {
+    const choice = sentence.match(/(?:like|prefer|want|fancy|try|about)\s+(.+?)[.?!]?\s*$/i)?.[1];
+    if (choice && / or /i.test(choice)) {
+      const options = tidy(choice.split(/,\s*|\s+or\s+/i));
+      if (options.length) return options;
+    }
+  }
   return [];
 }
 
@@ -36,7 +43,10 @@ function tidy(raw: string[]): string[] {
       o
         .replace(/\*\*/g, "")
         .split(/\s[-–—:(]\s?/)[0]!
-        .replace(/^(?:(?:or|and|maybe|perhaps|some|a|an|the)\s+)+/i, "")
+        .replace(
+          /^(?:(?:or|and|maybe|perhaps|some|a|an|the|nice|tasty|delicious|yummy|warm|hot|cheesy)\s+)+/i,
+          "",
+        )
         .replace(/[.,;!?]+$/, "")
         .trim(),
     )
