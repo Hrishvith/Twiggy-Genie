@@ -1,0 +1,150 @@
+/**
+ * Plain-language labels for the tool trace: "Searched “masala dosa” · South Indian" instead of
+ * raw JSON. Pure functions over a tool's name, arguments and result, so they are unit tested.
+ * The raw arguments and result stay visible under "Details" in the trace panel.
+ */
+// Same format as rupees() in ./derive, kept here so this file has no imports (easy to unit test).
+const rupees = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
+
+type Data = Record<string, unknown>;
+type Item = { dish_id?: string; name?: string; quantity?: number };
+
+export type TraceLabel = {
+  /** What the tool was asked to do, e.g. "Add 2 × Masala Dosa". */
+  action: string;
+  /** What came back, e.g. "Cart: 1 item · ₹272". Absent while running or on error. */
+  outcome?: string;
+};
+
+const asData = (value: unknown): Data =>
+  value && typeof value === "object" ? (value as Data) : {};
+
+/** "OUT_FOR_DELIVERY" → "out for delivery". */
+const statusWords = (status: unknown) => String(status).toLowerCase().replaceAll("_", " ");
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** "Masala Dosa" for a dish id, from any item list in the result; else the id itself. */
+function dishName(id: unknown, ...lists: unknown[]): string {
+  for (const list of lists) {
+    if (!Array.isArray(list)) continue;
+    const found = (list as Item[]).find((item) => item.dish_id === id);
+    if (found?.name) return found.name;
+  }
+  return String(id ?? "a dish");
+}
+
+function cartOutcome(output: Data): string | undefined {
+  const cart = asData(output.cart);
+  if (!Array.isArray(cart.items)) return undefined;
+  const items = cart.items as Item[];
+  if (items.length === 0) return "Cart is empty";
+  const count = items.reduce((sum, item) => sum + (item.quantity ?? 0), 0);
+  return `Cart: ${plural(count, "item")} · ${rupees(Number(cart.total ?? 0))}`;
+}
+
+/** Search filters in words: "veg only", "under ₹300", "spice ≤ 2". */
+function searchFilters(input: Data): string[] {
+  const words: string[] = [];
+  if (input.cuisine) words.push(String(input.cuisine));
+  if (input.veg_only) words.push("veg only");
+  if (input.max_price !== undefined) words.push(`under ${rupees(Number(input.max_price))}`);
+  if (input.min_rating !== undefined) words.push(`rating ${input.min_rating}+`);
+  if (input.max_eta_minutes !== undefined) words.push(`within ${input.max_eta_minutes} min`);
+  if (input.spice_max !== undefined) words.push(`spice ≤ ${input.spice_max}`);
+  if (input.spice_min !== undefined) words.push(`spice ≥ ${input.spice_min}`);
+  if (input.open_now === false) words.push("incl. closed");
+  return words;
+}
+
+export function traceLabel(name: string, rawInput: unknown, rawOutput: unknown): TraceLabel {
+  const input = asData(rawInput);
+  const output = asData(rawOutput);
+  const cartItems = asData(output.cart).items;
+
+  switch (name) {
+    case "search_restaurants": {
+      const what = input.query ? `“${input.query}”` : "restaurants";
+      const action = ["Searched " + what, ...searchFilters(input)].join(" · ");
+      const found = Array.isArray(output.restaurants) ? output.restaurants.length : undefined;
+      return {
+        action,
+        outcome: found === undefined ? undefined : `Found ${plural(found, "restaurant")}`,
+      };
+    }
+    case "get_menu": {
+      const restaurant = asData(output.restaurant);
+      const dishes = Array.isArray(output.dishes) ? (output.dishes as Data[]) : undefined;
+      const safe = dishes?.filter((d) => d.safe_for_you).length;
+      return {
+        action: `Opened the menu of ${restaurant.name ?? input.restaurant_id}`,
+        outcome: dishes ? `${plural(dishes.length, "dish")}, ${safe} safe for you` : undefined,
+      };
+    }
+    case "add_to_cart":
+      return {
+        action: `Add ${input.quantity ?? 1} × ${dishName(input.dish_id, cartItems)}${input.replace_cart ? " (new cart)" : ""}`,
+        outcome: cartOutcome(output),
+      };
+    case "update_cart_item": {
+      const dish = dishName(input.dish_id, cartItems);
+      return {
+        action: input.quantity === 0 ? `Remove ${dish}` : `Change ${dish} to ${input.quantity}`,
+        outcome: cartOutcome(output),
+      };
+    }
+    case "view_cart":
+      return { action: "Checked the cart", outcome: cartOutcome(output) };
+    case "clear_cart":
+      return { action: "Emptied the cart", outcome: cartOutcome(output) };
+    case "preview_order": {
+      const cap = input.max_total !== undefined ? ` (cap ${rupees(Number(input.max_total))})` : "";
+      const total = output.total;
+      return {
+        action: `Prepared the order preview${cap}`,
+        outcome:
+          total === undefined
+            ? undefined
+            : [
+                `${rupees(Number(total))} · about ${output.eta_minutes} min`,
+                output.requires_high_value_confirmation ? "needs a second yes (over ₹2,000)" : "",
+                output.over_profile_budget ? "over your usual budget" : "",
+              ]
+                .filter(Boolean)
+                .join(" · "),
+      };
+    }
+    case "place_order":
+      return {
+        action: `Place the order${input.high_value_confirmed ? " (high value confirmed)" : ""}`,
+        outcome: output.order_id
+          ? output.already_placed
+            ? "Already placed: same order, no duplicate"
+            : `Order placed · ${statusWords(output.status)}`
+          : undefined,
+      };
+    case "track_order":
+      return {
+        action: "Checked the order status",
+        outcome: output.status
+          ? `${statusWords(output.status)} · about ${output.eta_remaining_minutes} min left`
+          : undefined,
+      };
+    case "cancel_order":
+      return {
+        action: "Cancel the order",
+        outcome: output.status ? `Order ${statusWords(output.status)}` : undefined,
+      };
+    case "get_usual_order":
+      return {
+        action: "Looked up your usual order",
+        outcome: output.usual
+          ? `${asData(asData(output.usual).dish).name} from ${asData(asData(output.usual).restaurant).name}`
+          : output.reason !== undefined
+            ? "No usual order to repeat"
+            : undefined,
+      };
+    default:
+      return { action: name };
+  }
+}

@@ -1,6 +1,10 @@
-/** Every tool call Genie made: name, arguments, duration, and the result (collapsed). */
+/**
+ * Every tool call Genie made, in plain words ("Add 1 × Masala Dosa" → "Cart: 1 item · ₹272"),
+ * with the tool name and duration. The raw arguments and result stay under "Details".
+ */
 import { CircleCheck, CircleX, Loader2, ShieldCheck } from "lucide-react";
 import type { TraceEntry } from "@/lib/ui/derive";
+import { traceLabel } from "@/lib/ui/trace-label";
 import { cn } from "@/lib/utils";
 
 const STATE_STYLE = {
@@ -24,23 +28,27 @@ export function TracePanel({ entries }: { entries: TraceEntry[] }) {
       {entries.map((entry, i) => {
         const style = STATE_STYLE[entry.state];
         const Icon = style.icon;
+        const label = traceLabel(entry.name, entry.input, entry.output);
         return (
           <li key={entry.id} className="rounded-xl border bg-card p-2.5 text-xs">
             <div className="flex items-center gap-2">
               <span className="w-5 text-right text-muted-foreground">{i + 1}</span>
               <Icon className={cn("size-4 shrink-0", style.className)} aria-label={style.label} />
-              <span className="flex-1 truncate font-mono font-semibold">{entry.name}</span>
+              <span className="flex-1 text-[13px] font-semibold">{label.action}</span>
               {entry.ms !== undefined && (
-                <span className="text-muted-foreground">{entry.ms} ms</span>
+                <span className="shrink-0 text-muted-foreground">{entry.ms} ms</span>
               )}
             </div>
-            <pre className="mt-1.5 overflow-x-auto rounded-md bg-muted px-2 py-1 font-mono text-[11px]">
-              {JSON.stringify(entry.input ?? {})}
-            </pre>
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-2 pl-11">
+              {label.outcome && entry.state === "ok" && (
+                <span className="text-foreground/80">{label.outcome}</span>
+              )}
+              <span className="font-mono text-[10px] text-muted-foreground">{entry.name}</span>
+            </div>
             {entry.error && (
               <p
                 className={cn(
-                  "mt-1.5 font-medium",
+                  "mt-1.5 pl-11 font-medium",
                   entry.state === "blocked" ? "text-amber-700" : "text-destructive",
                 )}
               >
@@ -48,11 +56,16 @@ export function TracePanel({ entries }: { entries: TraceEntry[] }) {
               </p>
             )}
             {entry.state !== "running" && (
-              <details className="mt-1.5">
+              <details className="mt-1.5 pl-11">
                 <summary className="cursor-pointer text-muted-foreground select-none">
-                  Result
+                  Details
                 </summary>
-                <pre className="mt-1 max-h-64 overflow-auto rounded-md bg-muted px-2 py-1 font-mono text-[11px]">
+                <p className="mt-1 text-[10px] text-muted-foreground uppercase">Sent</p>
+                <pre className="overflow-x-auto rounded-md bg-muted px-2 py-1 font-mono text-[11px]">
+                  {JSON.stringify(entry.input ?? {}, null, 2)}
+                </pre>
+                <p className="mt-1 text-[10px] text-muted-foreground uppercase">Result</p>
+                <pre className="max-h-64 overflow-auto rounded-md bg-muted px-2 py-1 font-mono text-[11px]">
                   {JSON.stringify(entry.output, null, 2)}
                 </pre>
               </details>
