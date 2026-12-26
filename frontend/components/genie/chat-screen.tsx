@@ -1,6 +1,8 @@
 "use client";
 /**
- * The /chat screen: chat, tool trace and cart. Three columns on desktop, tabs on mobile.
+ * The /chat screen. Desktop (1024px+): chat (widest), a narrower tool trace that folds away, and
+ * the cart on the right. Tablet (768px+): chat or trace on the left, the cart always on the right.
+ * Phone: Chat, Cart and Trace tabs. The profile bar on top shows the rules Genie follows.
  *
  * useChat streams replies from /genie. Everything else is derived from the messages
  * (lib/ui/derive.ts). The cart also comes from GET /api/cart when the page opens and after
@@ -11,38 +13,42 @@
  */
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { RotateCcw, UserRound, Volume2, VolumeX } from "lucide-react";
+import {
+  PanelRightClose,
+  PanelRightOpen,
+  RotateCcw,
+  UserRound,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { type MealSlot, mealSlot } from "@/lib/agent/moment";
+import { mealSlot } from "@/lib/agent/moment";
 import { messageText } from "@/lib/agent/facts";
 import type { GenieMessage } from "@/lib/agent/types";
 import { api, ApiError, type Me } from "@/lib/ui/api-client";
 import { type CartActions, CartActionsContext, type CartNotice } from "@/lib/ui/cart-actions";
 import { latestCart, pendingConfirmation, traceEntries } from "@/lib/ui/derive";
 import type { Cart, Usual } from "@/lib/ui/shapes";
+import { starterPrompts } from "@/lib/ui/starter-prompts";
 import { canSpeak, speak, stopSpeaking } from "@/lib/ui/voice";
 import { cn } from "@/lib/utils";
 import { AppHeader } from "./app-header";
 import { CartPanel } from "./cart-panel";
 import { Composer } from "./composer";
 import { ConfirmCard } from "./confirm-card";
+import { EmptyState } from "./empty-state";
 import { MessageList, type Suggestion } from "./message-list";
+import { ProfileBar } from "./profile-bar";
 import { TracePanel } from "./trace-panel";
 
 type Tab = "chat" | "trace" | "cart";
 const SAVED_MESSAGES = 60;
-/** Starters for the empty chat, by meal time in India (lib/agent/moment.ts). */
-const STARTERS: Record<MealSlot, string[]> = {
-  breakfast: ["A light breakfast", "Idli or dosa for breakfast"],
-  lunch: ["A light lunch", "Something spicy under ₹300 that arrives in 30 minutes"],
-  snacks: ["Evening snacks with chai", "Chaat under ₹200"],
-  dinner: ["Dinner for two", "A biryani tonight"],
-  "late-night": ["Late-night cravings from places open till 2 AM"],
-};
-function starters(now: Date): Suggestion[] {
-  return [...STARTERS[mealSlot(now)], "Masala dosa for two", "Where is my order?"].map((text) => ({
+/** The empty chat's four prompts, for this user's diet and city and the time of day. */
+function starters(me: Me, now: Date): Suggestion[] {
+  const { diet, city } = me.profile;
+  return starterPrompts({ diet, city, slot: mealSlot(now) }).map((text) => ({
     label: text,
     text,
   }));
@@ -59,6 +65,9 @@ export function ChatScreen({ me }: { me: Me }) {
     });
   const busy = status === "submitted" || status === "streaming";
   const [tab, setTab] = useState<Tab>("chat");
+  const [traceOpen, setTraceOpen] = useState(
+    () => localStorage.getItem("genie-trace") !== "closed",
+  );
   const [serverCart, setServerCart] = useState<Cart>();
   const [pendingDishId, setPendingDishId] = useState<string | null>(null);
   const [notice, setNotice] = useState<CartNotice | null>(null);
@@ -177,8 +186,8 @@ export function ChatScreen({ me }: { me: Me }) {
 
   return (
     <CartActionsContext.Provider value={cartActions}>
-      <div className="flex h-dvh flex-col">
-        <AppHeader me={me}>
+      <div className="relative flex h-dvh flex-col overflow-hidden">
+        <AppHeader>
           {canSpeak() && (
             <Button
               variant="ghost"
@@ -213,42 +222,49 @@ export function ChatScreen({ me }: { me: Me }) {
           </Button>
         </AppHeader>
 
+        <ProfileBar profile={me.profile} />
+
         <nav
-          className="grid grid-cols-3 border-b bg-background text-sm lg:hidden"
+          className="grid grid-cols-3 border-b bg-background md:grid-cols-2 lg:hidden"
           aria-label="Panels"
         >
-          {(["chat", "trace", "cart"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              className={cn(
-                "border-b-2 py-2 font-medium capitalize",
-                tab === t
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground",
-              )}
-            >
-              {t === "trace"
-                ? `Trace (${trace.length})`
-                : t === "cart"
-                  ? `Cart (${cartCount})`
-                  : "Chat"}
-            </button>
-          ))}
+          <TabButton active={tab === "chat"} onClick={() => setTab("chat")}>
+            Chat
+          </TabButton>
+          <TabButton active={tab === "cart"} onClick={() => setTab("cart")} className="md:hidden">
+            Cart <Count n={cartCount} label="items" />
+          </TabButton>
+          <TabButton active={tab === "trace"} onClick={() => setTab("trace")}>
+            Trace <Count n={trace.length} label="tool calls" />
+          </TabButton>
         </nav>
 
-        <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)_minmax(0,20rem)] lg:divide-x">
+        <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_auto_22rem] lg:divide-x">
           <section
-            className={cn("min-h-0 flex-col", tab === "chat" ? "flex" : "hidden", "lg:flex")}
+            aria-label="Chat"
+            className={cn(
+              "min-h-0 flex-col md:col-start-1 md:row-start-1",
+              tab === "chat" ? "flex" : "hidden",
+              tab === "trace" ? "md:hidden" : "md:flex",
+              "lg:flex",
+            )}
           >
             <MessageList
               messages={messages}
               trace={trace}
-              name={me.name}
               busy={busy}
               onSend={send}
-              suggestions={usual ? [usual, ...starters(new Date())] : starters(new Date())}
+              empty={
+                <EmptyState
+                  name={me.name}
+                  suggestions={
+                    usual
+                      ? [usual, ...starters(me, new Date()).slice(0, 3)]
+                      : starters(me, new Date())
+                  }
+                  onSend={send}
+                />
+              }
               footer={
                 <>
                   {pending && <ConfirmCard pending={pending} disabled={busy} onSend={send} />}
@@ -262,7 +278,10 @@ export function ChatScreen({ me }: { me: Me }) {
                     />
                   )}
                   {error && (
-                    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+                    <div
+                      role="alert"
+                      className="flex flex-wrap items-center gap-2 rounded-lg border border-destructive/30 bg-danger-surface p-3 text-destructive"
+                    >
                       {error.message.includes("UNAUTHORIZED") ? (
                         <>
                           Your session ended.{" "}
@@ -285,39 +304,97 @@ export function ChatScreen({ me }: { me: Me }) {
             />
             <Composer busy={busy} onSend={send} onStop={() => void stop()} />
           </section>
-          <Panel
-            title={debug ? "Tool trace · developer view" : "Tool trace"}
-            visible={tab === "trace"}
+
+          <aside
+            aria-label="Tool trace"
+            className={cn(
+              "min-h-0 flex-col bg-muted/50 md:col-start-1 md:row-start-1 lg:col-start-2",
+              tab === "trace" ? "flex" : "hidden",
+              "lg:flex",
+              traceOpen ? "lg:w-80" : "lg:w-14",
+            )}
           >
-            <TracePanel entries={trace} debug={debug} />
-          </Panel>
-          <Panel title="Your cart" visible={tab === "cart"}>
-            <CartPanel cart={cart} />
-          </Panel>
+            <div className="hidden items-center gap-2 border-b px-3 py-2 lg:flex">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-expanded={traceOpen}
+                aria-label={traceOpen ? "Fold the tool trace away" : "Show the tool trace"}
+                onClick={() => {
+                  localStorage.setItem("genie-trace", traceOpen ? "closed" : "open");
+                  setTraceOpen(!traceOpen);
+                }}
+              >
+                {traceOpen ? <PanelRightClose /> : <PanelRightOpen />}
+              </Button>
+              {traceOpen && (
+                <h2 className="text-base">
+                  {debug ? "Tool trace · developer view" : "Tool trace"}{" "}
+                  <span className="font-normal text-muted-foreground">({trace.length})</span>
+                </h2>
+              )}
+            </div>
+            <div className={cn("min-h-0 flex-1 overflow-y-auto", !traceOpen && "lg:hidden")}>
+              <TracePanel entries={trace} debug={debug} />
+            </div>
+          </aside>
+
+          <aside
+            aria-label="Your cart"
+            className={cn(
+              "min-h-0 flex-col bg-card md:flex md:border-l lg:border-l-0",
+              tab === "cart" ? "flex" : "hidden",
+            )}
+          >
+            <h2 className="hidden border-b px-4 py-3 text-base md:block">
+              Your cart <Count n={cartCount} label="items" />
+            </h2>
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <CartPanel cart={cart} />
+            </div>
+          </aside>
         </div>
       </div>
     </CartActionsContext.Provider>
   );
 }
 
-function Panel({
-  title,
-  visible,
+function TabButton({
+  active,
+  onClick,
+  className,
   children,
 }: {
-  title: string;
-  visible: boolean;
+  active: boolean;
+  onClick: () => void;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <aside
-      className={cn("min-h-0 flex-col bg-secondary/30", visible ? "flex" : "hidden", "lg:flex")}
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "flex min-h-12 items-center justify-center gap-2 border-b-2 font-semibold",
+        active ? "border-primary text-primary" : "border-transparent text-muted-foreground",
+        className,
+      )}
     >
-      <h2 className="hidden border-b px-4 py-2.5 font-heading text-sm font-semibold lg:block">
-        {title}
-      </h2>
-      <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
-    </aside>
+      {children}
+    </button>
+  );
+}
+
+/** A small count bubble, e.g. the number of items in the cart. */
+function Count({ n, label }: { n: number; label: string }) {
+  return (
+    <span
+      className="inline-flex min-w-6 items-center justify-center rounded-full bg-secondary px-2 text-sm font-semibold text-secondary-foreground"
+      aria-label={`${n} ${label}`}
+    >
+      {n}
+    </span>
   );
 }
 

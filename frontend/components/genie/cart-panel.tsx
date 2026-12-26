@@ -17,8 +17,9 @@ import {
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/ui/api-client";
-import { AllergenBadges, SpiceLevel } from "@/components/food/dish-card";
+import { CuisineTile } from "@/components/food/cuisine-tile";
 import { DietMark } from "@/components/food/diet-mark";
+import { plainBlockReason } from "@/lib/ui/filter-summary";
 import { rupees } from "@/lib/ui/derive";
 import { useCartActions } from "@/lib/ui/cart-actions";
 import type { Cart, CartItem } from "@/lib/ui/shapes";
@@ -26,61 +27,65 @@ import type { Cart, CartItem } from "@/lib/ui/shapes";
 export function CartPanel({ cart }: { cart: Cart | undefined }) {
   if (!cart || cart.items.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 p-8 text-center text-sm text-muted-foreground">
-        <ShoppingBag className="size-8 text-primary/60" />
-        Your cart is empty. Tell Genie what you feel like eating.
+      <div className="flex flex-col items-center gap-2 p-8 text-center">
+        <ShoppingBag className="size-8 text-primary" aria-hidden />
+        <p className="font-semibold">Your cart is empty</p>
+        <p className="text-sm text-muted-foreground">
+          Ask Genie, or tap Add on any dish it shows you.
+        </p>
       </div>
     );
   }
   return (
-    <div className="flex flex-col gap-3 p-3">
+    <div className="flex flex-col gap-4 p-4">
       {cart.restaurant && (
-        <div>
-          <p className="font-heading text-base font-semibold">{cart.restaurant.name}</p>
-          <p className="text-xs text-muted-foreground">{cart.restaurant.cuisine}</p>
+        <div className="flex items-center gap-3">
+          <CuisineTile cuisine={cart.restaurant.cuisine} />
+          <div className="min-w-0">
+            <h3 className="truncate text-base">{cart.restaurant.name}</h3>
+            <p className="text-sm text-muted-foreground">{cart.restaurant.cuisine}</p>
+          </div>
         </div>
       )}
       <ul className="flex flex-col gap-2">
         {cart.items.map((item) => (
-          <li key={item.dish_id} className="rounded-xl border bg-card p-2.5 text-sm">
+          <li key={item.dish_id} className="rounded-lg border bg-card p-3 shadow-card">
             <div className="flex items-start gap-2">
-              <DietMark vegType={item.veg_type} className="mt-0.5" />
-              <span className="flex-1 font-medium leading-snug">
-                {item.name} <span className="text-muted-foreground">× {item.quantity}</span>
-                {item.added_by.length > 0 && (
-                  <span className="block text-xs font-normal text-muted-foreground">
-                    added by {item.added_by.join(", ")}
-                  </span>
-                )}
-              </span>
+              <DietMark vegType={item.veg_type} className="mt-1" />
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold leading-snug">{item.name}</p>
+                <p className="text-sm text-muted-foreground">
+                  {rupees(item.unit_price)} each
+                  {item.added_by.length > 0 && ` · added by ${item.added_by.join(", ")}`}
+                </p>
+              </div>
               <span className="font-semibold">{rupees(item.line_total)}</span>
             </div>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <SpiceLevel level={item.spice_level} />
-              <AllergenBadges allergens={item.allergens} />
-              <QuantityControls item={item} />
-            </div>
             {!item.safe_for_you && (
-              <p className="mt-1 text-xs font-medium text-destructive">
-                {item.blocked_reasons.map((r) => r.message).join(" ")}
+              <p className="mt-2 text-sm font-medium text-destructive">
+                {item.blocked_reasons.map((r) => plainBlockReason(r.message)).join(" ")}
               </p>
             )}
+            <QuantityControls item={item} />
           </li>
         ))}
       </ul>
-      <dl className="flex flex-col gap-1 border-t pt-2 text-sm">
-        <Row label="Items" value={rupees(cart.subtotal)} />
-        <Row label="Delivery" value={cart.delivery_fee ? rupees(cart.delivery_fee) : "Free"} />
+      <dl className="flex flex-col gap-1 border-t pt-3">
+        <Row label="Subtotal" value={rupees(cart.subtotal)} />
+        {cart.delivery_fee > 0 && <Row label="Delivery fee" value={rupees(cart.delivery_fee)} />}
         <Row label="Total" value={rupees(cart.total)} strong />
       </dl>
       {cart.eta_minutes !== null && (
-        <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Clock className="size-3.5" /> About {cart.eta_minutes} min
+        <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+          <Clock className="size-4" aria-hidden /> Arrives in about {cart.eta_minutes} min
         </p>
       )}
       {cart.warnings.map((w) => (
-        <p key={w} className="flex gap-1.5 text-xs text-warning">
-          <TriangleAlert className="size-3.5 shrink-0" /> {w}
+        <p
+          key={w}
+          className="flex gap-2 rounded-md bg-warning-surface px-3 py-2 text-sm text-warning"
+        >
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> {w}
         </p>
       ))}
       <ShareCart shared={cart.shared} />
@@ -95,9 +100,9 @@ function QuantityControls({ item }: { item: CartItem }) {
   const off = actions.disabled || actions.pendingDishId === item.dish_id;
   const set = (quantity: number) => void actions.setQuantity(item.dish_id, quantity);
   return (
-    <span className="ml-auto inline-flex items-center gap-1">
+    <div className="mt-2 flex items-center justify-end gap-2">
       <Button
-        size="icon-xs"
+        size="icon-sm"
         variant="outline"
         disabled={off}
         onClick={() => set(item.quantity - 1)}
@@ -105,9 +110,11 @@ function QuantityControls({ item }: { item: CartItem }) {
       >
         <Minus />
       </Button>
-      <span className="w-5 text-center font-semibold text-foreground">{item.quantity}</span>
+      <span className="w-6 text-center font-semibold" aria-label={`Quantity ${item.quantity}`}>
+        {item.quantity}
+      </span>
       <Button
-        size="icon-xs"
+        size="icon-sm"
         variant="outline"
         disabled={off || item.quantity >= 20}
         onClick={() => set(item.quantity + 1)}
@@ -116,7 +123,7 @@ function QuantityControls({ item }: { item: CartItem }) {
         <Plus />
       </Button>
       <Button
-        size="icon-xs"
+        size="icon-sm"
         variant="ghost"
         disabled={off}
         onClick={() => set(0)}
@@ -124,7 +131,7 @@ function QuantityControls({ item }: { item: CartItem }) {
       >
         <Trash2 />
       </Button>
-    </span>
+    </div>
   );
 }
 
@@ -151,7 +158,7 @@ function ShareCart({ shared }: { shared: boolean }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 border-t pt-3 text-xs">
+    <div className="flex flex-col gap-2 border-t pt-3 text-sm">
       {link ? (
         <>
           <p className="text-muted-foreground">
@@ -188,7 +195,7 @@ function ShareCart({ shared }: { shared: boolean }) {
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div
-      className={`flex justify-between ${strong ? "text-base font-semibold" : "text-muted-foreground"}`}
+      className={`flex justify-between ${strong ? "text-lg font-bold" : "text-muted-foreground"}`}
     >
       <dt>{label}</dt>
       <dd>{value}</dd>

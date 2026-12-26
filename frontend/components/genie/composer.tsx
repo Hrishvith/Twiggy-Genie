@@ -32,7 +32,7 @@ export function Composer({
   };
   return (
     <>
-      {voice.error && <p className="px-3 pt-2 text-xs text-destructive">{voice.error}</p>}
+      {voice.error && <p className="px-4 pt-2 text-sm text-destructive">{voice.error}</p>}
       <form
         className="flex items-end gap-2 border-t bg-background p-3"
         onSubmit={(e) => {
@@ -51,9 +51,9 @@ export function Composer({
           }}
           rows={1}
           maxLength={1000}
-          placeholder="What are you craving? (English, Hindi or Hinglish)"
+          placeholder="What are you craving?"
           aria-label="Message Genie"
-          className="max-h-40 min-h-11 flex-1 resize-none rounded-2xl border bg-card px-4 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/50 field-sizing-content"
+          className="max-h-40 min-h-12 flex-1 resize-none rounded-xl border border-input bg-card px-4 py-3 text-base outline-none field-sizing-content"
         />
         {voice.supported && (
           <div className="flex flex-col items-center gap-0.5">
@@ -74,7 +74,7 @@ export function Composer({
             </Button>
             <button
               type="button"
-              className="text-xs font-medium text-muted-foreground hover:text-primary"
+              className="touch-target rounded-sm text-xs font-semibold text-muted-foreground hover:text-primary"
               onClick={() => setLang(lang === "en-IN" ? "hi-IN" : "en-IN")}
               aria-label={`Voice language: ${lang === "en-IN" ? "English" : "Hindi"}. Click to switch.`}
             >

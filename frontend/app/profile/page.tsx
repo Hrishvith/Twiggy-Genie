@@ -69,7 +69,7 @@ export default function ProfilePage() {
   if (!me) return <AppHeader />;
   return (
     <div className="min-h-dvh">
-      <AppHeader me={me}>
+      <AppHeader>
         <Button variant="ghost" size="sm" onClick={logout}>
           <LogOut /> Log out
         </Button>

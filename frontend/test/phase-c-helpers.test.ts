@@ -1,0 +1,127 @@
+import { describe, expect, it } from "vitest";
+import { filterRules, hiddenSummary, plainBlockReason } from "../lib/ui/filter-summary";
+import { clarifyOptions } from "../lib/ui/quick-replies";
+import { starterPrompts } from "../lib/ui/starter-prompts";
+import { dishNamesFrom, traceArguments, traceLabel } from "../lib/ui/trace-label";
+
+describe("starterPrompts", () => {
+  it("gives four prompts that name the diet, meal and city", () => {
+    const prompts = starterPrompts({ diet: "veg", city: "Bengaluru", slot: "dinner" });
+    expect(prompts).toHaveLength(4);
+    expect(prompts[0]).toBe("Veg dinner for 2 under ₹400");
+    expect(prompts[1]).toBe("Best-rated South Indian in Bengaluru");
+  });
+
+  it("leaves the diet word out for non-veg users", () => {
+    expect(starterPrompts({ diet: "nonveg", city: "Delhi", slot: "lunch" })[0]).toBe(
+      "Lunch for 2 under ₹400",
+    );
+  });
+
+  it("never suggests a cuisine with no Jain dishes in that city", () => {
+    expect(starterPrompts({ diet: "jain", city: "Mumbai", slot: "dinner" })[1]).toBe(
+      "Best-rated South Indian in Mumbai",
+    );
+    expect(starterPrompts({ diet: "veg", city: "Mumbai", slot: "dinner" })[1]).toBe(
+      "Best-rated street food in Mumbai",
+    );
+  });
+});
+
+describe("clarifyOptions", () => {
+  it("reads a bulleted list", () => {
+    expect(
+      clarifyOptions("What are you in the mood for?\n- Masala dosa\n- Paneer tikka\n- Chaat"),
+    ).toEqual(["Masala dosa", "Paneer tikka", "Chaat"]);
+  });
+
+  it("reads bold options and trims descriptions", () => {
+    expect(
+      clarifyOptions(
+        "Would you like **South Indian** (light), **North Indian** or **some chaat**?",
+      ),
+    ).toEqual(["South Indian", "North Indian", "Chaat"]);
+  });
+
+  it("reads 'A, B or C?'", () => {
+    expect(clarifyOptions("Sure! Would you like dosa, biryani or chaat?")).toEqual([
+      "Dosa",
+      "Biryani",
+      "Chaat",
+    ]);
+  });
+
+  it("drops filler words such as 'or maybe some' (seen in a real reply)", () => {
+    expect(
+      clarifyOptions(
+        "Would you like some comforting veg Biryani, a creamy Paneer Tikka, or maybe some Dosa? Let me know!",
+      ),
+    ).toEqual(["Comforting veg Biryani", "Creamy Paneer Tikka", "Dosa"]);
+  });
+
+  it("returns nothing when there are no clear options", () => {
+    expect(clarifyOptions("What would you like to eat?")).toEqual([]);
+    expect(clarifyOptions("Here is your order preview. Shall I place it?")).toEqual([]);
+  });
+
+  it("keeps at most three and drops long sentences", () => {
+    const text =
+      "- A\n- Dosa\n- Idli\n- Vada\n- A very long option that is really a full sentence here";
+    expect(clarifyOptions(text)).toEqual(["Dosa", "Idli", "Vada"]);
+  });
+});
+
+describe("filter summary", () => {
+  it("says which rules are on", () => {
+    expect(filterRules({ diet: "veg", allergens: ["peanut", "tree_nut"], open_now: true })).toBe(
+      "Veg only · no peanut, tree nut · open now",
+    );
+    expect(filterRules({ diet: "nonveg", allergens: [] })).toBe("");
+  });
+
+  it("counts what was hidden", () => {
+    expect(hiddenSummary({ by_diet: 7, by_allergens: 2, closed_restaurants: 1 })).toBe(
+      "7 dishes hidden for your diet, 2 for your allergies, 1 closed restaurant",
+    );
+    expect(hiddenSummary({ by_diet: 0, by_allergens: 0, closed_restaurants: 0 })).toBe("");
+  });
+
+  it("speaks to the user, not about them", () => {
+    expect(plainBlockReason("This is egg, but the user's diet is veg.")).toBe(
+      "This is egg, but your diet is veg.",
+    );
+    expect(plainBlockReason("Contains dairy, which the user is allergic to.")).toBe(
+      "Contains dairy, which you are allergic to.",
+    );
+  });
+});
+
+describe("traceArguments", () => {
+  it("lists arguments in plain words with rupees", () => {
+    expect(
+      traceArguments({ query: "dosa", max_price: 400, veg_only: true, cuisine: undefined }),
+    ).toEqual(["query: dosa", "max_price: ₹400", "veg_only: true"]);
+  });
+
+  it("never shows anything that looks like a credential", () => {
+    expect(
+      traceArguments({ token: "tg_live_x", api_key: "k", Authorization: "Bearer y", q: "a" }),
+    ).toEqual(["q: a"]);
+  });
+
+  it("handles no arguments", () => {
+    expect(traceArguments({})).toEqual([]);
+    expect(traceArguments(undefined)).toEqual([]);
+  });
+});
+
+describe("dish names in the trace", () => {
+  it("names a removed dish from an earlier result", () => {
+    const names = dishNamesFrom([
+      { restaurants: [{ top_matching_dishes: [{ id: "D1209", name: "Chole Bhature (Combo)" }] }] },
+      { cart: { items: [] } },
+    ]);
+    const label = traceLabel("update_cart_item", { dish_id: "D1209", quantity: 0 }, {}, names);
+    expect(label.action).toBe("Remove Chole Bhature (Combo)");
+  });
+});

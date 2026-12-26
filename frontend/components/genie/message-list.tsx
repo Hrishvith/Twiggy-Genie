@@ -1,8 +1,15 @@
-/** The conversation: user bubbles on the right, Genie's text and tool cards on the left. */
+/**
+ * The conversation: user bubbles on the right, Genie's text and tool cards on the left.
+ * After a clarifying question (an ASK turn, see lib/agent/policy.ts) its options become buttons.
+ * Screen readers hear each finished reply once, through a hidden live region.
+ */
 import { useEffect, useRef } from "react";
+import { messageText } from "@/lib/agent/facts";
 import type { GenieMessage } from "@/lib/agent/types";
 import type { TraceEntry } from "@/lib/ui/derive";
+import { clarifyOptions } from "@/lib/ui/quick-replies";
 import { cn } from "@/lib/utils";
+import { QuickReplies } from "./quick-replies";
 import { RichText } from "./rich-text";
 import { ToolResult } from "./tool-result";
 
@@ -12,18 +19,16 @@ export type Suggestion = { label: string; text: string };
 export function MessageList({
   messages,
   trace,
-  name,
   busy,
   onSend,
+  empty,
   footer,
-  suggestions,
 }: {
-  suggestions: Suggestion[];
   messages: GenieMessage[];
   trace: TraceEntry[];
-  name: string;
   busy: boolean;
   onSend: (text: string) => void;
+  empty: React.ReactNode;
   footer?: React.ReactNode;
 }) {
   const end = useRef<HTMLDivElement>(null);
@@ -33,30 +38,13 @@ export function MessageList({
     end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, footer]);
   const entries = new Map(trace.map((e) => [e.id, e]));
+  const last = messages.at(-1);
+  const finished = !busy && last?.role === "assistant" ? last : undefined;
+  const options = finished?.metadata?.move === "ASK" ? clarifyOptions(messageText(finished)) : [];
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-5">
-      {messages.length === 0 && (
-        <div className="mx-auto mt-6 flex max-w-md flex-col items-center gap-4 text-center">
-          <p className="font-heading text-3xl font-semibold">Hi {name.split(" ")[0]}, hungry?</p>
-          <p className="text-sm text-muted-foreground">
-            Tell me what you feel like. I only show food that fits your diet and allergies, and I
-            never order without your yes.
-          </p>
-          <div className="flex flex-wrap justify-center gap-2">
-            {suggestions.map((s) => (
-              <button
-                key={s.label}
-                type="button"
-                onClick={() => onSend(s.text)}
-                className="rounded-full border bg-card px-3 py-1.5 text-sm transition hover:border-primary hover:text-primary"
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+    <div className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-6">
+      {messages.length === 0 && empty}
       {messages.map((message) => (
         <div
           key={message.id}
@@ -71,10 +59,10 @@ export function MessageList({
                 <div
                   key={i}
                   className={cn(
-                    "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm",
+                    "max-w-[85%] rounded-xl px-4 py-3",
                     message.role === "user"
-                      ? "rounded-br-md bg-primary text-primary-foreground"
-                      : "rounded-bl-md border bg-card",
+                      ? "rounded-br-sm bg-primary text-primary-foreground"
+                      : "rounded-bl-sm border bg-card shadow-card",
                   )}
                 >
                   {message.role === "user" ? part.text : <RichText text={part.text} />}
@@ -84,7 +72,7 @@ export function MessageList({
             if (part.type === "dynamic-tool") {
               const entry = entries.get(part.toolCallId);
               return entry ? (
-                <div key={i} className="w-full max-w-[min(100%,40rem)]">
+                <div key={i} className="w-full max-w-[min(100%,44rem)]">
                   <ToolResult entry={entry} onSend={onSend} />
                 </div>
               ) : null;
@@ -93,21 +81,26 @@ export function MessageList({
           })}
         </div>
       ))}
-      {busy && messages.at(-1)?.role === "user" && (
+      <QuickReplies options={options} disabled={busy} onSend={onSend} />
+      {busy && last?.role === "user" && (
         <div
-          className="flex items-center gap-1 rounded-2xl border bg-card px-4 py-3"
+          className="flex w-fit items-center gap-1 rounded-xl border bg-card px-4 py-3"
+          role="status"
           aria-label="Genie is thinking"
         >
           {[0, 150, 300].map((delay) => (
             <span
               key={delay}
-              className="size-1.5 animate-bounce rounded-full bg-primary"
+              className="size-2 animate-bounce rounded-full bg-primary"
               style={{ animationDelay: `${delay}ms` }}
             />
           ))}
         </div>
       )}
       {footer}
+      <p className="sr-only" aria-live="polite">
+        {finished ? `Genie: ${messageText(finished)}` : ""}
+      </p>
       <div ref={end} />
     </div>
   );

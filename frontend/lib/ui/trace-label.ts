@@ -90,7 +90,13 @@ export function refusalText(code: string, message: string): string {
   return HELD_BY_GENIE[code] ?? REFUSED_BY_SERVER[code] ?? message;
 }
 
-export function traceLabel(name: string, rawInput: unknown, rawOutput: unknown): TraceLabel {
+export function traceLabel(
+  name: string,
+  rawInput: unknown,
+  rawOutput: unknown,
+  /** Dish names seen earlier in the trace (dishNamesFrom), for a removed dish's name. */
+  knownNames: Map<string, string> = new Map(),
+): TraceLabel {
   const input = asData(rawInput);
   const output = asData(rawOutput);
   const cartItems = asData(output.cart).items;
@@ -120,7 +126,7 @@ export function traceLabel(name: string, rawInput: unknown, rawOutput: unknown):
         outcome: cartOutcome(output),
       };
     case "update_cart_item": {
-      const dish = dishName(input.dish_id, cartItems);
+      const dish = knownNames.get(String(input.dish_id)) ?? dishName(input.dish_id, cartItems);
       return {
         action: input.quantity === 0 ? `Remove ${dish}` : `Change ${dish} to ${input.quantity}`,
         outcome: cartOutcome(output),
@@ -271,4 +277,51 @@ export function traceDetails(
 function restaurantLine(value: unknown): string {
   const r = asData(value);
   return `${r.name} · ${r.cuisine} · ★${r.rating}`;
+}
+
+/** Argument names that could hold a credential. Never shown, whatever a tool is sent. */
+const SECRET_KEY = /token|secret|password|authorization|api[_-]?key|cookie/i;
+
+/**
+ * The arguments Genie sent to a tool, as "name: value" lines for the trace ("query: dosa",
+ * "max_total: ₹400"). Lists are joined, empty values skipped, anything secret-looking left out.
+ */
+export function traceArguments(input: unknown): string[] {
+  if (!input || typeof input !== "object") return [];
+  return Object.entries(input as Record<string, unknown>)
+    .filter(([key, value]) => !SECRET_KEY.test(key) && value !== undefined && value !== null)
+    .filter(([, value]) => !(Array.isArray(value) && value.length === 0) && value !== "")
+    .map(([key, value]) => `${key}: ${argumentValue(key, value)}`);
+}
+
+function argumentValue(key: string, value: unknown): string {
+  if (Array.isArray(value)) return value.map(String).join(", ");
+  if (typeof value === "number" && /price|total|budget/.test(key)) return rupees(value);
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+/**
+ * dish id → name from every result so far: search results, menus and carts. A removed dish is
+ * no longer in the cart that update_cart_item returns, so its name has to come from earlier.
+ */
+export function dishNamesFrom(outputs: unknown[]): Map<string, string> {
+  const names = new Map<string, string>();
+  const note = (id: unknown, name: unknown) => {
+    if (typeof id === "string" && typeof name === "string") names.set(id, name);
+  };
+  for (const raw of outputs) {
+    const output = asData(raw);
+    const restaurants = Array.isArray(output.restaurants) ? output.restaurants : [];
+    for (const r of restaurants) {
+      for (const d of asList(asData(r).top_matching_dishes)) note(d.id, d.name);
+    }
+    for (const d of asList(output.dishes)) note(d.id, d.name);
+    for (const item of asList(asData(output.cart).items)) note(item.dish_id, item.name);
+  }
+  return names;
+}
+
+function asList(value: unknown): Record<string, unknown>[] {
+  return Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
 }

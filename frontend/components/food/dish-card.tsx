@@ -1,66 +1,82 @@
 "use client";
 /**
- * One dish with its diet mark, allergens and spice, and why it is blocked if it is.
- * In the chat, safe dishes also get an "Add" button (lib/ui/cart-actions.tsx).
+ * One dish from a tool result: cuisine tile, name, restaurant and cuisine, price, rating, ETA,
+ * spice, diet mark and allergens. Safe dishes get an "Add" button (lib/ui/cart-actions.tsx);
+ * unsafe ones show a disabled button and the server's reason in plain words.
+ * Lists of dishes are keyed by dish id: names repeat inside one restaurant.
  */
-import { Clock, Flame, Loader2, Plus, Star } from "lucide-react";
+import { Ban, Clock, Flame, Loader2, Plus, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCartActions } from "@/lib/ui/cart-actions";
-import type { Dish } from "@/lib/ui/shapes";
 import { rupees } from "@/lib/ui/derive";
+import { plainBlockReason } from "@/lib/ui/filter-summary";
+import type { Dish } from "@/lib/ui/shapes";
 import { cn } from "@/lib/utils";
+import { CuisineTile } from "./cuisine-tile";
 import { allergenName, DietMark } from "./diet-mark";
 
-export function DishCard({ dish }: { dish: Dish }) {
+export type DishPlace = { name: string; cuisine: string };
+
+export function DishCard({ dish, place }: { dish: Dish; place: DishPlace }) {
+  const blocked = !dish.safe_for_you;
   return (
     <div
       className={cn(
-        "flex flex-col gap-1.5 rounded-xl border bg-card p-3 text-sm",
-        !dish.safe_for_you && "border-dashed bg-muted/50 opacity-75",
+        "flex flex-col gap-2 rounded-lg border bg-card p-3 shadow-card",
+        blocked && "border-dashed bg-muted shadow-none",
       )}
     >
-      <div className="flex items-start gap-2">
-        <DietMark vegType={dish.veg_type} className="mt-0.5" />
-        <span className="flex-1 font-medium leading-snug">{dish.name}</span>
-        <span className="font-semibold">{rupees(dish.price)}</span>
+      <div className="flex items-start gap-3">
+        <CuisineTile cuisine={place.cuisine} />
+        <div className="min-w-0 flex-1">
+          <p className="flex items-start gap-2 font-semibold leading-snug">
+            <DietMark vegType={dish.veg_type} className="mt-1" />
+            <span className="flex-1">{dish.name}</span>
+            <span>{rupees(dish.price)}</span>
+          </p>
+          <p className="truncate text-sm text-muted-foreground">
+            {place.name} · {place.cuisine}
+          </p>
+        </div>
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span className="inline-flex items-center gap-1">
-          <Star className="size-3 fill-current text-rating" /> {dish.rating.toFixed(1)}
+          <Star className="size-4 fill-current text-rating" aria-hidden />
+          <span className="sr-only">Rating</span> {dish.rating.toFixed(1)}
         </span>
         <span className="inline-flex items-center gap-1">
-          <Clock className="size-3" /> {dish.eta_minutes} min
+          <Clock className="size-4" aria-hidden /> {dish.eta_minutes} min
         </span>
         <SpiceLevel level={dish.spice_level} />
-        <span className="font-mono text-xs opacity-70">{dish.id}</span>
       </div>
       <AllergenBadges allergens={dish.allergens} jain={dish.jain_friendly} />
-      {!dish.safe_for_you && (
-        <p className="text-xs font-medium text-destructive">
-          Not for you: {dish.blocked_reasons.map((r) => r.message).join(" ")}
+      {blocked && (
+        <p className="text-sm font-medium text-destructive">
+          Not for you: {dish.blocked_reasons.map((r) => plainBlockReason(r.message)).join(" ")}
         </p>
       )}
-      {dish.safe_for_you && <AddButton dish={dish} />}
+      <AddButton dish={dish} blocked={blocked} />
     </div>
   );
 }
 
-/** Adds one of this dish to the cart directly; the server checks it like any add_to_cart. */
-function AddButton({ dish }: { dish: Dish }) {
+/** Adds one of this dish directly; the server checks it like any add_to_cart. */
+function AddButton({ dish, blocked }: { dish: Dish; blocked: boolean }) {
   const actions = useCartActions();
   if (!actions) return null;
   const pending = actions.pendingDishId === dish.id;
   return (
     <Button
-      size="xs"
-      variant="outline"
-      className="mt-0.5 self-end"
-      disabled={actions.disabled || pending}
+      size="sm"
+      variant={blocked ? "outline" : "default"}
+      className="self-end"
+      disabled={blocked || actions.disabled || pending}
       onClick={() => void actions.add(dish.id, dish.name)}
-      aria-label={`Add ${dish.name} to cart`}
+      aria-label={blocked ? `${dish.name} cannot be added` : `Add ${dish.name} to cart`}
     >
-      {pending ? <Loader2 className="animate-spin" /> : <Plus />} Add
+      {pending ? <Loader2 className="animate-spin" /> : blocked ? <Ban /> : <Plus />}{" "}
+      {blocked ? "Blocked" : "Add"}
     </Button>
   );
 }
@@ -68,21 +84,16 @@ function AddButton({ dish }: { dish: Dish }) {
 export function SpiceLevel({ level }: { level: number }) {
   if (level === 0) return <span>Not spicy</span>;
   return (
-    <span
-      className="inline-flex items-center"
-      aria-label={`Spice ${level} of 5`}
-      title={`Spice ${level} of 5`}
-    >
-      {Array.from({ length: level }, (_, i) => (
-        <Flame key={i} className="size-3 fill-primary/80 text-primary" />
-      ))}
+    <span className="inline-flex items-center gap-1">
+      <Flame className="size-4 fill-primary/20 text-primary" aria-hidden />
+      Spice {level}/5
     </span>
   );
 }
 
 export function AllergenBadges({ allergens, jain }: { allergens: string[]; jain?: boolean }) {
   if (allergens.length === 0 && !jain) {
-    return <span className="text-xs text-muted-foreground">No listed allergens</span>;
+    return <span className="text-sm text-muted-foreground">No listed allergens</span>;
   }
   return (
     <div className="flex flex-wrap gap-1">
@@ -93,7 +104,7 @@ export function AllergenBadges({ allergens, jain }: { allergens: string[]; jain?
       )}
       {allergens.map((a) => (
         <Badge key={a} variant="secondary" className="font-normal">
-          {allergenName(a)}
+          Contains {allergenName(a)}
         </Badge>
       ))}
     </div>
