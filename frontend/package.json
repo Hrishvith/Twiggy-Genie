@@ -13,6 +13,7 @@
     "@ai-sdk/groq": "^4.0.101",
     "@ai-sdk/mcp": "^2.0.121",
     "@ai-sdk/react": "^4.0.213",
+    "@react-three/fiber": "9.8.2",
     "@twiggy/core": "workspace:*",
     "ai": "^7.1.17",
     "class-variance-authority": "^0.7.1",
@@ -23,6 +24,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwind-merge": "^3.7.3",
+    "three": "0.188.0",
     "tw-animate-css": "^1.5.0",
     "zod": "^4.6.7"
   },
@@ -31,6 +33,7 @@
     "@twiggy/api": "workspace:*",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
     "shadcn": "4.24.1",
     "tailwindcss": "4.3.3",
     "undici": "^7.30.5",
