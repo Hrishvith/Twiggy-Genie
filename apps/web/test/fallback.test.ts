@@ -31,6 +31,35 @@ describe("fallbackReply", () => {
     expect(fallbackReply([event("preview_order"), event("place_order")])).toContain("is placed");
   });
 
+  it("after an add, says what is in the cart and offers the preview (intent 5 run 1)", () => {
+    const cart = {
+      items: [{ name: "Paneer Butter Masala (Combo)", quantity: 10 }],
+      total: 2860,
+    };
+    const added: ToolEvent = { ...event("add_to_cart"), result: { cart } };
+    expect(fallbackReply([event("search_restaurants"), added])).toBe(
+      "Your cart now has 10 × Paneer Butter Masala (Combo) (₹2860 total). Shall I show you the order preview?",
+    );
+  });
+
+  it("lists at most three dishes", () => {
+    const items = ["A", "B", "C", "D", "E"].map((name) => ({ name, quantity: 1 }));
+    const added: ToolEvent = {
+      ...event("update_cart_item"),
+      result: { cart: { items, total: 500 } },
+    };
+    expect(fallbackReply([added])).toContain("1 × A, 1 × B, 1 × C and 2 more (₹500 total)");
+  });
+
+  it("an empty cart or a cart without the fields falls back to asking for a dish", () => {
+    const cleared: ToolEvent = {
+      ...event("clear_cart"),
+      result: { cart: { items: [], total: 0 } },
+    };
+    expect(fallbackReply([cleared])).toContain("Tell me a dish or a cuisine");
+    expect(fallbackReply([event("add_to_cart")])).toContain("Tell me a dish or a cuisine");
+  });
+
   it("asks for a dish when nothing changed", () => {
     expect(fallbackReply([])).toContain("Tell me a dish or a cuisine");
   });

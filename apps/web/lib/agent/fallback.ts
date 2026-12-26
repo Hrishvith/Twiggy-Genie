@@ -19,7 +19,23 @@ export function fallbackReply(turnEvents: ToolEvent[]): string {
   if (last?.name === "place_order") {
     return "Your order is placed. You can follow it in the tracker above.";
   }
+  // After an add or a change, say what the server says is in the cart (EVAL_LOG: intent 5).
+  const cart = cartOf(last);
+  if (cart && cart.items.length > 0) {
+    const shown = cart.items.slice(0, 3).map((i) => `${i.quantity} × ${i.name}`);
+    const more = cart.items.length > 3 ? ` and ${cart.items.length - 3} more` : "";
+    return `Your cart now has ${shown.join(", ")}${more} (₹${cart.total} total). Shall I show you the order preview?`;
+  }
   return "I couldn't settle on a good match this time. Tell me a dish or a cuisine and I'll try again.";
+}
+
+type CartSummary = { items: { name: string; quantity: number }[]; total: number };
+
+/** The cart a cart tool returned, if it has the fields the message needs. */
+function cartOf(event: ToolEvent | undefined): CartSummary | undefined {
+  const cart = (event?.result as { cart?: Partial<CartSummary> } | undefined)?.cart;
+  if (!Array.isArray(cart?.items) || typeof cart.total !== "number") return undefined;
+  return { items: cart.items, total: cart.total };
 }
 
 /** Passes the stream through; if it reaches its end with no text, adds `reply()` before the end. */
