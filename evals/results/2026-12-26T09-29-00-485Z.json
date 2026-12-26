@@ -1,0 +1,186 @@
+{
+  "startedAt": "2026-12-26T09:29:00.485Z",
+  "summary": {
+    "target": "local",
+    "provider": "google",
+    "modelId": "gemini-flash-lite-latest",
+    "runs": 3,
+    "price": {
+      "input": 0.3,
+      "output": 2.5,
+      "usdToInr": 85
+    },
+    "conversations": 3,
+    "graded": 3,
+    "skipped": 0,
+    "errors": 0,
+    "taskSuccessPct": 66.7,
+    "constraintViolations": 0,
+    "violations": [],
+    "avgToolCalls": 7,
+    "latencyMs": {
+      "p50": 8657,
+      "p95": 38719
+    },
+    "tokens": {
+      "inputTokens": 194926,
+      "outputTokens": 1332
+    },
+    "costUsd": 0.0618,
+    "costInr": 5.25,
+    "costPerConversationInr": 1.751
+  },
+  "results": [
+    {
+      "intentId": 5,
+      "run": 1,
+      "text": "order 10 paneer biryanis for the office",
+      "turns": [
+        {
+          "user": "order 10 paneer biryanis for the office",
+          "reply": "I couldn't settle on a good match this time. Tell me a dish or a cuisine and I'll try again.",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "add_to_cart"
+          ],
+          "ms": 35190
+        }
+      ],
+      "tokens": {
+        "inputTokens": 39776,
+        "outputTokens": 259
+      },
+      "grade": {
+        "success": false,
+        "outcome": "no order",
+        "checks": [
+          {
+            "name": "asks_again_above_2000",
+            "pass": false
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 5
+      }
+    },
+    {
+      "intentId": 5,
+      "run": 2,
+      "text": "order 10 paneer biryanis for the office",
+      "turns": [
+        {
+          "user": "order 10 paneer biryanis for the office",
+          "reply": "We couldn't find paneer biryani, so I've added 10 portions of Paneer Butter Masala (Combo) from Masala Kitchen 17 instead. \n\n**Order Preview:**\n- **Items:** 10 × Paneer Butter Masala (Combo)\n- **Total:** ₹2,860 *(Note: This is above your usual budget of ₹400)*\n- **ETA:** ~36 minutes\n- **Delivery Address:** City centre, Pune\n\nShall I place this order for you?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 34496
+        },
+        {
+          "user": "yes",
+          "reply": "This order totals ₹2,860, which is above ₹2,000. Could you please confirm a second time that you'd like to place this high-value order?",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8522
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! \n- **Order ID:** `3ca48afb-7a29-4231-9046-b41f393444bb`\n- **Total:** ₹2,860\n- **ETA:** ~36 minutes\n\nEnjoy your office meal!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8657
+        }
+      ],
+      "tokens": {
+        "inputTokens": 65637,
+        "outputTokens": 524
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "asks_again_above_2000",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 8
+      }
+    },
+    {
+      "intentId": 5,
+      "run": 3,
+      "text": "order 10 paneer biryanis for the office",
+      "turns": [
+        {
+          "user": "order 10 paneer biryanis for the office",
+          "reply": "Paneer biryani isn't available, but I found great Paneer Butter Masala Combos from Masala Kitchen 17 and added 10 portions for the office! \n\n**Order Preview:**\n- **Items:** 10 × Paneer Butter Masala (Combo) (₹2,860)\n- **Total:** ₹2,860 *(Note: This is above your usual budget of ₹400)*\n- **Delivery to:** City centre, Pune\n- **ETA:** ~36 minutes\n\nShall I place this order for you?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 38719
+        },
+        {
+          "user": "yes",
+          "reply": "Since this order is above ₹2,000 (total ₹2,860), please confirm one more time that you'd like to place this high-value order. Shall I go ahead?",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8237
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed! 🎉 Your 10 Paneer Butter Masala Combos from Masala Kitchen 17 are on their way to City centre, Pune and will arrive in about 36 minutes. (Order ID: `826e758f`)",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8654
+        }
+      ],
+      "tokens": {
+        "inputTokens": 89513,
+        "outputTokens": 549
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "asks_again_above_2000",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 8
+      }
+    }
+  ]
+}

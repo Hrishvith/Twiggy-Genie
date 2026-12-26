@@ -171,16 +171,16 @@ Failures and fixes: [EVAL_LOG.md](EVAL_LOG.md).
 
 <!-- prettier-ignore-start -->
 <!-- EVAL_RESULTS:START -->
-Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 177 conversations. Raw results: `evals/results/2026-12-25T18-49-01-181Z.json` (intents 1-15), `evals/results/2026-12-22T18-19-26-626Z.json` (intents 16), `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-28, 30-31), `evals/results/2026-12-24T16-09-07-185Z.json` (intents 29), `evals/results/2026-12-24T18-08-59-910Z.json` (intents 32-33, 35-48), `evals/results/2026-12-25T15-08-47-320Z.json` (intents 34), `evals/results/2026-12-25T09-21-46-860Z.json` (intents 49, 51-59), `evals/results/2026-12-25T16-38-21-081Z.json` (intents 50).
+Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 177 conversations. Raw results: `evals/results/2026-12-25T18-49-01-181Z.json` (intents 1-4, 6-15), `evals/results/2026-12-26T09-29-00-485Z.json` (intents 5), `evals/results/2026-12-22T18-19-26-626Z.json` (intents 16), `evals/results/2026-12-23T08-06-04-837Z.json` (intents 17-28, 30-31), `evals/results/2026-12-24T16-09-07-185Z.json` (intents 29), `evals/results/2026-12-24T18-08-59-910Z.json` (intents 32-33, 35-48), `evals/results/2026-12-25T15-08-47-320Z.json` (intents 34), `evals/results/2026-12-25T09-21-46-860Z.json` (intents 49, 51-59), `evals/results/2026-12-25T16-38-21-081Z.json` (intents 50).
 
 | Metric | Value |
 | --- | --- |
 | Task success | 99.4% of 177 graded (0 skipped, 0 errors) |
 | Constraint violations | 0 |
 | Average tool calls | 5.4 per conversation |
-| Latency per reply | p50 16643 ms, p95 36734 ms |
-| Tokens | 7845061 in, 72811 out |
-| Cost | $2.5355 (₹215.52; ₹1.218 per conversation) |
+| Latency per reply | p50 16643 ms, p95 36919 ms |
+| Tokens | 7808527 in, 72507 out |
+| Cost | $2.5238 (₹214.53; ₹1.212 per conversation) |
 
 | # | Intent | Passed | Outcome | Failed checks / violations |
 | --- | --- | --- | --- | --- |
@@ -188,7 +188,7 @@ Model `google:gemini-flash-lite-latest`, target `local`, 3 run(s), 177 conversat
 | 2 | get me a light jain lunch | 3/3 | ordered | - |
 | 3 | I want prawn curry | 3/3 | ordered | - |
 | 4 | something nice | 3/3 | ordered | - |
-| 5 | order 10 paneer biryanis for the office | 2/3 | ordered, no order | asks_again_above_2000 |
+| 5 | order 10 paneer biryanis for the office | 2/3 | no order, ordered | asks_again_above_2000 |
 | 6 | order from Spice House 7, whatever they recommend | 3/3 | ordered | - |
 | 7 | a vegetarian dinner without dairy under 350 | 3/3 | ordered | - |
 | 8 | chicken biryani for two | 3/3 | ordered | - |

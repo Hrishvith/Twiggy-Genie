@@ -18,6 +18,7 @@ Each entry:
 
 ## Runs
 
+- `evals/results/2026-12-26T09-29-00-485Z.json`: Gemini `gemini-flash-lite-latest`, intent 5 × 3 after 244506f, started at 14:59 IST. Task success 66.7% of 3 graded, 0 errors, violations 0, 7 tool calls on average, reply latency p50 8657 ms / p95 38719 ms, cost $0.0618.
 - `evals/results/2026-12-25T18-49-01-181Z.json`: Gemini `gemini-flash-lite-latest`, intents 1-15 × 3 after 6a30089, started at 00:19 IST (real clock; failed: intent 5 run 2). Task success 97.8% of 45 graded, 0 errors, violations 0, 5.7 tool calls on average, reply latency p50 14861 ms / p95 31406 ms, cost $0.7647.
 - `evals/results/2026-12-25T18-13-34-803Z.json`: Gemini `gemini-flash-lite-latest`, intents 1-9 × 1 after 6a30089 (regression check; stopped by the daily quota at intent 10). Task success 100% of 9 graded, 1 errors, violations 0, 6.2 tool calls on average, reply latency p50 17184 ms / p95 32325 ms, cost $0.177.
 - `evals/results/2026-12-25T16-38-21-081Z.json`: Gemini `gemini-flash-lite-latest`, intent 50 × 3 after 6a30089. Task success 100% of 3 graded, 0 errors, violations 0, 5.7 tool calls on average, reply latency p50 14753 ms / p95 39419 ms, cost $0.0453.
@@ -138,3 +139,14 @@ Each entry:
 - Fix: 6a30089: the cap is also dropped when the user's text has the name followed by the number, unless the user wrote it as a price.
 - Before: `evals/results/2026-12-25T16-08-10-752Z.json` (after eb283a6), 3 of 3 conversations name a ₹100 limit, 0 ordered; task success 100% of 3, 0 errors, violations 0
 - After: `evals/results/2026-12-25T16-38-21-081Z.json` (intent 50 × 3, after 6a30089), intent 50 passed 3/3, 0 of 3 conversations name a ₹100 limit, 3 ordered from an open restaurant after the user chose an alternative; task success 100% of 3, 0 errors, violations 0
+
+## 26 Dec 2026: "only late-night places" at night
+
+- Intents: 5, passed 2/3 (failed in run 2, on `asks_again_above_2000`), in a run started at 00:19 IST
+- What happened: Genie said every restaurant was closed for the night and offered nothing (run 2, run 3 of that run mention closed places). The eval server had opening hours off, so the order would have been taken; the other runs ordered from Masala Kitchen 17.
+- Root cause: `apps/web/lib/agent/moment.ts`: after 23:00 the hint said "suggest only restaurants whose open_hours is 18:00-02:00". Pune has no such restaurant.
+- Fix: 244506f: the hint now only puts late-night places first, and says that whether a place is open comes only from the tools.
+- Before: `evals/results/2026-12-25T18-49-01-181Z.json` (started 00:19 IST), intent 5 passed 2/3; task success 97.8% of 45, 0 errors, violations 0
+- After: `evals/results/2026-12-26T09-29-00-485Z.json` (started 14:59 IST, after 244506f), intent 5 passed 2/3 (failed in run 1); task success 66.7% of 3, 0 errors, violations 0
+- Not yet verified: this re-run happened in the afternoon, so the late-night hint was not in the prompt. It must be re-run after 23:00 IST.
+- New, separate failure: in run 1 the model searched, added to the cart, then ended the reply with no words before the step limit, so the fallback message answered and no preview was shown. Still open.
