@@ -36,14 +36,14 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(vite@8.4.5(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
-  apps/api:
+  backend:
     dependencies:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.3
         version: 1.32.3(zod@4.6.7)
       '@twiggy/core':
         specifier: workspace:*
-        version: link:../../packages/core
+        version: link:../shared/core
       bcryptjs:
         specifier: ^3.0.3
         version: 3.0.3
@@ -82,7 +82,7 @@ importers:
         specifier: 18.7.0-beta.19
         version: 18.7.0-beta.19
 
-  apps/web:
+  frontend:
     dependencies:
       '@ai-sdk/google':
         specifier: ^4.0.148
@@ -98,7 +98,7 @@ importers:
         version: 4.0.213(react@19.3.1)(zod@4.6.7)
       '@twiggy/core':
         specifier: workspace:*
-        version: link:../../packages/core
+        version: link:../shared/core
       ai:
         specifier: ^7.1.17
         version: 7.1.17(zod@4.6.7)
@@ -138,7 +138,7 @@ importers:
         version: 4.3.3
       '@twiggy/api':
         specifier: workspace:*
-        version: link:../api
+        version: link:../backend
       '@types/react':
         specifier: ^19
         version: 19.3.4
@@ -158,26 +158,26 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(vite@8.4.5(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
 
-  packages/core:
+  shared/core:
     dependencies:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
 
-  packages/evals:
+  shared/evals:
     dependencies:
       '@modelcontextprotocol/sdk':
         specifier: 1.32.3
         version: 1.32.3(zod@4.6.7)
       '@twiggy/api':
         specifier: workspace:*
-        version: link:../../apps/api
+        version: link:../../backend
       '@twiggy/core':
         specifier: workspace:*
         version: link:../core
       '@twiggy/web':
         specifier: workspace:*
-        version: link:../../apps/web
+        version: link:../../frontend
       ai:
         specifier: ^7.1.17
         version: 7.1.17(zod@4.6.7)

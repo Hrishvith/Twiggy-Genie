@@ -89,6 +89,6 @@ export function clockAt(hhmm: string, realNow = () => Date.now()): () => Date {
 
 function required(env: Record<string, string | undefined>, key: string) {
   const value = env[key];
-  if (!value) throw new Error(`Set ${key} (see packages/evals/README.md).`);
+  if (!value) throw new Error(`Set ${key} (see shared/evals/README.md).`);
   return value;
 }

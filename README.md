@@ -29,7 +29,7 @@ Postgres, or use `TEST_DATABASE_URL` if it is set.
 Genie (the web app), in a second terminal. It needs an LLM key (Gemini or Groq free tier):
 
 ```bash
-cp apps/web/.env.example apps/web/.env.local   # then fill in the key
+cp frontend/.env.example frontend/.env.local   # then fill in the key
 pnpm --filter @twiggy/web dev                  # http://localhost:3000
 ```
 
@@ -90,7 +90,7 @@ Deploying: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 A chat at `/chat` that orders through our own `/mcp`, with the signed-in user's token, so it
 gets exactly the tools and guardrails an outside assistant gets. The agent lives in
-`apps/web/lib/agent` (plain TypeScript, reused by the evals):
+`frontend/lib/agent` (plain TypeScript, reused by the evals):
 
 | File               | Job                                                                         |
 | ------------------ | --------------------------------------------------------------------------- |
@@ -148,7 +148,7 @@ pnpm eval --target prod            # the live API (EVAL_API_URL, EVAL_DATABASE_U
 pnpm eval:report                   # one table from all result files (no model calls)
 ```
 
-Needs the LLM key from `apps/web/.env.local` and, for local runs, the database from
+Needs the LLM key from `frontend/.env.local` and, for local runs, the database from
 `pnpm db:local start` (migrated and seeded). For each intent the runner creates a fresh eval
 user, runs Genie headless (the same code as the web app) against a scripted user, and grades
 from the database. The scripted user sends any follow-up, says "yes" only when a confirmation is
@@ -160,7 +160,7 @@ waiting, and answers one question with a fixed reply. Graded:
 - **Task success**: the intent's own checks (`data/intents.json`, `data/intents_extra.json`)
   and no violations.
 - Average tool calls, latency per reply (p50/p95), tokens, and cost from
-  `packages/evals/pricing.ts`.
+  `shared/evals/pricing.ts`.
 
 Results go to `evals/results/<timestamp>.json` and the table below, which the runner rewrites.
 Free-tier quotas mean the intents often run in pieces: `pnpm eval:report` rebuilds the table
@@ -280,12 +280,13 @@ All routes need `Authorization: Bearer <token>` or the session cookie. Errors lo
 
 ## Layout
 
-| Path             | What it holds                                                             |
-| ---------------- | ------------------------------------------------------------------------- |
-| `packages/core`  | Rules without I/O: diet, allergens, ETA, hours, pricing, injection filter |
-| `apps/api`       | Express API, MCP server, database schema, migrations, seed                |
-| `apps/web`       | Genie: Next.js chat app and the agent (`lib/agent`)                       |
-| `packages/evals` | MCP contract tests, Genie end-to-end tests, eval runner (`src/run`)       |
-| `docs`           | Connecting MCP clients, deploying                                         |
-| `data`           | The contest dataset, unchanged                                            |
-| `CLAUDE.md`      | The build specification                                                   |
+| Path            | What it holds                                                             |
+| --------------- | ------------------------------------------------------------------------- |
+| `frontend`      | Genie: Next.js chat app and the agent (`lib/agent`)                       |
+| `backend`       | Express API, MCP server, database schema, migrations, seed                |
+| `shared/core`   | Rules without I/O: diet, allergens, ETA, hours, pricing, injection filter |
+| `shared/evals`  | MCP contract tests, Genie end-to-end tests, eval runner (`src/run`)       |
+| `data`          | The contest dataset, unchanged                                            |
+| `evals/results` | Raw eval results, one JSON file per run (see `EVAL_LOG.md`)               |
+| `docs`          | Connecting MCP clients, deploying                                         |
+| `CLAUDE.md`     | The build specification                                                   |

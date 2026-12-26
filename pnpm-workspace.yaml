@@ -1,6 +1,7 @@
 packages:
-  - "apps/*"
-  - "packages/*"
+  - "frontend"
+  - "backend"
+  - "shared/*"
 
 # Packages allowed to run install scripts (everything else is blocked by pnpm).
 onlyBuiltDependencies:

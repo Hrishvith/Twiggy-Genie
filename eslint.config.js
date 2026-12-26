@@ -19,5 +19,5 @@ export default tseslint.config(
     // A leading underscore marks a parameter that must exist but is not used.
     rules: { "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }] },
   },
-  { files: ["apps/web/**/*.tsx"], ...reactHooks.configs.flat.recommended },
+  { files: ["frontend/**/*.tsx"], ...reactHooks.configs.flat.recommended },
 );

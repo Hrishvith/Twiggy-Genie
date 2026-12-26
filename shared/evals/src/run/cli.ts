@@ -39,7 +39,7 @@ const concurrency = Math.max(1, Number(values.concurrency));
 const { provider, modelId } = modelSettings();
 const keyName = provider === "groq" ? "GROQ_API_KEY" : "GOOGLE_GENERATIVE_AI_API_KEY";
 if (!process.env[keyName]) {
-  console.error(`Set ${keyName} (in apps/web/.env.local or the environment) to run the evals.`);
+  console.error(`Set ${keyName} (in frontend/.env.local or the environment) to run the evals.`);
   process.exit(1);
 }
 

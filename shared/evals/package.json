@@ -6,7 +6,7 @@
     "typecheck": "tsc -p .",
     "test": "vitest run",
     "test:mcp-contract": "vitest run src/mcp-contract.test.ts",
-    "eval": "tsx --env-file-if-exists=../../.env --env-file-if-exists=../../apps/web/.env.local src/run/cli.ts",
+    "eval": "tsx --env-file-if-exists=../../.env --env-file-if-exists=../../frontend/.env.local src/run/cli.ts",
     "eval:report": "tsx src/run/report-cli.ts"
   },
   "dependencies": {

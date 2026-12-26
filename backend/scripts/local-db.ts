@@ -2,7 +2,7 @@
 import { fileURLToPath } from "node:url";
 import { localDatabaseUrl, startPostgres, stopPostgres } from "./postgres";
 
-const DATA_DIR = fileURLToPath(new URL("../../../.pgdata", import.meta.url));
+const DATA_DIR = fileURLToPath(new URL("../../.pgdata", import.meta.url));
 const PORT = 54329;
 
 const command = process.argv[2];

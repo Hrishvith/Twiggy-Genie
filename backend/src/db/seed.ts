@@ -70,7 +70,7 @@ export async function seed(db: Db) {
 }
 
 async function readData(fileName: string): Promise<unknown> {
-  const url = new URL(`../../../../data/${fileName}`, import.meta.url);
+  const url = new URL(`../../../data/${fileName}`, import.meta.url);
   return JSON.parse(await readFile(url, "utf8"));
 }
 
