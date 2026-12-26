@@ -57,6 +57,39 @@ function searchFilters(input: Data): string[] {
   return words;
 }
 
+/**
+ * A refusal in plain words, for the line under the card. Genie's own confirmation gate holds
+ * place_order until the user says yes: that is the safety rule working, not a failure.
+ */
+const HELD_BY_GENIE: Record<string, string> = {
+  USER_HAS_NOT_CONFIRMED: "Held until you say yes: Genie never orders without it",
+  NO_PREVIEW_SHOWN: "Held: no order preview was shown yet",
+  NOT_THE_LATEST_PREVIEW: "Held: that was an older preview, not the latest one",
+  CART_CHANGED_SINCE_PREVIEW: "Held: the cart changed after the preview",
+};
+
+const REFUSED_BY_SERVER: Record<string, string> = {
+  DIET_CONFLICT: "Refused: doesn't fit your diet",
+  ALLERGEN_CONFLICT: "Refused: contains something you're allergic to",
+  RESTAURANT_CLOSED: "Refused: the restaurant is closed",
+  RESTAURANT_MISMATCH: "Refused: the cart has dishes from another restaurant",
+  OVER_MAX_TOTAL: "Refused: over the price limit you gave",
+  HIGH_VALUE_CONFIRMATION_REQUIRED: "Over ₹2,000: needs a second yes",
+  CONFIRMATION_EXPIRED: "The preview expired: needs a fresh one",
+  CONFIRMATION_NOT_FOUND: "Unknown preview: needs a fresh one",
+  PREVIEW_STALE: "The cart changed: needs a fresh preview",
+  CART_EMPTY: "The cart is empty",
+  NOT_IN_CART: "That dish isn't in the cart",
+  QUANTITY_LIMIT: "Too many: at most 20 of a dish",
+  CANCEL_NOT_ALLOWED: "Too late to cancel: it's already being prepared",
+  NOT_FOUND: "Not found",
+};
+
+/** The refusal sentence: our wording for known codes, else the server's own message. */
+export function refusalText(code: string, message: string): string {
+  return HELD_BY_GENIE[code] ?? REFUSED_BY_SERVER[code] ?? message;
+}
+
 export function traceLabel(name: string, rawInput: unknown, rawOutput: unknown): TraceLabel {
   const input = asData(rawInput);
   const output = asData(rawOutput);
@@ -120,7 +153,7 @@ export function traceLabel(name: string, rawInput: unknown, rawOutput: unknown):
         outcome: output.order_id
           ? output.already_placed
             ? "Already placed: same order, no duplicate"
-            : `Order placed · ${statusWords(output.status)}`
+            : `Order placed · arrives in about ${output.eta_minutes} min`
           : undefined,
       };
     case "track_order":

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { traceLabel } from "../lib/ui/trace-label";
+import { refusalText, traceLabel } from "../lib/ui/trace-label";
 
 const cart = (items: { dish_id: string; name: string; quantity: number }[], total: number) => ({
   cart: { items, total },
@@ -49,9 +49,12 @@ describe("traceLabel", () => {
 
   it("place_order and track_order: statuses in plain words", () => {
     expect(
-      traceLabel("place_order", { confirmation_id: "x" }, { order_id: "o", status: "PLACED" })
-        .outcome,
-    ).toBe("Order placed · placed");
+      traceLabel(
+        "place_order",
+        { confirmation_id: "x" },
+        { order_id: "o", status: "PLACED", eta_minutes: 27 },
+      ).outcome,
+    ).toBe("Order placed · arrives in about 27 min");
     expect(
       traceLabel("place_order", {}, { order_id: "o", status: "PLACED", already_placed: true })
         .outcome,
@@ -60,6 +63,14 @@ describe("traceLabel", () => {
       traceLabel("track_order", {}, { status: "OUT_FOR_DELIVERY", eta_remaining_minutes: 9 })
         .outcome,
     ).toBe("out for delivery · about 9 min left");
+  });
+
+  it("refusals read as plain sentences; unknown codes keep the server's message", () => {
+    expect(refusalText("USER_HAS_NOT_CONFIRMED", "The user has not said yes")).toBe(
+      "Held until you say yes: Genie never orders without it",
+    );
+    expect(refusalText("DIET_CONFLICT", "x")).toBe("Refused: doesn't fit your diet");
+    expect(refusalText("SOMETHING_NEW", "Server says why")).toBe("Server says why");
   });
 
   it("an unknown tool shows its own name", () => {

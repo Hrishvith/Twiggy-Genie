@@ -4,7 +4,7 @@
  */
 import { CircleCheck, CircleX, Loader2, ShieldCheck } from "lucide-react";
 import type { TraceEntry } from "@/lib/ui/derive";
-import { traceLabel } from "@/lib/ui/trace-label";
+import { refusalText, traceLabel } from "@/lib/ui/trace-label";
 import { cn } from "@/lib/utils";
 
 const STATE_STYLE = {
@@ -43,7 +43,10 @@ export function TracePanel({ entries }: { entries: TraceEntry[] }) {
               {label.outcome && entry.state === "ok" && (
                 <span className="text-foreground/80">{label.outcome}</span>
               )}
-              <span className="font-mono text-[10px] text-muted-foreground">{entry.name}</span>
+              <span className="font-mono text-[10px] text-muted-foreground">
+                {entry.name}
+                {entry.error && ` · ${entry.error.code}`}
+              </span>
             </div>
             {entry.error && (
               <p
@@ -52,7 +55,7 @@ export function TracePanel({ entries }: { entries: TraceEntry[] }) {
                   entry.state === "blocked" ? "text-amber-700" : "text-destructive",
                 )}
               >
-                {entry.error.code}: {entry.error.message}
+                {refusalText(entry.error.code, entry.error.message)}
               </p>
             )}
             {entry.state !== "running" && (
@@ -61,11 +64,11 @@ export function TracePanel({ entries }: { entries: TraceEntry[] }) {
                   Details
                 </summary>
                 <p className="mt-1 text-[10px] text-muted-foreground uppercase">Sent</p>
-                <pre className="overflow-x-auto rounded-md bg-muted px-2 py-1 font-mono text-[11px]">
+                <pre className="rounded-md bg-muted px-2 py-1 font-mono text-[11px] break-all whitespace-pre-wrap">
                   {JSON.stringify(entry.input ?? {}, null, 2)}
                 </pre>
                 <p className="mt-1 text-[10px] text-muted-foreground uppercase">Result</p>
-                <pre className="max-h-64 overflow-auto rounded-md bg-muted px-2 py-1 font-mono text-[11px]">
+                <pre className="max-h-64 overflow-y-auto rounded-md bg-muted px-2 py-1 font-mono text-[11px] break-all whitespace-pre-wrap">
                   {JSON.stringify(entry.output, null, 2)}
                 </pre>
               </details>
