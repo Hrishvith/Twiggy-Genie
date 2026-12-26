@@ -7,6 +7,8 @@ import type { NextConfig } from "next";
 const apiUrl = process.env.API_URL ?? "http://localhost:4000";
 
 const nextConfig: NextConfig = {
+  // Hide the Next.js dev-tools button: it covered the chat box in local runs. Dev only anyway.
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
