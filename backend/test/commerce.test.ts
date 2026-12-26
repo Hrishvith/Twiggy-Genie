@@ -472,6 +472,21 @@ describe("orders: tracking, cancelling, isolation", () => {
     });
   });
 
+  it("streams the status at once, marked no-transform so proxies don't gzip and buffer it", async () => {
+    const token = await api.evalToken(BENGALURU_VEG);
+    const order = await placeOne(token);
+    const stop = new AbortController();
+    const response = await fetch(`${api.base}/api/orders/${order}/stream`, {
+      headers: { authorization: `Bearer ${token}` },
+      signal: stop.signal,
+    });
+    expect(response.headers.get("content-type")).toBe("text/event-stream");
+    expect(response.headers.get("cache-control")).toContain("no-transform");
+    const { value } = await response.body!.getReader().read();
+    expect(new TextDecoder().decode(value)).toContain("event: status");
+    stop.abort();
+  });
+
   it("gives user B a 404 for user A's order: track, cancel and stream", async () => {
     const alice = await api.evalToken(BENGALURU_VEG);
     const bob = await api.evalToken(BENGALURU_VEG);

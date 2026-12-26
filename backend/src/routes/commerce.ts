@@ -105,7 +105,9 @@ export function commerceRoutes(ctx: Ctx, watcher: OrderWatcher) {
       if (!res.headersSent) {
         res.writeHead(200, {
           "content-type": "text/event-stream",
-          "cache-control": "no-cache",
+          // no-transform: proxies (the Next.js /api rewrite, Vercel) must not gzip this stream,
+          // because compressing buffers it and the browser would get no status updates.
+          "cache-control": "no-cache, no-transform",
           connection: "keep-alive",
         });
       }

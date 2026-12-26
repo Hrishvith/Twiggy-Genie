@@ -63,5 +63,5 @@ export async function startApi(env: Record<string, string> = {}, clock = testClo
     await close();
   }
 
-  return { db, call, evalToken, stop, clock };
+  return { db, base, call, evalToken, stop, clock };
 }
