@@ -17,6 +17,7 @@ import {
   PanelRightClose,
   PanelRightOpen,
   RotateCcw,
+  ReceiptText,
   UserRound,
   Volume2,
   VolumeX,
@@ -31,6 +32,8 @@ import { api, ApiError, type Me } from "@/lib/ui/api-client";
 import { type CartActions, CartActionsContext, type CartNotice } from "@/lib/ui/cart-actions";
 import { latestCart, traceEntries } from "@/lib/ui/derive";
 import { errorHelp } from "@/lib/ui/error-help";
+import { useOnline } from "@/lib/ui/use-online";
+import { OfflineBanner, SessionEnded } from "@/components/page-states";
 import { previewCard } from "@/lib/ui/preview-card";
 import type { Cart, Usual } from "@/lib/ui/shapes";
 import { starterPrompts } from "@/lib/ui/starter-prompts";
@@ -67,6 +70,7 @@ export function ChatScreen({ me }: { me: Me }) {
       transport: new DefaultChatTransport({ api: "/genie" }),
     });
   const busy = status === "submitted" || status === "streaming";
+  const online = useOnline();
   const [tab, setTab] = useState<Tab>("chat");
   const [traceOpen, setTraceOpen] = useState(
     () => localStorage.getItem("genie-trace") !== "closed",
@@ -222,6 +226,11 @@ export function ChatScreen({ me }: { me: Me }) {
           >
             <RotateCcw /> New chat
           </Button>
+          <Button variant="ghost" size="icon" asChild aria-label="Your orders">
+            <Link href="/orders">
+              <ReceiptText />
+            </Link>
+          </Button>
           <Button variant="ghost" size="icon" asChild aria-label="Profile">
             <Link href="/profile">
               <UserRound />
@@ -229,6 +238,7 @@ export function ChatScreen({ me }: { me: Me }) {
           </Button>
         </AppHeader>
 
+        {!online && <OfflineBanner />}
         <ProfileBar profile={me.profile} />
 
         <nav
@@ -246,7 +256,7 @@ export function ChatScreen({ me }: { me: Me }) {
           </TabButton>
         </nav>
 
-        <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_auto_22rem] lg:divide-x">
+        <main className="grid min-h-0 flex-1 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_auto_22rem] lg:divide-x">
           <section
             aria-label="Chat"
             className={cn(
@@ -291,32 +301,33 @@ export function ChatScreen({ me }: { me: Me }) {
                       onPreview={() => send(REFRESH_TEXT)}
                     />
                   )}
-                  {error && (
-                    <div
-                      role="alert"
-                      className="flex flex-wrap items-center gap-2 rounded-lg border border-destructive/30 bg-danger-surface p-3 text-destructive"
-                    >
-                      {error.message.includes("UNAUTHORIZED") ? (
-                        <>
-                          Your session ended.{" "}
-                          <Link href="/login" className="font-semibold underline">
-                            Log in again
-                          </Link>
-                        </>
-                      ) : (
-                        <>
-                          Genie could not reply.
-                          <Button size="sm" variant="outline" onClick={() => void regenerate()}>
-                            Try again
-                          </Button>
-                        </>
-                      )}
-                    </div>
-                  )}
+                  {error &&
+                    (error.message.includes("UNAUTHORIZED") ? (
+                      <SessionEnded />
+                    ) : (
+                      <div
+                        role="alert"
+                        className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/30 bg-danger-surface p-3"
+                      >
+                        <p className="flex-1 font-medium text-destructive">
+                          {online
+                            ? "Genie could not reply."
+                            : "Genie could not reply because you are offline."}
+                        </p>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={!online}
+                          onClick={() => void regenerate()}
+                        >
+                          Try again
+                        </Button>
+                      </div>
+                    ))}
                 </>
               }
             />
-            <Composer busy={busy} onSend={send} onStop={() => void stop()} />
+            <Composer busy={busy} offline={!online} onSend={send} onStop={() => void stop()} />
           </section>
 
           <aside
@@ -367,7 +378,7 @@ export function ChatScreen({ me }: { me: Me }) {
               <CartPanel cart={cart} />
             </div>
           </aside>
-        </div>
+        </main>
       </div>
     </CartActionsContext.Provider>
   );

@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/ui/api-client";
 import { rupees } from "@/lib/ui/derive";
+import { PageLoading } from "@/components/page-states";
 import type { Dish } from "@/lib/ui/shapes";
 
 type GroupView = {
@@ -94,7 +95,7 @@ export default function GroupPage({ params }: { params: Promise<{ code: string }
   if (closed) {
     return (
       <Centered>
-        <Users className="size-8 text-primary/60" />
+        <Users className="size-8 text-primary" aria-hidden />
         <p className="font-heading text-xl font-semibold">This group order is closed</p>
         <p className="text-sm text-muted-foreground">
           The host has ordered already, emptied the cart or made a new link. Ask them for the latest
@@ -104,11 +105,7 @@ export default function GroupPage({ params }: { params: Promise<{ code: string }
     );
   }
   if (!view) {
-    return (
-      <Centered>
-        <Loader2 className="size-5 animate-spin" />
-      </Centered>
-    );
+    return <PageLoading label="Opening the group order…" />;
   }
 
   return (
@@ -134,7 +131,11 @@ export default function GroupPage({ params }: { params: Promise<{ code: string }
             onChange={(e) => setName(e.target.value)}
           />
         </div>
-        {problem && <p className="mt-2 text-sm text-destructive">{problem}</p>}
+        {problem && (
+          <p role="alert" className="mt-2 rounded-md bg-danger-surface px-3 py-2 text-destructive">
+            {problem}
+          </p>
+        )}
       </header>
 
       <ul className="grid gap-2 sm:grid-cols-2">

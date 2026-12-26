@@ -15,7 +15,7 @@ export function DietPicker({
 }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">Diet</legend>
+      <legend className="mb-2 font-semibold">Diet</legend>
       <div className="flex flex-wrap gap-2">
         {DIETS.map((diet) => (
           <Chip key={diet} selected={value === diet} onClick={() => onChange(diet)}>
@@ -38,7 +38,7 @@ export function AllergenPicker({
     onChange(value.includes(a) ? value.filter((x) => x !== a) : [...value, a]);
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">Allergies</legend>
+      <legend className="mb-2 font-semibold">Allergies</legend>
       <div className="flex flex-wrap gap-2">
         {ALLERGENS.map((a) => (
           <Chip key={a} selected={value.includes(a)} onClick={() => toggle(a)}>
@@ -46,7 +46,7 @@ export function AllergenPicker({
           </Chip>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         Dishes with these never reach your cart. Peanut and tree nut are separate: pick both for all
         nuts.
       </p>
@@ -68,7 +68,7 @@ export function CityPicker({
         id="city"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-9 rounded-lg border bg-card px-3 text-sm"
+        className="h-11 rounded-md border border-input bg-card px-3 text-base"
       >
         <option value="" disabled>
           Choose your city
@@ -96,7 +96,7 @@ function Chip({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "rounded-full border px-3 py-1.5 text-sm capitalize transition",
+        "touch-target min-h-10 rounded-full border px-4 py-2 text-sm font-medium capitalize transition-colors",
         selected
           ? "border-primary bg-primary text-primary-foreground"
           : "bg-card hover:border-primary",

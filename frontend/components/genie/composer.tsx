@@ -1,6 +1,7 @@
 /**
  * The message box. Enter sends, Shift+Enter adds a line. The mic (when the browser supports it)
  * fills the box with what it hears, in English or Hindi; the user still presses send.
+ * While offline the send button is off (the banner above explains why).
  */
 import { ArrowUp, Mic, MicOff, Square } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
@@ -9,10 +10,13 @@ import { useVoiceInput, type VoiceLang } from "@/lib/ui/voice";
 
 export function Composer({
   busy,
+  offline = false,
   onSend,
   onStop,
 }: {
   busy: boolean;
+  /** Offline: typing still works, sending waits until the connection is back. */
+  offline?: boolean;
   onSend: (text: string) => void;
   onStop: () => void;
 }) {
@@ -26,7 +30,7 @@ export function Composer({
   );
   const voice = useVoiceInput(lang, heard);
   const send = () => {
-    if (!text.trim() || busy) return;
+    if (!text.trim() || busy || offline) return;
     onSend(text.trim());
     setText("");
   };
@@ -90,8 +94,8 @@ export function Composer({
           <Button
             type="submit"
             size="icon-lg"
-            disabled={!text.trim()}
-            aria-label="Send"
+            disabled={!text.trim() || offline}
+            aria-label={offline ? "Send (offline)" : "Send"}
             className="rounded-full"
           >
             <ArrowUp className="size-5" />

@@ -61,9 +61,12 @@ export default function SignupPage() {
             autoComplete="new-password"
             minLength={8}
             required
+            aria-describedby="password-help"
             {...field("password")}
           />
-          <p className="text-xs text-muted-foreground">At least 8 characters.</p>
+          <p id="password-help" className="text-sm text-muted-foreground">
+            At least 8 characters.
+          </p>
         </div>
         <DietPicker value={diet} onChange={setDiet} />
         <AllergenPicker value={allergens} onChange={setAllergens} />
@@ -76,7 +79,7 @@ export default function SignupPage() {
           Have an account?{" "}
           <Link
             href="/login"
-            className="font-medium text-primary underline-offset-4 hover:underline"
+            className="touch-target font-semibold text-primary underline-offset-4 hover:underline"
           >
             Log in
           </Link>

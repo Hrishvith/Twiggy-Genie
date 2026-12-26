@@ -9,18 +9,9 @@ import { Check, Loader2, WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { rupees } from "@/lib/ui/derive";
-import { clockTime, statusMessages } from "@/lib/ui/order-status";
+import { clockTime, STATUS_LABELS as LABELS, statusMessages } from "@/lib/ui/order-status";
 import type { Tracking } from "@/lib/ui/shapes";
 import { cn } from "@/lib/utils";
-
-const LABELS: Record<string, string> = {
-  PLACED: "Placed",
-  ACCEPTED: "Accepted",
-  PREPARING: "Preparing",
-  OUT_FOR_DELIVERY: "On the way",
-  DELIVERED: "Delivered",
-  CANCELLED: "Cancelled",
-};
 
 export function OrderTracker({
   orderId,

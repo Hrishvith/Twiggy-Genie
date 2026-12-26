@@ -5,6 +5,16 @@
  */
 import type { Tracking } from "./shapes";
 
+/** Plain names for each order status, used by the tracker and the orders page. */
+export const STATUS_LABELS: Record<string, string> = {
+  PLACED: "Placed",
+  ACCEPTED: "Accepted",
+  PREPARING: "Preparing",
+  OUT_FOR_DELIVERY: "On the way",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+};
+
 export type StatusMessage = { status: string; at: string; text: string };
 
 const TEXT: Record<string, string> = {
