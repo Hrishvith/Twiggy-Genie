@@ -29,7 +29,6 @@ import { CartPanel } from "./cart-panel";
 import { Composer } from "./composer";
 import { ConfirmCard } from "./confirm-card";
 import { MessageList, type Suggestion } from "./message-list";
-import { SceneBackground } from "@/components/scene/scene-background";
 import { TracePanel } from "./trace-panel";
 
 type Tab = "chat" | "trace" | "cart";
@@ -179,7 +178,6 @@ export function ChatScreen({ me }: { me: Me }) {
   return (
     <CartActionsContext.Provider value={cartActions}>
       <div className="flex h-dvh flex-col">
-        <SceneBackground variant="soft" />
         <AppHeader me={me}>
           {canSpeak() && (
             <Button

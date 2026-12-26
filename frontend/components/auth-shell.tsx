@@ -1,7 +1,6 @@
-/** The frame around the log-in and sign-up forms, with the 3D pizza scene behind them. */
+/** The frame around the log-in and sign-up forms. */
 import { Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
-import { SceneBackground } from "@/components/scene/scene-background";
 
 export function AuthShell({
   title,
@@ -13,9 +12,8 @@ export function AuthShell({
   children: ReactNode;
 }) {
   return (
-    <main className="flex min-h-dvh items-start justify-center bg-[radial-gradient(circle_at_top,var(--accent),transparent_60%)] px-4 py-10 sm:items-center lg:justify-start lg:pl-[9vw]">
-      <SceneBackground variant="full" />
-      <div className="w-full max-w-md rounded-3xl border bg-card/90 p-6 shadow-sm backdrop-blur-sm sm:p-8">
+    <main className="flex min-h-dvh items-start justify-center bg-[radial-gradient(circle_at_top,var(--accent),transparent_60%)] px-4 py-10 sm:items-center">
+      <div className="w-full max-w-md rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
         <div className="mb-6 flex items-center gap-2">
           <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
             <Sparkles className="size-4" />
