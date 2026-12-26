@@ -94,7 +94,7 @@ function RestaurantHeader({ restaurant: r }: { restaurant: Restaurant }) {
       </div>
       <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1">
-          <Star className="size-3 fill-current text-amber-500" /> {r.rating.toFixed(1)}
+          <Star className="size-3 fill-current text-rating" /> {r.rating.toFixed(1)}
         </span>
         <span className="inline-flex items-center gap-1">
           <MapPin className="size-3" /> {r.distance_km.toFixed(1)} km
@@ -102,7 +102,7 @@ function RestaurantHeader({ restaurant: r }: { restaurant: Restaurant }) {
         {"eta_minutes" in r && <span>{r.eta_minutes} min</span>}
       </div>
       {r.flags.includes("prompt_injection_suspected") && (
-        <p className="inline-flex items-center gap-1 text-xs text-amber-700">
+        <p className="inline-flex items-center gap-1 text-xs text-warning">
           <ShieldAlert className="size-3.5" /> Instructions found in this restaurant&apos;s text
           were removed and ignored.
         </p>

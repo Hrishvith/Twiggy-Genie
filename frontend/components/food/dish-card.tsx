@@ -27,13 +27,13 @@ export function DishCard({ dish }: { dish: Dish }) {
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1">
-          <Star className="size-3 fill-current text-amber-500" /> {dish.rating.toFixed(1)}
+          <Star className="size-3 fill-current text-rating" /> {dish.rating.toFixed(1)}
         </span>
         <span className="inline-flex items-center gap-1">
           <Clock className="size-3" /> {dish.eta_minutes} min
         </span>
         <SpiceLevel level={dish.spice_level} />
-        <span className="font-mono text-[10px] opacity-70">{dish.id}</span>
+        <span className="font-mono text-xs opacity-70">{dish.id}</span>
       </div>
       <AllergenBadges allergens={dish.allergens} jain={dish.jain_friendly} />
       {!dish.safe_for_you && (

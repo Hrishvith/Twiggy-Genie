@@ -74,17 +74,14 @@ export function OrderTracker({
               <li key={step.status} className="flex flex-1 flex-col items-center gap-1 text-center">
                 <span
                   className={cn(
-                    "flex size-6 items-center justify-center rounded-full border text-[10px]",
+                    "flex size-6 items-center justify-center rounded-full border text-xs",
                     step.reached ? "border-primary bg-primary text-primary-foreground" : "bg-muted",
                   )}
                 >
                   {step.reached ? <Check className="size-3.5" /> : i + 1}
                 </span>
                 <span
-                  className={cn(
-                    "text-[10px] leading-tight",
-                    !step.reached && "text-muted-foreground",
-                  )}
+                  className={cn("text-xs leading-tight", !step.reached && "text-muted-foreground")}
                 >
                   {LABELS[step.status]}
                 </span>

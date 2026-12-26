@@ -36,7 +36,7 @@ export function ToolResult({
   }
   if (entry.state === "blocked") {
     return (
-      <Chip className="border-amber-300 bg-amber-50 text-amber-900">
+      <Chip className="border-warning/30 bg-warning-surface text-warning">
         <ShieldCheck className="size-3.5" /> Order held: Genie waits for your yes.
       </Chip>
     );

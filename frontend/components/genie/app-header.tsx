@@ -14,9 +14,7 @@ export function AppHeader({ me, children }: { me?: Me; children?: ReactNode }) {
         </span>
         <span className="leading-none">
           <span className="block font-heading text-xl font-semibold">Genie</span>
-          <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
-            by Twiggy
-          </span>
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">by Twiggy</span>
         </span>
       </Link>
       {me && (

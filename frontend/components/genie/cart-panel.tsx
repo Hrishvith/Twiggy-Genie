@@ -79,7 +79,7 @@ export function CartPanel({ cart }: { cart: Cart | undefined }) {
         </p>
       )}
       {cart.warnings.map((w) => (
-        <p key={w} className="flex gap-1.5 text-xs text-amber-800">
+        <p key={w} className="flex gap-1.5 text-xs text-warning">
           <TriangleAlert className="size-3.5 shrink-0" /> {w}
         </p>
       ))}

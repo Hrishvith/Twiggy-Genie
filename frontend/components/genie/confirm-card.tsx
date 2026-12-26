@@ -69,7 +69,7 @@ export function ConfirmCard({
         </span>
       </div>
       {preview.over_profile_budget && (
-        <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-amber-800">
+        <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-warning">
           <TriangleAlert className="size-3.5" /> Over your usual budget of{" "}
           {rupees(preview.profile_budget ?? 0)}.
         </p>

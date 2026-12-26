@@ -21,7 +21,7 @@ export function DietMark({
       aria-label={LABELS[vegType]}
       title={LABELS[vegType]}
       className={cn(
-        "inline-flex size-3.5 shrink-0 items-center justify-center rounded-[3px] border-[1.5px] bg-white",
+        "inline-flex size-3.5 shrink-0 items-center justify-center rounded-[3px] border-[1.5px] bg-card",
         COLORS[vegType],
         className,
       )}

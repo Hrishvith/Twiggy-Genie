@@ -1,105 +1,172 @@
+/*
+ * Genie's design tokens. Every colour, font, radius, shadow and animation speed the app uses is
+ * defined here, and components refer to them by name (bg-primary, text-success, shadow-card...),
+ * never by a hex value. test/contrast.test.ts reads the colours below and checks WCAG AA contrast.
+ *
+ * Rules the components follow:
+ *   - One font family (Plus Jakarta Sans, loaded in app/layout.tsx). Body text is 16px (text-base).
+ *   - Spacing on an 8px grid: Tailwind steps 2, 4, 6, 8... (8px, 16px, 24px, 32px), 1 (4px) only
+ *     inside small parts such as an icon and its label.
+ *   - Animations last 150 to 250ms and stop for people who ask for reduced motion (bottom of file).
+ *   - Every clickable thing has a 44px touch area (the "touch-target" utility below).
+ */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/*
+ * Genie has one (light) theme. The shadcn components carry dark: styles; tie them to a .dark
+ * class we never set, so a phone or laptop in dark mode does not turn inputs grey.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
-  --font-heading: var(--font-display);
-  --color-veg: var(--veg);
-  --color-nonveg: var(--nonveg);
-  --color-egg: var(--egg);
+  /* Type: one family; headings only differ in weight and size. */
   --font-sans: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
+  --font-heading: var(--font-sans);
+
+  /* Colours, from the :root values below. */
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-danger-surface: var(--danger-surface);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-veg: var(--veg);
+  --color-egg: var(--egg);
+  --color-nonveg: var(--nonveg);
+  --color-rating: var(--rating);
+
+  /* Corners. */
+  --radius-sm: 0.5rem; /* 8px: chips inside cards, small buttons */
+  --radius-md: 0.75rem; /* 12px: buttons, inputs */
+  --radius-lg: 1rem; /* 16px: cards */
+  --radius-xl: 1.25rem; /* 20px: chat bubbles */
+  --radius-2xl: 1.5rem; /* 24px: big panels such as the confirm card */
+  --radius-3xl: 1.75rem;
+  --radius-4xl: 2rem;
+
+  /* Shadows, tinted with the text colour so they look warm, not grey. */
+  --shadow-card: 0 1px 2px rgb(31 26 23 / 0.05), 0 1px 3px rgb(31 26 23 / 0.06);
+  --shadow-raised: 0 2px 4px rgb(31 26 23 / 0.06), 0 8px 24px rgb(31 26 23 / 0.08);
+
+  /* Motion. */
+  --default-transition-duration: 200ms;
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
 }
 
 :root {
-  /* Warm, food-app palette: cream page, saffron actions, deep-brown text. */
-  --background: #fff8f0;
-  --foreground: #2a1a10;
+  /* Surfaces and text */
+  --background: #fff9f3;
+  --foreground: #1f1a17;
   --card: #ffffff;
-  --card-foreground: #2a1a10;
-  --popover: #ffffff;
-  --popover-foreground: #2a1a10;
-  --primary: #e4572e;
+  --card-foreground: #1f1a17;
+  --muted: #f6eee6;
+  --muted-foreground: #65574c;
+  --border: #eadccd;
+  /* Input borders must be 3:1 against white so the field is visible (WCAG 1.4.11). */
+  --input: #a08a77;
+
+  /* Brand: burnt orange. White text on it is 5.2:1. */
+  --primary: #c2410c;
   --primary-foreground: #ffffff;
-  --secondary: #fff0e0;
-  --secondary-foreground: #5a3a22;
-  --muted: #f7eee4;
-  --muted-foreground: #7c6453;
-  --accent: #ffe8cc;
-  --accent-foreground: #5a3a22;
-  --destructive: #c62828;
-  --border: #eedfcf;
-  --input: #e6d3bf;
-  --ring: #e4572e;
-  --radius: 0.9rem;
-  /* India's food marks: green veg, brown-red non-veg, amber egg. */
-  --veg: #1b8a3a;
+  --ring: #c2410c;
+  --secondary: #fdebdc;
+  --secondary-foreground: #7a2e0a;
+  --accent: #ffe6cf;
+  --accent-foreground: #5c2a0b;
+
+  /* Status: text colour plus a pale surface to sit on. */
+  --success: #2e7d4f;
+  --success-surface: #eef7f1;
+  --warning: #8a4b00;
+  --warning-surface: #fff4de;
+  --destructive: #b42318;
+  --danger-surface: #fdecea;
+
+  /* Food marks used in India, and the star rating. */
+  --veg: #2e7d4f;
+  --egg: #9a6200;
   --nonveg: #9c2f22;
-  --egg: #c98a00;
-  --chart-1: #e4572e;
-  --chart-2: #1b8a3a;
-  --chart-3: #c98a00;
-  --chart-4: #5a3a22;
-  --chart-5: #7c6453;
-  --sidebar: #fff8f0;
-  --sidebar-foreground: #2a1a10;
-  --sidebar-primary: #e4572e;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #fff0e0;
-  --sidebar-accent-foreground: #5a3a22;
-  --sidebar-border: #eedfcf;
-  --sidebar-ring: #e4572e;
+  --rating: #b45309;
+
+  --radius: 0.75rem;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
-    cursor: pointer;
-  }
   html {
     @apply font-sans;
+  }
+  body {
+    @apply bg-background text-base text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-bold;
+  }
+  h1 {
+    @apply tracking-tight;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  /* A clear focus ring for keyboard users on anything focusable. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Makes the clickable area at least 44 x 44px without changing how big the control looks:
+ * an invisible box centred on the element. Used by Button and other small controls.
+ */
+@utility touch-target {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* People who ask their system for less motion get (almost) none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

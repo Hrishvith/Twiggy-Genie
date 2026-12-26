@@ -74,7 +74,7 @@ export function Composer({
             </Button>
             <button
               type="button"
-              className="text-[10px] font-medium text-muted-foreground hover:text-primary"
+              className="text-xs font-medium text-muted-foreground hover:text-primary"
               onClick={() => setLang(lang === "en-IN" ? "hi-IN" : "en-IN")}
               aria-label={`Voice language: ${lang === "en-IN" ? "English" : "Hindi"}. Click to switch.`}
             >

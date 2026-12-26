@@ -13,7 +13,7 @@ const STATE_STYLE = {
   running: { icon: Loader2, className: "animate-spin text-muted-foreground", label: "running" },
   ok: { icon: CircleCheck, className: "text-veg", label: "ok" },
   error: { icon: CircleX, className: "text-destructive", label: "error" },
-  blocked: { icon: ShieldCheck, className: "text-amber-600", label: "held by Genie" },
+  blocked: { icon: ShieldCheck, className: "text-warning", label: "held by Genie" },
 } as const;
 
 export function TracePanel({ entries, debug = false }: { entries: TraceEntry[]; debug?: boolean }) {
@@ -38,7 +38,7 @@ export function TracePanel({ entries, debug = false }: { entries: TraceEntry[]; 
             <div className="flex items-center gap-2">
               <span className="w-5 text-right text-muted-foreground">{i + 1}</span>
               <Icon className={cn("size-4 shrink-0", style.className)} aria-label={style.label} />
-              <span className="flex-1 text-[13px] font-semibold">{label.action}</span>
+              <span className="flex-1 text-sm font-semibold">{label.action}</span>
               {entry.ms !== undefined && (
                 <span className="shrink-0 text-muted-foreground">{entry.ms} ms</span>
               )}
@@ -47,7 +47,7 @@ export function TracePanel({ entries, debug = false }: { entries: TraceEntry[]; 
               {label.outcome && entry.state === "ok" && (
                 <span className="text-foreground/80">{label.outcome}</span>
               )}
-              <span className="font-mono text-[10px] text-muted-foreground">
+              <span className="font-mono text-xs text-muted-foreground">
                 {entry.name}
                 {entry.error && ` · ${entry.error.code}`}
               </span>
@@ -56,7 +56,7 @@ export function TracePanel({ entries, debug = false }: { entries: TraceEntry[]; 
               <p
                 className={cn(
                   "mt-1.5 pl-11 font-medium",
-                  entry.state === "blocked" ? "text-amber-700" : "text-destructive",
+                  entry.state === "blocked" ? "text-warning" : "text-destructive",
                 )}
               >
                 {refusalText(entry.error.code, entry.error.message)}
@@ -86,17 +86,17 @@ export function TracePanel({ entries, debug = false }: { entries: TraceEntry[]; 
 function RawData({ entry }: { entry: TraceEntry }) {
   return (
     <details className="mt-1.5 pl-11">
-      <summary className="cursor-pointer font-mono text-[10px] text-muted-foreground uppercase select-none">
+      <summary className="cursor-pointer font-mono text-xs text-muted-foreground uppercase select-none">
         Raw MCP data
       </summary>
-      <p className="mt-1 text-[10px] text-muted-foreground uppercase">Arguments</p>
-      <pre className="rounded-md bg-muted px-2 py-1 font-mono text-[11px] break-all whitespace-pre-wrap">
+      <p className="mt-1 text-xs text-muted-foreground uppercase">Arguments</p>
+      <pre className="rounded-md bg-muted px-2 py-1 font-mono text-xs break-all whitespace-pre-wrap">
         {JSON.stringify(entry.input ?? {}, null, 2)}
       </pre>
-      <p className="mt-1 text-[10px] text-muted-foreground uppercase">
+      <p className="mt-1 text-xs text-muted-foreground uppercase">
         {entry.error ? "Error" : "Result"}
       </p>
-      <pre className="max-h-64 overflow-y-auto rounded-md bg-muted px-2 py-1 font-mono text-[11px] break-all whitespace-pre-wrap">
+      <pre className="max-h-64 overflow-y-auto rounded-md bg-muted px-2 py-1 font-mono text-xs break-all whitespace-pre-wrap">
         {JSON.stringify(entry.error ?? entry.output ?? null, null, 2)}
       </pre>
     </details>
