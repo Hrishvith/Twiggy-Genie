@@ -29,7 +29,9 @@ import { messageText } from "@/lib/agent/facts";
 import type { GenieMessage } from "@/lib/agent/types";
 import { api, ApiError, type Me } from "@/lib/ui/api-client";
 import { type CartActions, CartActionsContext, type CartNotice } from "@/lib/ui/cart-actions";
-import { latestCart, pendingConfirmation, traceEntries } from "@/lib/ui/derive";
+import { latestCart, traceEntries } from "@/lib/ui/derive";
+import { errorHelp } from "@/lib/ui/error-help";
+import { previewCard } from "@/lib/ui/preview-card";
 import type { Cart, Usual } from "@/lib/ui/shapes";
 import { starterPrompts } from "@/lib/ui/starter-prompts";
 import { canSpeak, speak, stopSpeaking } from "@/lib/ui/voice";
@@ -37,7 +39,8 @@ import { cn } from "@/lib/utils";
 import { AppHeader } from "./app-header";
 import { CartPanel } from "./cart-panel";
 import { Composer } from "./composer";
-import { ConfirmCard } from "./confirm-card";
+import { ConfirmCard, REFRESH_TEXT } from "./confirm-card";
+import { ErrorNotice } from "./error-notice";
 import { EmptyState } from "./empty-state";
 import { MessageList, type Suggestion } from "./message-list";
 import { ProfileBar } from "./profile-bar";
@@ -116,8 +119,9 @@ export function ChatScreen({ me }: { me: Me }) {
 
   const trace = useMemo(() => traceEntries(messages), [messages]);
   const editedSincePreview = handEditAt === messages.length;
-  const pending = useMemo(
-    () => (busy || editedSincePreview ? null : pendingConfirmation(messages)),
+  // The confirmation card's step and state (lib/ui/preview-card.ts). Hidden while Genie replies.
+  const card = useMemo(
+    () => (busy ? null : previewCard(messages, { handEdited: editedSincePreview })),
     [busy, editedSincePreview, messages],
   );
   // While a reply streams, show the newest cart result at once; otherwise the server's cart.
@@ -143,11 +147,14 @@ export function ChatScreen({ me }: { me: Me }) {
         canPreview: count > 0,
       });
     } catch (e) {
-      const code = e instanceof ApiError ? e.code : "";
-      const text = e instanceof Error ? e.message : "That did not work.";
+      const error =
+        e instanceof ApiError
+          ? { code: e.code, message: e.message, details: e.details }
+          : { code: "ERROR", message: "That did not work." };
       setNotice({
-        text,
-        replaceWith: code === "RESTAURANT_MISMATCH" ? replaceOffer(dishId) : undefined,
+        text: error.message,
+        help: errorHelp(error),
+        replaceWith: error.code === "RESTAURANT_MISMATCH" ? replaceOffer(dishId) : undefined,
       });
     } finally {
       setPendingDishId(null);
@@ -267,14 +274,21 @@ export function ChatScreen({ me }: { me: Me }) {
               }
               footer={
                 <>
-                  {pending && <ConfirmCard pending={pending} disabled={busy} onSend={send} />}
+                  {card && !(card.status === "stale" && cartCount === 0) && (
+                    <ConfirmCard
+                      key={`${card.preview.confirmation_id}-${card.step}`}
+                      card={card}
+                      busy={busy}
+                      onSend={send}
+                    />
+                  )}
                   {notice && (
                     <HandEditNotice
                       notice={notice}
-                      staleConfirm={editedSincePreview && pendingConfirmation(messages) !== null}
                       busy={busy}
                       onReplace={(r) => void cartActions.add(r.dishId, r.name, true)}
-                      onPreview={() => send("Show my order preview")}
+                      onDismiss={() => setNotice(null)}
+                      onPreview={() => send(REFRESH_TEXT)}
                     />
                   )}
                   {error && (
@@ -408,48 +422,49 @@ function loadMessages(key: string): GenieMessage[] {
 }
 
 /**
- * The result of a hand edit under the chat: what changed, a refusal from the server (with
- * "start a new cart" when the dish is from another restaurant), and, if a preview was showing,
- * that it no longer counts and a button to get a new one.
+ * The result of a hand edit under the chat: what changed, or the server's refusal in plain words.
+ * A dish from another restaurant asks first: "Yes, replace my cart" or "Keep my cart".
+ * A changed cart also switches the confirmation card off (it offers "Refresh preview").
  */
 function HandEditNotice({
   notice,
-  staleConfirm,
   busy,
   onReplace,
+  onDismiss,
   onPreview,
 }: {
   notice: CartNotice;
-  staleConfirm: boolean;
   busy: boolean;
   onReplace: (r: NonNullable<CartNotice["replaceWith"]>) => void;
+  onDismiss: () => void;
   onPreview: () => void;
 }) {
+  if (notice.help) {
+    const replaceWith = notice.replaceWith;
+    const help = replaceWith
+      ? {
+          ...notice.help,
+          text: `A cart holds dishes from one restaurant. Replace your cart with ${replaceWith.name}?`,
+        }
+      : { ...notice.help, steps: [] };
+    return (
+      <ErrorNotice
+        help={help}
+        busy={busy}
+        onStep={(step) =>
+          step.label === "Keep my cart" ? onDismiss() : replaceWith && onReplace(replaceWith)
+        }
+      />
+    );
+  }
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border bg-card p-3 text-sm">
-      <p>{notice.text}</p>
-      {staleConfirm && (
-        <p className="text-muted-foreground">
-          The cart changed, so the earlier order preview no longer counts.
-        </p>
+    <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3" role="status">
+      <p className="flex-1">{notice.text}</p>
+      {notice.canPreview && (
+        <Button size="sm" disabled={busy} onClick={onPreview}>
+          Show the order preview
+        </Button>
       )}
-      <div className="flex flex-wrap gap-2">
-        {notice.replaceWith && (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={busy}
-            onClick={() => onReplace(notice.replaceWith!)}
-          >
-            Start a new cart with {notice.replaceWith.name}
-          </Button>
-        )}
-        {notice.canPreview && (
-          <Button size="sm" disabled={busy} onClick={onPreview}>
-            Show the order preview
-          </Button>
-        )}
-      </div>
     </div>
   );
 }

@@ -44,7 +44,9 @@ export function plainBlockReason(message: string): string {
   return message
     .replace(/the user is allergic to/gi, "you are allergic to")
     .replace(/the user's/gi, "your")
-    .replace(/the user/gi, "you");
+    .replace(/the user/gi, "you")
+    .replace(/\ba (egg|nonveg)\b/gi, "an $1")
+    .replace(/\ban nonveg\b/gi, "a non-veg");
 }
 
 export function allergenWord(allergen: string): string {

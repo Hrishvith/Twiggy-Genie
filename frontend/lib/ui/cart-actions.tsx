@@ -7,9 +7,12 @@
  * provides the actions; outside it (no provider) the buttons are simply not shown.
  */
 import { createContext, useContext } from "react";
+import type { ErrorHelp } from "./error-help";
 
 export type CartNotice = {
   text: string;
+  /** The server refused: its message in plain words with the next step (lib/ui/error-help.ts). */
+  help?: ErrorHelp;
   /** The change worked and the cart has dishes: offer to preview the order. */
   canPreview?: boolean;
   /** Set when the cart holds another restaurant's dishes: offer to start a new cart. */

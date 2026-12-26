@@ -86,6 +86,15 @@ describe("filter summary", () => {
     expect(hiddenSummary({ by_diet: 0, by_allergens: 0, closed_restaurants: 0 })).toBe("");
   });
 
+  it("fixes the server's 'a egg dish'", () => {
+    expect(plainBlockReason("This is a egg dish, but the user's diet is veg.")).toBe(
+      "This is an egg dish, but your diet is veg.",
+    );
+    expect(plainBlockReason("This is a nonveg dish, but the user's diet is veg.")).toBe(
+      "This is a non-veg dish, but your diet is veg.",
+    );
+  });
+
   it("speaks to the user, not about them", () => {
     expect(plainBlockReason("This is egg, but the user's diet is veg.")).toBe(
       "This is egg, but your diet is veg.",

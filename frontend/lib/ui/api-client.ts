@@ -4,6 +4,7 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    readonly details: Record<string, unknown> = {},
   ) {
     super(message);
   }
@@ -20,11 +21,14 @@ export async function api<T>(
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const error = (data as { error?: { code?: string; message?: string } }).error;
+    const error = (
+      data as { error?: { code?: string; message?: string; details?: Record<string, unknown> } }
+    ).error;
     throw new ApiError(
       res.status,
       error?.code ?? "ERROR",
       error?.message ?? "Something went wrong.",
+      error?.details,
     );
   }
   return data as T;

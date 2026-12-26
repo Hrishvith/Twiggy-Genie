@@ -73,7 +73,7 @@ export function MessageList({
               const entry = entries.get(part.toolCallId);
               return entry ? (
                 <div key={i} className="w-full max-w-[min(100%,44rem)]">
-                  <ToolResult entry={entry} onSend={onSend} />
+                  <ToolResult entry={entry} busy={busy} onSend={onSend} />
                 </div>
               ) : null;
             }

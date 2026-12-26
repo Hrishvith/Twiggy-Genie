@@ -2,8 +2,9 @@
  * Search results and menus as cards in the chat. Each starts with "Filtered for you" (the safety
  * rules the server applied and what they hid), so "why didn't I see X" has an answer on screen.
  */
-import { MapPin, ShieldAlert, Star } from "lucide-react";
+import { Clock, MapPin, ShieldAlert, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { formatOpening } from "@/lib/ui/error-help";
 import { filterRules, hiddenSummary } from "@/lib/ui/filter-summary";
 import type { MenuResult, SearchResult } from "@/lib/ui/shapes";
 import { CuisineTile } from "./cuisine-tile";
@@ -22,6 +23,22 @@ export function SearchResults({ result }: { result: SearchResult }) {
   const { restaurants, hidden_matches: hidden, applied_profile_filters: filters } = result;
   return (
     <div className="flex flex-col gap-3">
+      {result.closed_named_restaurants.map((r) => (
+        <p
+          key={r.id}
+          role="status"
+          className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-surface p-3 text-sm"
+        >
+          <Clock className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+          <span>
+            <span className="font-semibold text-warning">{r.name} is closed</span>
+            {r.opens_at
+              ? ` and opens ${formatOpening(r.opens_at)}.`
+              : " for the rest of today."}{" "}
+            Nothing from it can be ordered now. Open places are shown below.
+          </span>
+        </p>
+      ))}
       <FilteredForYou rules={filterRules(filters)} hidden={hiddenSummary(hidden)} />
       {restaurants.slice(0, MAX_RESTAURANTS).map((r) => (
         <section key={r.id} className="flex flex-col gap-3 rounded-2xl border bg-secondary/40 p-3">
@@ -77,7 +94,7 @@ function RestaurantHeader({ restaurant: r }: { restaurant: Restaurant }) {
           <Badge variant="outline">{r.cuisine}</Badge>
           {!r.accepting_orders && (
             <Badge variant="destructive">
-              Closed{r.opens_at ? ` · opens ${formatTime(r.opens_at)}` : " today"}
+              Closed{r.opens_at ? ` · opens ${formatOpening(r.opens_at)}` : " today"}
             </Badge>
           )}
         </div>
@@ -100,13 +117,4 @@ function RestaurantHeader({ restaurant: r }: { restaurant: Restaurant }) {
       </div>
     </div>
   );
-}
-
-function formatTime(iso: string) {
-  return new Date(iso).toLocaleString("en-IN", {
-    timeZone: "Asia/Kolkata",
-    hour: "numeric",
-    minute: "2-digit",
-    weekday: "short",
-  });
 }
