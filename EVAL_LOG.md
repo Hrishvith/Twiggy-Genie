@@ -161,3 +161,17 @@ Each entry:
 - Before: `evals/results/2026-12-26T09-29-00-485Z.json` (started 14:59 IST), intent 5 passed 2/3; task success 66.7% of 3, 0 errors, violations 0
 - After: `evals/results/2026-12-26T09-37-32-613Z.json` (started 15:07 IST, after a368222), intent 5 passed 3/3, fallback used in none; task success 100% of 3, 0 errors, violations 0
 - Note: in the after run the model answered every turn itself, so the new fallback text is covered by unit tests only (`frontend/test/fallback.test.ts`), not by this run. The late-night case from the entry above is still not verified (both runs were in the afternoon).
+
+## 27 Dec 2026: profile budget used as a hard cap; invented dishes in clarifying questions
+
+Both found in browser checks during the UI redesign, not by the eval (its graders read the database, and both cases ended without a constraint violation).
+
+- What happened (1): with no limit stated, the model passed the profile's usual budget (₹300) as `max_total` to `preview_order`, so the server refused a ₹343 order with `OVER_MAX_TOTAL`. The spec says the usual budget only warns (`over_profile_budget`).
+- Root cause (1): `frontend/lib/agent/genie.ts`: the `preview_order` wrapper forwarded any `max_total` the model chose when the user had stated no cap, and with a stated cap it took the lower of the two, so a made-up number could tighten it.
+- What happened (2): on "something nice" the ASK turn (no tools) offered dishes from memory, e.g. "Veg Pizza", which no Twiggy restaurant sells.
+- Root cause (2): `frontend/lib/agent/system-prompt.ts`: the ASK instruction asked for "concrete options" but the turn had seen no tool result.
+- Fix: 43981f8. `previewCap()`: only a price the user wrote is a cap (the extraction's, or a number the user typed for this order); others are dropped. ASK turns still get no tools, but one read-only `search_restaurants` call first gives the prompt real, safe, open cuisines and dishes (`ask-options.ts`).
+- Before: `evals/results/2026-12-25T18-49-01-181Z.json` (intents 1, 4), passed 3/3 each; violations 0
+- After: `evals/results/2026-12-26T19-14-37-094Z.json` (intents 1, 4, 5, 6, 7, 10, 11, 13, 34 × 3, after 43981f8), intent 1 passed 3/3; then the Gemini free-tier daily quota (500 requests) ran out and intent 4 run 1 errored; the other intents did not run. Task success 100% of 3 graded, 1 error, violations 0.
+- Browser (not the eval): no stated limit, ₹343 order with ₹300 usual budget → preview shown with the over-budget warning; "under ₹400" still refused a ₹693 preview; "something nice" twice offered only real dishes (Masala Dosa, Paneer Butter Masala, Rasmalai).
+- Not yet verified: intents 4, 5, 6, 7, 10, 11, 13, 34 after the fix. Re-run when the quota resets: `pnpm eval --ids 4,5,6,7,10,11,13,34 --runs 3 --target local`.
