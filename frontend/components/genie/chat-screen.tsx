@@ -64,6 +64,8 @@ export function ChatScreen({ me }: { me: Me }) {
   const [notice, setNotice] = useState<CartNotice | null>(null);
   // messages.length when the cart was last changed by hand: an older preview no longer counts.
   const [handEditAt, setHandEditAt] = useState<number | null>(null);
+  // Developer view: /chat?debug=1 shows the raw MCP data in the tool trace.
+  const [debug] = useState(() => new URLSearchParams(window.location.search).get("debug") === "1");
   const [usual, setUsual] = useState<Suggestion | null>(null);
   const [speakReplies, setSpeakReplies] = useState(
     () => localStorage.getItem("genie-speak") === "on",
@@ -283,8 +285,11 @@ export function ChatScreen({ me }: { me: Me }) {
             />
             <Composer busy={busy} onSend={send} onStop={() => void stop()} />
           </section>
-          <Panel title="Tool trace" visible={tab === "trace"}>
-            <TracePanel entries={trace} />
+          <Panel
+            title={debug ? "Tool trace · developer view" : "Tool trace"}
+            visible={tab === "trace"}
+          >
+            <TracePanel entries={trace} debug={debug} />
           </Panel>
           <Panel title="Your cart" visible={tab === "cart"}>
             <CartPanel cart={cart} />

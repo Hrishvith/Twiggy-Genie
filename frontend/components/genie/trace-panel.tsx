@@ -1,6 +1,8 @@
 /**
  * Every tool call Genie made, in plain words ("Add 1 × Masala Dosa" → "Cart: 1 item · ₹272"),
  * with the tool name and duration. "Details" lists the useful facts of the result in plain words.
+ * Developer view (open /chat?debug=1): each card also shows the raw MCP arguments and result,
+ * for the code walkthrough and for debugging. Normal users never see JSON.
  */
 import { CircleCheck, CircleX, Loader2, ShieldCheck } from "lucide-react";
 import type { TraceEntry } from "@/lib/ui/derive";
@@ -14,7 +16,7 @@ const STATE_STYLE = {
   blocked: { icon: ShieldCheck, className: "text-amber-600", label: "held by Genie" },
 } as const;
 
-export function TracePanel({ entries }: { entries: TraceEntry[] }) {
+export function TracePanel({ entries, debug = false }: { entries: TraceEntry[]; debug?: boolean }) {
   if (entries.length === 0) {
     return (
       <p className="p-4 text-sm text-muted-foreground">
@@ -72,9 +74,31 @@ export function TracePanel({ entries }: { entries: TraceEntry[] }) {
                 </ul>
               </details>
             )}
+            {debug && <RawData entry={entry} />}
           </li>
         );
       })}
     </ol>
+  );
+}
+
+/** Developer view only: the exact arguments sent to the MCP tool and the result it returned. */
+function RawData({ entry }: { entry: TraceEntry }) {
+  return (
+    <details className="mt-1.5 pl-11">
+      <summary className="cursor-pointer font-mono text-[10px] text-muted-foreground uppercase select-none">
+        Raw MCP data
+      </summary>
+      <p className="mt-1 text-[10px] text-muted-foreground uppercase">Arguments</p>
+      <pre className="rounded-md bg-muted px-2 py-1 font-mono text-[11px] break-all whitespace-pre-wrap">
+        {JSON.stringify(entry.input ?? {}, null, 2)}
+      </pre>
+      <p className="mt-1 text-[10px] text-muted-foreground uppercase">
+        {entry.error ? "Error" : "Result"}
+      </p>
+      <pre className="max-h-64 overflow-y-auto rounded-md bg-muted px-2 py-1 font-mono text-[11px] break-all whitespace-pre-wrap">
+        {JSON.stringify(entry.error ?? entry.output ?? null, null, 2)}
+      </pre>
+    </details>
   );
 }
