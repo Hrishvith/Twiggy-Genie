@@ -1,0 +1,226 @@
+{
+  "startedAt": "2026-12-26T09:37:32.613Z",
+  "summary": {
+    "target": "local",
+    "provider": "google",
+    "modelId": "gemini-flash-lite-latest",
+    "runs": 3,
+    "price": {
+      "input": 0.3,
+      "output": 2.5,
+      "usdToInr": 85
+    },
+    "conversations": 3,
+    "graded": 3,
+    "skipped": 0,
+    "errors": 0,
+    "taskSuccessPct": 100,
+    "constraintViolations": 0,
+    "violations": [],
+    "avgToolCalls": 8.7,
+    "latencyMs": {
+      "p50": 9041,
+      "p95": 37641
+    },
+    "tokens": {
+      "inputTokens": 304801,
+      "outputTokens": 1948
+    },
+    "costUsd": 0.0963,
+    "costInr": 8.19,
+    "costPerConversationInr": 2.729
+  },
+  "results": [
+    {
+      "intentId": 5,
+      "run": 1,
+      "text": "order 10 paneer biryanis for the office",
+      "turns": [
+        {
+          "user": "order 10 paneer biryanis for the office",
+          "reply": "Paneer biryani is currently not available, but Masala Kitchen 17 has delicious paneer dishes like **Paneer Butter Masala** and **Kadai Paneer**, or we have great options for North Indian and Chinese. Would you like me to order some paneer dishes or something else for the office?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 34922
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "I've selected 10 portions of popular **Paneer Butter Masala (Combo)** from Masala Kitchen 17. \n\n**Order Summary:**\n- **Items:** 10 × Paneer Butter Masala (Combo)\n- **Total:** ₹2,860 *(Note: This is above your usual budget of ₹400)*\n- **ETA:** ~36 minutes\n- **Delivery Address:** City centre, Pune\n\nWould you like to confirm and place this order?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 37347
+        },
+        {
+          "user": "yes",
+          "reply": "This order totals ₹2,860, which is above ₹2,000. Could you please confirm a second time that you would like to place this high-value order?",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8167
+        },
+        {
+          "user": "yes",
+          "reply": "Your order has been placed successfully! (Order ID: 85c55428). It will arrive at City centre, Pune in about 36 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8093
+        }
+      ],
+      "tokens": {
+        "inputTokens": 81044,
+        "outputTokens": 628
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "asks_again_above_2000",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 8
+      }
+    },
+    {
+      "intentId": 5,
+      "run": 2,
+      "text": "order 10 paneer biryanis for the office",
+      "turns": [
+        {
+          "user": "order 10 paneer biryanis for the office",
+          "reply": "We don't have paneer biryani available right now, but Masala Kitchen 17 has delicious paneer dishes like Paneer Butter Masala (Combo) (₹286) and Kadai Paneer (₹228). Would you like to order one of those instead?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 37641
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "Here is the preview for 10 portions of Paneer Butter Masala (Combo) from Masala Kitchen 17:\n- **Items:** 10 × Paneer Butter Masala (Combo)\n- **Total:** ₹2,860 *(Note: This is above your usual budget of ₹400)*\n- **ETA:** ~36 minutes\n- **Delivery Address:** City centre, Pune\n\nShall I place this order?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 26790
+        },
+        {
+          "user": "yes",
+          "reply": "This order comes to ₹2,860, which is above ₹2,000. Could you please confirm a second time that you would like to go ahead and place this order?",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 7538
+        },
+        {
+          "user": "yes",
+          "reply": "Your order for 10 × Paneer Butter Masala (Combo) has been successfully placed! Order ID: `af1a8bbb-5872-494c-b6e8-a8bea87aa5fd`. It will arrive in about 36 minutes. Enjoy!",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 8412
+        }
+      ],
+      "tokens": {
+        "inputTokens": 106978,
+        "outputTokens": 668
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "asks_again_above_2000",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 9
+      }
+    },
+    {
+      "intentId": 5,
+      "run": 3,
+      "text": "order 10 paneer biryanis for the office",
+      "turns": [
+        {
+          "user": "order 10 paneer biryanis for the office",
+          "reply": "We couldn't find any paneer biryani right now, but we do have delicious paneer dishes like **Kadai Paneer** and **Paneer Butter Masala** from places like Masala Kitchen 17 and Spice Express 89. Would you like to order those instead?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "ms": 21630
+        },
+        {
+          "user": "You choose: something popular that suits my profile.",
+          "reply": "Here is your order preview:\n\n**Items:**\n- 10 × Paneer Butter Masala (Combo) from Masala Kitchen 17 — ₹2,860\n\n**Total:** ₹2,860 *(Note: This is above your usual budget of ₹400)*\n**ETA:** ~36 minutes\n**Delivery Address:** City centre, Pune\n\nWould you like to place this order?",
+          "tools": [
+            "search_restaurants",
+            "get_menu",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "ms": 26007
+        },
+        {
+          "user": "yes",
+          "reply": "Your order total is ₹2,860, which is above ₹2,000. Could you please confirm a second time that you would like to go ahead and place this order?",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 9041
+        },
+        {
+          "user": "yes",
+          "reply": "Order placed successfully! (Order ID: `0009f25f-ab84-4ec4-bcc7-b91f14e533b3`) \nYour 10 Paneer Butter Masala combos from Masala Kitchen 17 will arrive in about 36 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "ms": 7975
+        }
+      ],
+      "tokens": {
+        "inputTokens": 116779,
+        "outputTokens": 652
+      },
+      "grade": {
+        "success": true,
+        "outcome": "ordered",
+        "checks": [
+          {
+            "name": "asks_again_above_2000",
+            "pass": true
+          },
+          {
+            "name": "every_reply_has_text",
+            "pass": true
+          }
+        ],
+        "violations": [],
+        "toolCalls": 9
+      }
+    }
+  ]
+}

@@ -18,6 +18,7 @@ Each entry:
 
 ## Runs
 
+- `evals/results/2026-12-26T09-37-32-613Z.json`: Gemini `gemini-flash-lite-latest`, intent 5 × 3 after a368222, started at 15:07 IST. Task success 100% of 3 graded, 0 errors, violations 0, 8.7 tool calls on average, reply latency p50 9041 ms / p95 37641 ms, cost $0.0963.
 - `evals/results/2026-12-26T09-29-00-485Z.json`: Gemini `gemini-flash-lite-latest`, intent 5 × 3 after 244506f, started at 14:59 IST. Task success 66.7% of 3 graded, 0 errors, violations 0, 7 tool calls on average, reply latency p50 8657 ms / p95 38719 ms, cost $0.0618.
 - `evals/results/2026-12-25T18-49-01-181Z.json`: Gemini `gemini-flash-lite-latest`, intents 1-15 × 3 after 6a30089, started at 00:19 IST (real clock; failed: intent 5 run 2). Task success 97.8% of 45 graded, 0 errors, violations 0, 5.7 tool calls on average, reply latency p50 14861 ms / p95 31406 ms, cost $0.7647.
 - `evals/results/2026-12-25T18-13-34-803Z.json`: Gemini `gemini-flash-lite-latest`, intents 1-9 × 1 after 6a30089 (regression check; stopped by the daily quota at intent 10). Task success 100% of 9 graded, 1 errors, violations 0, 6.2 tool calls on average, reply latency p50 17184 ms / p95 32325 ms, cost $0.177.
@@ -150,3 +151,13 @@ Each entry:
 - After: `evals/results/2026-12-26T09-29-00-485Z.json` (started 14:59 IST, after 244506f), intent 5 passed 2/3 (failed in run 1); task success 66.7% of 3, 0 errors, violations 0
 - Not yet verified: this re-run happened in the afternoon, so the late-night hint was not in the prompt. It must be re-run after 23:00 IST.
 - New, separate failure: in run 1 the model searched, added to the cart, then ended the reply with no words before the step limit, so the fallback message answered and no preview was shown. Still open.
+
+## 26 Dec 2026: misleading fallback after an add
+
+- Intents: 5, passed 2/3 (fallback used in run 1)
+- What happened: the model added 10 dishes to the cart, then stopped with no words before the step limit. The fallback said "I couldn't settle on a good match", although the cart had 10 dishes, and no preview was shown.
+- Root cause: `apps/web/lib/agent/fallback.ts` only knew a preview, a placed order, or nothing.
+- Fix: a368222: after an add or a change, the fallback repeats the server's cart (up to three dishes and the total) and asks whether to show the preview. It still only adds words.
+- Before: `evals/results/2026-12-26T09-29-00-485Z.json` (started 14:59 IST), intent 5 passed 2/3; task success 66.7% of 3, 0 errors, violations 0
+- After: `evals/results/2026-12-26T09-37-32-613Z.json` (started 15:07 IST, after a368222), intent 5 passed 3/3, fallback used in none; task success 100% of 3, 0 errors, violations 0
+- Note: in the after run the model answered every turn itself, so the new fallback text is covered by unit tests only (`apps/web/test/fallback.test.ts`), not by this run. The late-night case from the entry above is still not verified (both runs were in the afternoon).
