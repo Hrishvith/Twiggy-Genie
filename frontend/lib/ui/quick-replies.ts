@@ -6,7 +6,7 @@
  * normal message, so a wrong guess can never do anything the user could not type.
  *
  * Tried in order:
- *   1. a list:          "- Masala dosa\n- Paneer tikka"
+ *   1. a list:          "- Masala dosa\n- Paneer tikka" (also "1." and keycap numbers "1️⃣")
  *   2. bold words:      "**Masala dosa**, **paneer tikka** or **chaat**?"
  *   3. "A, B or C":     "Would you like dosa, biryani or chaat?" or "...options like dosa,
  *      biryani or chaat." Questions are tried first (last one first), then other sentences,
@@ -17,7 +17,9 @@ const MAX_OPTIONS = 3;
 const MAX_LENGTH = 40;
 
 export function clarifyOptions(text: string): string[] {
-  const fromList = [...text.matchAll(/^\s*(?:[-*•]|\d+[.)])\s+(.+)$/gm)].map((m) => m[1] ?? "");
+  const fromList = [...text.matchAll(/^\s*(?:[-*•]|\d+[.)]|\d\uFE0F?\u20E3)\s*(.+)$/gm)].map(
+    (m) => m[1] ?? "",
+  );
   if (fromList.length >= 2) return tidy(fromList);
 
   const fromBold = [...text.matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1] ?? "");

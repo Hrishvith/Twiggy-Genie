@@ -29,6 +29,13 @@ describe("starterPrompts", () => {
 });
 
 describe("clarifyOptions", () => {
+  it("reads a list numbered with keycap emoji (gpt-oss on Groq)", () => {
+    const reply =
+      "What would you like for a late-night treat?\n1\uFE0F\u20E3 Masala Dosa (South Indian)\n" +
+      "2\uFE0F\u20E3 Veg Hakka Noodles (Chinese)\n3\uFE0F\u20E3 Gulab Jamun (Desserts)";
+    expect(clarifyOptions(reply)).toEqual(["Masala Dosa", "Veg Hakka Noodles", "Gulab Jamun"]);
+  });
+
   it("finds options written as a statement before the question", () => {
     const reply =
       "Hey Ravi! Late night cravings? Since it's past midnight, I can get you some delicious veg " +
