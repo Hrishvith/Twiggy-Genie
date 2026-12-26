@@ -12,16 +12,21 @@
  *        - preview_order gets the price cap the user stated, so "under 300" is enforced by the
  *          server even if the model forgets to pass it, and a cap the user never wrote (such
  *          as the profile's usual budget, which only warns) is dropped (previewCap);
- *        - each call's duration is sent to the trace panel.
+ *        - each call's duration is sent to the trace panel;
+ *        - optional fields may be null for the model, and nulls are dropped before the call
+ *          (nullable-options.ts), because gpt-oss on Groq sends null for unused options.
  *   4. Before each step, step-plan.ts may take tools away (after a preview, after enough
  *      searches, on the last step) so the model cannot loop; if the reply still has no words,
  *      fallback.ts adds an honest one.
  */
 import { createMCPClient } from "@ai-sdk/mcp";
 import {
+  asSchema,
   convertToModelMessages,
+  jsonSchema,
   createUIMessageStream,
   isStepCount,
+  type JSONSchema7,
   type LanguageModel,
   streamText,
   type Tool,
@@ -40,6 +45,7 @@ import {
   toolEvent,
 } from "./facts";
 import { fallbackReply, withFallbackText } from "./fallback";
+import { allowNullOptions, dropNulls } from "./nullable-options";
 import { checkPlaceOrder, gateRefusal, type PlaceOrderArgs } from "./gate";
 import {
   askedLastTurn,
@@ -271,7 +277,13 @@ function guardTools(tools: McpTools, context: GuardContext): McpTools {
   for (const [name, tool] of Object.entries(tools)) {
     guarded[name] = {
       ...tool,
-      execute: async (input: unknown, options: ToolExecutionOptions<never>) => {
+      // Optional fields may be null for the model; the nulls are dropped below (nullable-options.ts).
+      inputSchema: jsonSchema(
+        async () =>
+          allowNullOptions((await asSchema(tool.inputSchema).jsonSchema) as never) as JSONSchema7,
+      ),
+      execute: async (raw: unknown, options: ToolExecutionOptions<never>) => {
+        const input = dropNulls(raw);
         const started = Date.now();
         const output = await runGuarded(name, tool, input, options, context);
         context.turnEvents.push(toolEvent(name, input, output));
