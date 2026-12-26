@@ -1,7 +1,9 @@
 /**
  * Time-of-day and weather hints for suggestions. Genie gets them as data in its instructions, so
  * a vague request ("something nice") is answered with food that fits the moment: breakfast in the
- * morning, late-night places after 23:00, hot soups and chai when it rains, desserts in the heat.
+ * morning, late-night places first after 23:00, hot soups and chai when it rains, desserts in the
+ * heat. A hint only changes what is suggested first: whether a place is open comes only from the
+ * tools (EVAL_LOG: intent 5, where "only late-night places" made Genie say everything was closed).
  *
  * Weather comes from Open-Meteo (free, no key). We send the delivery point rounded to 0.1° (about
  * 11 km), never the exact address. Any failure or a slow answer simply means "no weather hint".
@@ -39,7 +41,7 @@ const SLOT_HINT: Record<MealSlot, string> = {
   snacks: "evening snacks: chaat, samosa, rolls, sandwiches, chai-time food",
   dinner: "dinner: curries with roti or rice, biryani, a full meal",
   "late-night":
-    "late night: suggest only restaurants whose open_hours is 18:00-02:00 (the late-night places)",
+    "late night: if a late-night place (open_hours 18:00-02:00) matches, mention it first. Whether a place is open comes only from the tools: never say places are closed because of the time",
 };
 
 const WEATHER_HINT: Record<Weather["kind"], string> = {

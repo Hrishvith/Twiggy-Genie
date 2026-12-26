@@ -43,6 +43,12 @@ describe("momentHint", () => {
     expect(hint).toMatch(/22°C, it is raining: hot soups, chai/);
   });
 
+  it("late at night never limits suggestions to late-night places (intent 5: Pune has none)", () => {
+    const hint = momentHint(ist("00:20"), null);
+    expect(hint).not.toMatch(/suggest only/);
+    expect(hint).toMatch(/open comes only from the tools/);
+  });
+
   it("works without weather", () => {
     expect(momentHint(ist("08:00"), null)).toMatch(/^Meal time now: breakfast/);
   });
