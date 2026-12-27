@@ -2,7 +2,7 @@
 
 The MCP endpoint is `POST <API_URL>/mcp`: Streamable HTTP, stateless, with a bearer token in the
 `Authorization` header. Replace `<API_URL>` with the deployed API (e.g.
-`https://twiggy-api.up.railway.app`) or `http://localhost:4000` locally.
+`https://twiggy-genie-api-eu7o.onrender.com`, the live one) or `http://localhost:4000` locally.
 
 ## 1. Get a token
 
@@ -13,8 +13,8 @@ curl -X POST <API_URL>/api/eval/token -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
 
-or, for your own account: log in on the website, then `POST /api/me/mcp-token` (the Genie
-profile page will have a button for this). Both return `{"token": "tg_live_..."}`. Keep the token
+or, for your own account: log in on the website, then `POST /api/me/mcp-token`, or
+use the button on the Genie profile page (it also shows the ready config for Claude Desktop and Cursor). Both return `{"token": "tg_live_..."}`. Keep the token
 secret: it lets a client order food as you.
 
 ## 2. MCP Inspector

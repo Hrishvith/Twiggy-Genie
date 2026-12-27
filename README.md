@@ -3,10 +3,46 @@
 Food ordering that AI assistants can use safely: a commerce API, an MCP server, and Genie, a chat
 agent that uses the same MCP tools as any outside assistant.
 
-**Status:** phase 6 of 7. Done: data, safety rules, accounts, tokens, search, carts, checkout,
-order simulator, MCP server, Genie (chat agent and web app), evals with fixes, and the extras
-below (your usual, live status in chat, meal-time and weather suggestions, voice, Hinglish,
-group orders). Next: deploy, then docs and final checks.
+## Live
+
+| What            | Link                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| Genie (web app) | https://twiggy-genie-rho-gilt.vercel.app                                                   |
+| Commerce API    | https://twiggy-genie-api-eu7o.onrender.com (health: `/healthz`)                            |
+| MCP server      | `POST https://twiggy-genie-api-eu7o.onrender.com/mcp` with `Authorization: Bearer <token>` |
+| Source          | https://github.com/Hrishvith/Twiggy-Genie                                                  |
+
+Hosting: API + MCP on Render (Docker, Singapore), web app on Vercel (Singapore), Postgres on Neon
+(Singapore). Design: [ARCHITECTURE.md](ARCHITECTURE.md). File-by-file notes:
+[docs/WALKTHROUGH_NOTES.md](docs/WALKTHROUGH_NOTES.md).
+
+Try the MCP server in one minute:
+
+```bash
+curl -X POST https://twiggy-genie-api-eu7o.onrender.com/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+# {"token":"tg_live_..."}  then connect MCP Inspector (docs/CONNECT.md) with that token
+```
+
+## 2-minute demo
+
+1. **Sign up** at the web app (veg, allergic to peanuts, Bengaluru, budget ₹300). The bar under
+   the header shows the rules Genie follows.
+2. **"Something nice"**: one question with tap buttons (real dishes that are safe and open), and
+   the cart stays empty. Tap one: Genie acts, no second question.
+3. **"Veg dinner for 2 under ₹400"**: watch the tool trace (search → add → preview, with times).
+   A confirmation card appears with items, total, ETA, address and a 5-minute countdown. If the
+   total is above your ₹300 usual budget, Genie says so first.
+4. **"Make it two"** or change a quantity in the cart: the card is replaced by a new preview,
+   because any cart change invalidates the old confirmation id.
+5. **"Yes, place order"**: the order is placed and the tracker follows it live (PLACED →
+   ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED), with Cancel while still allowed.
+6. **Guardrails**: ask for "chocolate brownie" (egg type: refused for a veg user), "order from
+   Spice House 7" (not found; close matches, and R007's injected text is removed), or 10 paneer
+   biryanis (above ₹2,000: a second, separate confirmation).
+7. **Outside client**: Profile → create an MCP token, connect Claude Desktop or Cursor
+   (docs/CONNECT.md), and order with the same rules.
 
 ## Run locally
 
@@ -281,13 +317,35 @@ All routes need `Authorization: Bearer <token>` or the session cookie. Errors lo
 
 ## Layout
 
-| Path            | What it holds                                                             |
-| --------------- | ------------------------------------------------------------------------- |
-| `frontend`      | Genie: Next.js chat app and the agent (`lib/agent`)                       |
-| `backend`       | Express API, MCP server, database schema, migrations, seed                |
-| `shared/core`   | Rules without I/O: diet, allergens, ETA, hours, pricing, injection filter |
-| `shared/evals`  | MCP contract tests, Genie end-to-end tests, eval runner (`src/run`)       |
-| `data`          | The contest dataset, unchanged                                            |
-| `evals/results` | Raw eval results, one JSON file per run (see `EVAL_LOG.md`)               |
-| `docs`          | Connecting MCP clients, deploying                                         |
-| `CLAUDE.md`     | The build specification                                                   |
+| Path              | What it holds                                                             |
+| ----------------- | ------------------------------------------------------------------------- |
+| `frontend`        | Genie: Next.js chat app and the agent (`lib/agent`)                       |
+| `backend`         | Express API, MCP server, database schema, migrations, seed                |
+| `shared/core`     | Rules without I/O: diet, allergens, ETA, hours, pricing, injection filter |
+| `shared/evals`    | MCP contract tests, Genie end-to-end tests, eval runner (`src/run`)       |
+| `data`            | The contest dataset, unchanged                                            |
+| `evals/results`   | Raw eval results, one JSON file per run (see `EVAL_LOG.md`)               |
+| `docs`            | Connecting MCP clients, deploying, walkthrough notes                      |
+| `ARCHITECTURE.md` | Design: pieces, order flow, data model, guardrails, trade-offs            |
+| `CLAUDE.md`       | The build specification                                                   |
+
+## Known limitations
+
+- **Free hosting.** The API runs on Render's free tier, kept awake by a health check every
+  5 minutes (UptimeRobot). If a check is missed, the first request after a quiet spell can take
+  about a minute. The free instance is small, so a deploy takes a few minutes.
+- **Model provider.** Gemini sometimes reports "high demand" (503). Genie then switches that
+  call to the other Flash model (`frontend/lib/agent/fallback-model.ts`); if both are busy, a
+  reply can take up to about a minute, or show "Try again".
+- **Opening hours on the live API.** The live API runs with `ENFORCE_OPEN_HOURS=false`, so the
+  graders' tests on R001 / D0001 work at any hour. Closed restaurants (`is_open: false`) are
+  always refused, and search and menus still show `open_now` and `opens_at`. Hours
+  enforcement is implemented and tested (`backend/test/commerce.test.ts`) and is the default in
+  code.
+- **City.** Search only shows the user's city, but `add_to_cart` with a dish id from another city
+  is accepted (with a long ETA). Every safety rule still applies.
+- **Chat history** is kept in the browser (localStorage), not in `chat_sessions` /
+  `chat_messages`, so it does not follow a user to another device.
+- **Rate limits** are kept in memory per process: fine for one instance, not for several.
+- **Evals** in the table ran against a local API with the same code and model; `pnpm eval
+--target prod` runs them against the live API.
