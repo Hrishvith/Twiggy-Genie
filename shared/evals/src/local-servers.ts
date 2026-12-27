@@ -4,6 +4,10 @@
  * confirmations that expire after 1 second (expiry without waiting 5 minutes).
  *
  * Each listens on a named pipe or Unix socket, not a TCP port (see http.ts for why).
+ *
+ * These servers use the real clock, so opening hours are not enforced here: otherwise the
+ * tests on R001 (10:00-23:00) would fail when run at night. The hours rules have their own
+ * tests with a fixed clock in backend/test/commerce.test.ts.
  */
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
@@ -18,7 +22,12 @@ export async function startLocalServers() {
   const { db, close } = connect(url);
 
   const start = async (name: string, env: Record<string, string>) => {
-    const config = loadConfig({ DATABASE_URL: url, EVAL_TOKENS_PER_MINUTE: "10000", ...env });
+    const config = loadConfig({
+      DATABASE_URL: url,
+      EVAL_TOKENS_PER_MINUTE: "10000",
+      ENFORCE_OPEN_HOURS: "false",
+      ...env,
+    });
     const socketPath =
       process.platform === "win32"
         ? `\\\\.\\pipe\\twiggy-${randomUUID()}`
