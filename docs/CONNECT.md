@@ -40,6 +40,11 @@ npx @modelcontextprotocol/inspector --cli <API_URL>/mcp --transport http \
 
 ## 3. Cursor
 
+**Easiest:** on the web app's Profile page, create a token, choose **Cursor** and click
+**Add to Cursor**. It opens Cursor's install dialog with the URL and your token filled in
+(Cursor's `cursor://anysphere.cursor-deeplink/mcp/install` link); click Install. The manual
+way below does the same thing.
+
 Add to `.cursor/mcp.json` in a project, or `~/.cursor/mcp.json` for all projects:
 
 ```json
@@ -57,6 +62,13 @@ Not verified against Cursor's current docs (their docs page was unreachable whil
 written). If Cursor rejects it, check its MCP settings page for the current remote-server format.
 
 ## 4. Claude Desktop
+
+**Easiest (no config file, no Node.js):** in Claude (desktop app or claude.ai) open
+**Settings → Connectors → Add custom connector**, name it Twiggy, paste the server URL
+(`https://twiggy-genie-api-eu7o.onrender.com/mcp`), and under **Request headers** add
+`Authorization` = `Bearer <your token>`. The Profile page shows all three values with copy
+buttons. Claude then reaches the server from Anthropic's cloud, which works because the server is
+public. The config-file way below still works and connects from your own computer.
 
 Claude Desktop starts local (stdio) servers, so `mcp-remote` bridges to our HTTP endpoint. In
 Claude Desktop: Settings → Developer → Edit Config, then add:
