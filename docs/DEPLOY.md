@@ -24,7 +24,7 @@ Nothing else: the `pg_trgm` extension, tables and data are created by the releas
    | `DATABASE_URL`       | the Neon connection string     |
    | `NODE_ENV`           | `production`                   |
    | `TRUST_PROXY`        | `1`                            |
-   | `ENFORCE_OPEN_HOURS` | `false` (see README)           |
+   | `ENFORCE_OPEN_HOURS` | `true` (see README)            |
    | `SIM_SPEED`          | `1` (or `10` for faster demos) |
 
    Railway sets `PORT` itself.

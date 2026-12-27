@@ -271,10 +271,11 @@ All routes need `Authorization: Bearer <token>` or the session cookie. Errors lo
 
 ## Settings worth knowing
 
-- `ENFORCE_OPEN_HOURS` (default `false`): restaurants with `is_open: false` never take orders.
-  With `true`, ordering outside a restaurant's `open_hours` (Indian time) is refused as well, for
-  example the 18:00-02:00 restaurants at 14:00. Off by default so the API behaves the same at any
-  hour; search and menus always report `open_now` and `opens_at` truthfully either way.
+- `ENFORCE_OPEN_HOURS` (default `true`): restaurants with `is_open: false` never take orders,
+  and ordering outside a restaurant's `open_hours` (Indian time) is refused as well, for example
+  the 18:00-02:00 restaurants at 14:00, with the next opening time. The 18:00-02:00 window crosses
+  midnight. With `false`, only `is_open` blocks orders. Search and menus always report
+  `open_now` and `opens_at` truthfully either way.
 - `SIM_SPEED` (default `1`): how fast orders move from PLACED to DELIVERED. `30` is good for demos.
 - `DELIVERY_FEE` (default `0`): rupees, always included in `total` and in every limit check.
 

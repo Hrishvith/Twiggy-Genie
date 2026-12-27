@@ -15,12 +15,12 @@ const envSchema = z.object({
   /** Per IP and minute, for signup and login together. Slows down password guessing. */
   AUTH_ATTEMPTS_PER_MINUTE: z.coerce.number().int().positive().default(20),
   /**
-   * Off by default (owner's decision): only the is_open field blocks orders, so tests at any time
-   * of day work. On: ordering outside open_hours (Indian time) is refused too.
+   * On by default (the spec): ordering outside a restaurant's open_hours (Indian time) is refused,
+   * as is ordering from one with is_open=false. Off: only the is_open field blocks orders.
    */
   ENFORCE_OPEN_HOURS: z
     .enum(["true", "false"])
-    .default("false")
+    .default("true")
     .transform((value) => value === "true"),
   /** How much faster than real time orders move through their statuses. */
   SIM_SPEED: z.coerce.number().positive().default(1),

@@ -228,20 +228,6 @@ export function registerTools(server: McpServer, ctx: Ctx, userId: string) {
   });
 }
 
-export const TOOL_NAMES = [
-  "search_restaurants",
-  "get_menu",
-  "add_to_cart",
-  "view_cart",
-  "update_cart_item",
-  "clear_cart",
-  "preview_order",
-  "place_order",
-  "track_order",
-  "cancel_order",
-  "get_usual_order",
-] as const;
-
 function describeCart({ cart }: z.input<typeof cartOutput>): string {
   if (cart.items.length === 0) return "The cart is empty.";
   const lines = cart.items.map((i) => `${i.quantity} × ${i.name} (${i.dish_id})`).join(", ");

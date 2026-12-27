@@ -40,7 +40,6 @@ const intentSchema = z.strictObject({
 });
 
 export type Intent = z.infer<typeof intentSchema>;
-export type Expect = Intent["expect"];
 
 const FILES = ["intents.json", "intents_extra.json"];
 

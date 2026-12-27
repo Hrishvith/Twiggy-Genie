@@ -529,17 +529,26 @@ describe("opening hours", () => {
     return row!.id;
   }
 
-  it("by default (enforcement off) takes orders outside the hours, but reports them", async () => {
+  it("by default (enforcement on) refuses orders outside the hours", async () => {
     api.clock.set(lateEvening);
     const token = await api.evalToken(BENGALURU_VEG);
     const added = await api.call("/api/cart/items", { token, body: { dish_id: "D0001" } });
     api.clock.set(new Date("2026-12-22T13:00:00+05:30"));
+    expect(added.json.error).toMatchObject({ code: "RESTAURANT_CLOSED" });
+  });
+
+  it("with enforcement off: takes orders outside the hours, but reports them", async () => {
+    const lax = await startApi({ ENFORCE_OPEN_HOURS: "false" });
+    lax.clock.set(lateEvening);
+    const token = await lax.evalToken(BENGALURU_VEG);
+    const added = await lax.call("/api/cart/items", { token, body: { dish_id: "D0001" } });
     expect(added.status).toBe(200);
     expect(added.json.restaurant).toMatchObject({
       is_open: true,
       open_now: false,
       accepting_orders: true,
     });
+    await lax.stop();
   });
 
   it("with enforcement on: open at 01:00, closed at 14:00, for add, preview and place", async () => {
