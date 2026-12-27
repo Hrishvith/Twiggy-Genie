@@ -44,6 +44,64 @@ curl -X POST https://twiggy-genie-api-eu7o.onrender.com/api/eval/token \
 7. **Outside client**: Profile → create an MCP token, connect Claude Desktop or Cursor
    (docs/CONNECT.md), and order with the same rules.
 
+## Test logins
+
+- **Web app:** sign up at https://twiggy-genie-rho-gilt.vercel.app/signup (any email, a password
+  of 8+ characters, diet, allergies and city). It takes about 30 seconds and logs you straight in.
+- **MCP / API:** no account needed. `POST /api/eval/token` (see "Live" above or "Get a test token"
+  below) creates a fresh test user with the profile you choose and returns a bearer token.
+- **Your own MCP token:** after signing up, Profile → create an MCP token; the page shows ready
+  config for Claude Desktop and Cursor.
+
+## Feature status
+
+| Area          | Feature                                                                                                             | Status                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Contract      | `POST /api/eval/token` (veg, jain, eggetarian, nonveg), `/mcp` with bearer auth, exact tool names, ids R001 / D0001 | Done, checked live by `pnpm test:mcp-contract`                                        |
+| M1 Auth       | Sign up, log in, log out (bcrypt, httpOnly cookie), profile, per-user isolation (404 on others' orders)             | Done                                                                                  |
+| M2 Commerce   | Search filters, menus, carts, haversine ETA, order lifecycle simulator, SSE tracking, cancel rules                  | Done                                                                                  |
+| M2 Commerce   | Closed restaurants (`is_open: false`)                                                                               | Done                                                                                  |
+| M2 Commerce   | Opening hours incl. 18:00-02:00                                                                                     | Done in code and tests; **off on the live API** (see limitations)                     |
+| M3 MCP        | 11 tools with typed input and output schemas, annotations, error hints; stateless Streamable HTTP                   | Done                                                                                  |
+| M3 MCP        | Works in MCP Inspector, Cursor, Claude Desktop                                                                      | Inspector connected live; setup for all three in `docs/CONNECT.md`; no recorded clips |
+| M4 Genie      | Natural-language ordering over our own `/mcp`, one clarifying question, preview then "yes", multi-turn edits        | Done                                                                                  |
+| M5 Guardrails | Diet, allergens, confirmation ids, second confirmation above ₹2,000, budget caps, injection, address                | Done, enforced on the server                                                          |
+| M6 Evals      | 59 intents, DB-graded, success / violations / tool calls / latency / cost, `EVAL_LOG.md`                            | Done (results from the local API)                                                     |
+| Engineering   | Deployed web + API + MCP, CI on GitHub Actions, README, ARCHITECTURE.md                                             | Done; backend on a free tier kept awake by a pinger                                   |
+| Good to have  | Streaming with tool trace, "your usual", live tracking in chat                                                      | Done                                                                                  |
+| Bonus         | Hinglish, meal-time suggestions, voice, weather, group orders                                                       | Done                                                                                  |
+| Not done      | Chat history stored server-side (`chat_sessions` tables exist, chats live in the browser)                           | Not done                                                                              |
+
+## AI usage log
+
+AI was used in two ways: to **build** the project, and **inside** the product (Genie).
+
+**Building it.** The code was written with **Claude Code** (Anthropic's coding agent), directed
+by the owner:
+
+- The owner wrote the specification (`CLAUDE.md`: stack, dataset facts, the guardrails and how to
+  enforce them, the HTTP and MCP contracts) and worked phase by phase, approving each phase
+  before the next one started.
+- For every phase the agent wrote code and tests, then ran typecheck, lint, tests and, where
+  relevant, the MCP contract tests and evals; failures were fixed at the root, never by relaxing
+  a rule (see `EVAL_LOG.md`).
+- Decisions stayed with the owner: model provider and model, hosting, opening-hours enforcement
+  on the live API, which UI direction to keep (a 3D background was tried and reverted).
+- Commit history shows the order of work:
+
+| Date      | Work                                                                                                                                                                                                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 22 Dec    | Monorepo, core rules (diet, allergens, hours, ETA, pricing, injection filter), database, auth, eval tokens, search, cart, checkout with confirmation ids, simulator, REST, MCP server and contract tests, Dockerfile, Genie agent and web app, eval runner, first eval runs and fixes |
+| 23-25 Dec | Eval runs on all intents with fixes logged in `EVAL_LOG.md` (act after one question, no-tool last step, loop limits, price caps in names); extras: your usual, live tracking, meal-time and weather hints, voice, Hinglish, group orders                                              |
+| 26 Dec    | Reorganised into `frontend/`, `backend/`, `shared/`; UI work (plain-language tool trace, hand edits of the cart, design tokens, main screen)                                                                                                                                          |
+| 27 Dec    | Confirmation and tracking states, other screens; agent fixes (profile budget never blocks, real dishes in clarifying questions); deploy to Render, Vercel and Neon; Gemini overload fallback; docs                                                                                    |
+
+**Inside the product.** Genie uses **Google Gemini** at run time: `gemini-flash-lite-latest`, with
+`gemini-flash-latest` taking over a call when the first is overloaded (`frontend/lib/agent/model.ts`).
+Groq's `openai/gpt-oss-120b` was tried and dropped: its free tier allows 8,000 tokens a minute,
+less than one Genie step needs. The model only picks dishes and writes replies; ask-or-act, the
+confirmation gate, price caps and every safety rule are decided in code.
+
 ## Run locally
 
 Needs Node 22.12 or newer. No Docker and no Postgres install: a local Postgres comes with the
