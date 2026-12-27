@@ -15,6 +15,11 @@
  */
 const MAX_OPTIONS = 3;
 const MAX_LENGTH = 40;
+/** "to go for", "to try" ...: the verb before an option, as in "would you like to go for X". */
+const LEADING_VERB = /^(?:to\s+)?(?:go\s+for|have|try|order|get)\s+/i;
+/** Joining and describing words in front of a dish name: "or maybe some comforting ...". */
+const FILLER =
+  /^(?:(?:or|and|maybe|perhaps|some|a|an|the|nice|tasty|delicious|yummy|warm|hot|cheesy|comforting|rich|spicy|light|hearty|creamy|crispy|classic|fresh)\s+)+/i;
 
 export function clarifyOptions(text: string): string[] {
   const fromList = [...text.matchAll(/^\s*(?:[-*•]|\d+[.)]|\d\uFE0F?\u20E3)\s*(.+)$/gm)].map(
@@ -38,20 +43,20 @@ export function clarifyOptions(text: string): string[] {
   return [];
 }
 
-/** Cleans each option, drops ones that are too long to be a button, keeps 2 or 3. */
+/** Cleans each option, shortens or drops ones too long to be a button, keeps 2 or 3. */
 function tidy(raw: string[]): string[] {
   const options = raw
     .map((o) =>
       o
         .replace(/\*\*/g, "")
         .split(/\s[-–—:(]\s?/)[0]!
-        .replace(
-          /^(?:(?:or|and|maybe|perhaps|some|a|an|the|nice|tasty|delicious|yummy|warm|hot|cheesy)\s+)+/i,
-          "",
-        )
+        .replace(LEADING_VERB, "")
+        .replace(FILLER, "")
         .replace(/[.,;!?]+$/, "")
         .trim(),
     )
+    // Too long for a button: keep the dish and drop its side ("Paneer Butter Masala with Jeera Rice").
+    .map((o) => (o.length > MAX_LENGTH ? o.split(/\s+with\s+/i)[0]! : o))
     .filter((o) => o.length > 1 && o.length <= MAX_LENGTH);
   const unique = [...new Set(options.map((o) => o.charAt(0).toUpperCase() + o.slice(1)))];
   return unique.length >= 2 ? unique.slice(0, MAX_OPTIONS) : [];

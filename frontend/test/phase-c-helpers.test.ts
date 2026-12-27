@@ -41,11 +41,7 @@ describe("clarifyOptions", () => {
       "Hey Ravi! Late night cravings? Since it's past midnight, I can get you some delicious veg " +
       "options like a warm Paneer Tikka, some comforting Dal Makhani with Naan, or a cheesy Veg " +
       "Pizza. What sounds good to you?";
-    expect(clarifyOptions(reply)).toEqual([
-      "Paneer Tikka",
-      "Comforting Dal Makhani with Naan",
-      "Veg Pizza",
-    ]);
+    expect(clarifyOptions(reply)).toEqual(["Paneer Tikka", "Dal Makhani with Naan", "Veg Pizza"]);
   });
 
   it("finds options in an earlier question when the reply ends with another one", () => {
@@ -57,6 +53,27 @@ describe("clarifyOptions", () => {
       "Bowl of dal makhani",
       "Street-style veg noodles",
     ]);
+  });
+
+  it("reads options with a leading verb and long dish names (live Gemini replies)", () => {
+    expect(
+      clarifyOptions(
+        "Hi Eval! It's lunchtime—would you like to go for some comforting South Indian Idli " +
+          "Sambar, a rich North Indian Paneer Butter Masala with Jeera Rice, or maybe some " +
+          "Schezwan Fried Rice? Let me know what sounds good!",
+      ),
+    ).toEqual([
+      "South Indian Idli Sambar",
+      "North Indian Paneer Butter Masala",
+      "Schezwan Fried Rice",
+    ]);
+    expect(
+      clarifyOptions(
+        "Hi Eval user! Since it's lunchtime, how about some delicious North Indian Paneer Butter " +
+          "Masala with Jeera Rice, or perhaps some comforting South Indian Idli Sambar? What are " +
+          "you in the mood for?",
+      ),
+    ).toEqual(["North Indian Paneer Butter Masala", "South Indian Idli Sambar"]);
   });
 
   it("reads a bulleted list", () => {
@@ -86,7 +103,7 @@ describe("clarifyOptions", () => {
       clarifyOptions(
         "Would you like some comforting veg Biryani, a creamy Paneer Tikka, or maybe some Dosa? Let me know!",
       ),
-    ).toEqual(["Comforting veg Biryani", "Creamy Paneer Tikka", "Dosa"]);
+    ).toEqual(["Veg Biryani", "Paneer Tikka", "Dosa"]);
   });
 
   it("returns nothing when there are no clear options", () => {
