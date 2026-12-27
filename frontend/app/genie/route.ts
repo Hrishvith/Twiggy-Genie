@@ -12,8 +12,10 @@ import { currentWeather } from "@/lib/agent/moment";
 import type { GenieMessage } from "@/lib/agent/types";
 import { API_URL, SESSION_COOKIE } from "@/lib/session";
 
-// Allow a long multi-step reply (seconds).
-export const maxDuration = 60;
+// Allow a long multi-step reply (seconds). Most take 15-30 s; retries while the model provider is
+// overloaded can take longer, and a reply cut off at the limit is worse than a slow one. Vercel
+// Hobby allows up to 300.
+export const maxDuration = 120;
 
 export async function POST(request: Request) {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
